@@ -54,104 +54,6 @@ body {
   min-height: 100vh;
 }
 
-/* ── NAVBAR (MyAssets_Analysis Slate Theme) ───────────────────── */
-nav.ipo-nav {
-  background: rgba(11, 15, 23, 0.94);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-bottom: 1px solid var(--line);
-  position: sticky;
-  top: 0;
-  z-index: 200;
-}
-.ipo-nav-inner {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 11px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.ipo-logo {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.4px;
-  color: var(--text-strong);
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ipo-logo span { color: var(--accent); }
-.ipo-nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.ipo-nav-link {
-  padding: 5px 13px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted-2);
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--line);
-  text-decoration: none;
-  transition: all .2s;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.ipo-nav-link:hover { color: var(--text-strong); background: var(--pill); border-color: rgba(148, 163, 184, 0.25); }
-.ipo-nav-link.active {
-  color: var(--accent);
-  border-color: rgba(56, 189, 248, 0.38);
-  background: rgba(56, 189, 248, 0.12);
-}
-.ipo-nav-link.disabled { pointer-events: none; opacity: .45; cursor: default; }
-.ipo-cs-badge {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .5px;
-  padding: 1px 6px;
-  border-radius: 9999px;
-  background: rgba(100, 116, 139, 0.22);
-  color: #94a3b8;
-  text-transform: uppercase;
-  vertical-align: middle;
-}
-.ipo-nav-right { display: flex; align-items: center; gap: 8px; }
-.ipo-pill-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 13px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: var(--accent);
-  background: rgba(56, 189, 248, 0.1);
-  cursor: pointer;
-  transition: all .2s;
-  white-space: nowrap;
-}
-.ipo-pill-btn:hover { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); }
-.ipo-icon-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--pill);
-  color: var(--muted-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all .2s;
-}
-.ipo-icon-btn:hover { color: var(--text-strong); border-color: rgba(148, 163, 184, 0.3); }
-
 .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
 
 /* HERO (Compact Style like MyAssets_Analysis) */
@@ -445,7 +347,7 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .chip.none { background: var(--pill); color: var(--muted-2); border-color: var(--line); }
 
 /* RIGHT PANEL */
-.chart-panel { position: sticky; top: 68px; }
+.chart-panel { position: sticky; top: 18px; }
 .chart-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
 .chart-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
 .chart-title { font-family: 'Space Grotesk', 'Prompt', sans-serif; font-size: 19px; font-weight: 700; color: var(--text-strong); display: flex; align-items: center; gap: 8px; }
@@ -604,33 +506,6 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 </style>
 </head>
 <body>
-
-<!-- NAVBAR -->
-<nav class="ipo-nav">
-  <div class="ipo-nav-inner">
-    <a href="MyAssets.html" class="ipo-logo">9AU<span>Portfolio</span></a>
-    <div class="ipo-nav-links">
-      <a href="MyAssets_Technical.html" class="ipo-nav-link">
-        <i class="fa-solid fa-chart-line fa-xs"></i> หุ้นเทคนิค
-      </a>
-      <a href="#" class="ipo-nav-link disabled">
-        <i class="fa-solid fa-landmark fa-xs"></i> หุ้นพื้นฐาน
-        <span class="ipo-cs-badge">Coming Soon</span>
-      </a>
-      <a href="MyAssets_IPO.html" class="ipo-nav-link">
-        <i class="fa-solid fa-rocket fa-xs"></i> หุ้น IPO
-      </a>
-    </div>
-    <div class="ipo-nav-right">
-      <button type="button" class="ipo-pill-btn" onclick="openDecisionDialog(SELECTED_TICKER)">
-        <i class="fa-solid fa-calculator"></i> จำลองแผน Re-entry
-      </button>
-      <button type="button" class="ipo-icon-btn" onclick="location.reload()" title="รีเฟรชหน้า">
-        <i class="fa-solid fa-rotate-right fa-xs"></i>
-      </button>
-    </div>
-  </div>
-</nav>
 
 <div class="container">
   <!-- HERO (Compact Header) -->

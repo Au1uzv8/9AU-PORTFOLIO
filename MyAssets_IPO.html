@@ -13,7 +13,7 @@
 <style>
 /* ================================================================
    MyAssets_IPO.html — Styles
-   FE v1.0.2 | 9AUPortfolio dark slate theme (MyAssets_Analysis)
+   FE v1.0.3 | 9AUPortfolio dark slate theme (MyAssets_Analysis)
 ================================================================ */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap');
 
@@ -40,48 +40,12 @@
 *          { margin:0; padding:0; box-sizing:border-box; }
 body       { font-family:'Inter','Prompt',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; min-height:100vh; }
 
-/* ── NAVBAR ───────────────────────────────────────────────────── */
-nav {
-  background:rgba(11, 15, 23, 0.95); backdrop-filter:blur(18px);
-  -webkit-backdrop-filter:blur(18px);
-  border-bottom:1px solid var(--line);
-  position:sticky; top:0; z-index:200;
-}
-.nav-inner {
-  max-width:1400px; margin:0 auto; padding:12px 24px;
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
-}
-.logo {
-  font-family:'Space Grotesk',sans-serif; font-size:21px; font-weight:700;
-  letter-spacing:-0.4px; color:var(--text-s); text-decoration:none;
-  display:flex; align-items:center; gap:8px;
-}
-.logo span { color:var(--accent); }
-.nav-links { display:flex; align-items:center; gap:6px; }
-.nav-link {
-  padding:5px 13px; border-radius:8px; font-size:12px; font-weight:600;
-  color:var(--muted-2); background:rgba(255,255,255,0.02);
-  border:1px solid var(--line); text-decoration:none;
-  transition:all .2s; display:inline-flex; align-items:center; gap:5px;
-  white-space:nowrap;
-}
-.nav-link:hover { color:var(--text-s); background:var(--pill); border-color:rgba(148,163,184,0.25); }
-.nav-link.active { color:var(--accent); border-color:rgba(56,189,248,0.38); background:rgba(56,189,248,0.12); }
-.nav-link.disabled { pointer-events:none; opacity:.45; cursor:default; }
-.cs-badge {
-  font-size:9px; font-weight:700; letter-spacing:.5px;
-  padding:1px 6px; border-radius:9999px;
-  background:rgba(100,116,139,0.22); color:#94a3b8;
-  text-transform:uppercase; vertical-align:middle;
-}
-.nav-right { display:flex; align-items:center; gap:10px; }
-
-/* scan status pill */
+/* scan status & countdown pills */
 .scan-pill {
   display:inline-flex; align-items:center; gap:6px;
   padding:4px 12px; border-radius:9999px; font-size:11px; font-weight:600;
   border:1px solid var(--line); color:var(--muted-2); background:var(--pill);
-  transition:all .3s;
+  transition:all .3s; white-space:nowrap;
 }
 .scan-pill.on { color:var(--mint); background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.32); }
 .dot { width:7px; height:7px; border-radius:50%; background:currentColor; }
@@ -97,14 +61,14 @@ nav {
 /* ── LAYOUT ───────────────────────────────────────────────────── */
 .layout {
   display:grid; grid-template-columns:285px 1fr;
-  min-height:calc(100vh - 50px);
+  min-height:100vh;
 }
 
 /* ── SIDEBAR ──────────────────────────────────────────────────── */
 .sidebar {
   background:var(--card); border-right:1px solid var(--line);
   display:flex; flex-direction:column;
-  position:sticky; top:50px; height:calc(100vh - 50px); overflow:hidden;
+  position:sticky; top:0; height:100vh; overflow:hidden;
 }
 .sb-header {
   padding:14px 15px 10px;
@@ -150,7 +114,7 @@ nav {
 .sb-scan-info { font-size:10px; color:var(--muted); text-align:center; margin-top:6px; }
 
 /* ── MAIN PANEL ───────────────────────────────────────────────── */
-.main { padding:20px 24px 56px; overflow-y:auto; }
+.main { padding:18px 24px 56px; overflow-y:auto; }
 
 /* placeholder */
 .placeholder {
@@ -161,11 +125,16 @@ nav {
 .ph-title { font-size:17px; color:var(--text-s); font-weight:600; }
 .ph-desc  { font-size:12px; max-width:340px; color:var(--muted-2); }
 
-/* symbol header */
-.sym-header { display:flex; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+/* symbol top bar & header */
+.sym-topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px; margin-bottom:12px; flex-wrap:wrap;
+}
+.sym-header { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
 .sym-name   { font-family:'Space Grotesk',monospace; font-size:22px; font-weight:700; color:var(--text-s); }
 .sym-ipo    { font-size:12px; color:var(--muted-2); }
 .sym-date   { font-size:11px; color:var(--muted-2); background:var(--pill); padding:3px 10px; border-radius:9999px; border:1px solid var(--line); }
+.scan-status-group { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 
 /* level banner */
 .lv-banner {
@@ -224,7 +193,7 @@ nav {
 
 /* toast area */
 #toasts {
-  position:fixed; top:62px; right:16px; width:340px; z-index:999;
+  position:fixed; top:16px; right:16px; width:340px; z-index:999;
   display:flex; flex-direction:column; gap:8px; pointer-events:none;
 }
 .toast {
@@ -268,34 +237,6 @@ nav {
 </head>
 <body>
 
-<!-- ── NAVBAR ─────────────────────────────────────────────────── -->
-<nav>
-  <div class="nav-inner">
-    <a href="MyAssets.html" class="logo">9AU<span>Portfolio</span></a>
-    <div class="nav-links">
-      <a href="MyAssets_Technical.html" class="nav-link">
-        <i class="fa-solid fa-chart-line fa-xs"></i> หุ้นเทคนิค
-      </a>
-      <a href="#" class="nav-link disabled">
-        <i class="fa-solid fa-landmark fa-xs"></i> หุ้นพื้นฐาน
-        <span class="cs-badge">Coming Soon</span>
-      </a>
-      <a href="MyAssets_IPO.html" class="nav-link active">
-        <i class="fa-solid fa-rocket fa-xs"></i> หุ้น IPO
-      </a>
-    </div>
-    <div class="nav-right">
-      <span class="scan-pill" id="scan-pill">
-        <span class="dot" id="scan-dot"></span>
-        <span id="scan-pill-txt">หยุด</span>
-      </span>
-      <span class="cd-pill" id="cd-pill" style="display:none">
-        ถัดไป <span id="cd-txt">15:00</span>
-      </span>
-    </div>
-  </div>
-</nav>
-
 <!-- ── TOAST AREA ─────────────────────────────────────────────── -->
 <div id="toasts"></div>
 
@@ -332,8 +273,19 @@ nav {
     <!-- Content (แสดงเมื่อเลือก Symbol) -->
     <div id="content" style="display:none">
 
-      <!-- Symbol header -->
-      <div class="sym-header" id="sym-header"></div>
+      <!-- Symbol header + Auto-scan status -->
+      <div class="sym-topbar">
+        <div class="sym-header" id="sym-header" style="margin-bottom:0;"></div>
+        <div class="scan-status-group">
+          <span class="scan-pill" id="scan-pill">
+            <span class="dot" id="scan-dot"></span>
+            <span id="scan-pill-txt">หยุด</span>
+          </span>
+          <span class="cd-pill" id="cd-pill" style="display:none">
+            ถัดไป <span id="cd-txt">15:00</span>
+          </span>
+        </div>
+      </div>
 
       <!-- Level banner -->
       <div class="lv-banner NONE" id="lv-banner">
@@ -395,7 +347,7 @@ nav {
 <script>
 /* ----------------------------------------------------------------
    MyAssets_IPO.html — IPO Base-Building Alert
-   FE Version : v1.0.2
+   FE Version : v1.0.3
    BE Version  : v9.4.0
    วันที่       : 29 พ.ย. 2569
    Logic       : C1-C6 Buy on Dip (Fibonacci + Volume Dry-up)
