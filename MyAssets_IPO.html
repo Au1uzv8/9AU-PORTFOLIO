@@ -13,7 +13,7 @@
 <style>
 /* ================================================================
    MyAssets_IPO.html — Styles
-   FE v1.0.3 | 9AUPortfolio dark slate theme (MyAssets_Analysis)
+   FE v1.0.5 | 9AUPortfolio dark slate theme (MyAssets_Analysis)
 ================================================================ */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap');
 
@@ -92,6 +92,7 @@ body       { font-family:'Inter','Prompt',system-ui,sans-serif; background:var(-
 .tk-info  { display:flex; flex-direction:column; gap:2px; min-width:0; }
 .tk-sym   { font-family:'Space Grotesk',monospace; font-size:13px; font-weight:700; color:var(--text-s); }
 .tk-meta  { font-size:10px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tk-sub   { font-size:9.5px; color:var(--muted-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
 /* level badges */
 .lv { flex-shrink:0; padding:3px 9px; border-radius:9999px; font-size:10px; font-weight:700; letter-spacing:.4px; }
@@ -347,9 +348,9 @@ body       { font-family:'Inter','Prompt',system-ui,sans-serif; background:var(-
 <script>
 /* ----------------------------------------------------------------
    MyAssets_IPO.html — IPO Base-Building Alert
-   FE Version : v1.0.3
+   FE Version : v1.0.5
    BE Version  : v9.4.0
-   วันที่       : 29 พ.ย. 2569
+   วันที่       : 30 พ.ย. 2569
    Logic       : C1-C6 Buy on Dip (Fibonacci + Volume Dry-up)
                  Auto-scan ทุก 15 นาที | Telegram ผ่าน Code.gs
    Sidebar Sort: ZONE ก่อน แล้วตามด้วย TRIGGER > SETUP > WATCH > NONE > INVALID
@@ -357,7 +358,7 @@ body       { font-family:'Inter','Prompt',system-ui,sans-serif; background:var(-
 ---------------------------------------------------------------- */
 
 // ── CONFIG ───────────────────────────────────────────────────────
-const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw_P74pybIzkQ0SSa0RuO8lFgjbgDh5KSerIoL9NcNR1IVAOJ0Jyz3Vb4-khVlsEfNN/exec'; // ← แทนด้วย URL จาก Apps Script > Deploy
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw_P74pybIzkQ0SSa0RuO8lFgjbgDh5KSerIoL9NcNR1IVAOJ0Jyz3Vb4-khVlsEfNN/exec';
 
 const P = {
   peakWin    : 40,    // แท่งแรกหลัง IPO สำหรับหา Initial Max
@@ -372,7 +373,6 @@ const P = {
   mg         : 9,     // MACD Signal
   piv        : 3,     // Pivot wing
   divSrc     : 'macd',// 'macd' | 'hist'
-  // C6 Volume Dry-up
   volSmaSht  : 5,
   volSmaLng  : 30,
   volDryRatio: 0.60,
@@ -385,7 +385,6 @@ const LS_KEY    = '9AU_IPO_STATE_v1';
 const LV_COLORS = { WATCH:'#fbbf24', ZONE:'#fb923c', SETUP:'#60a5fa', TRIGGER:'#4ade80', INVALID:'#f87171', NONE:'#9ca3af' };
 const RANK      = { NONE:0, WATCH:1, ZONE:2, SETUP:3, TRIGGER:4, INVALID:-1 };
 
-// ลำดับการจัดเรียงใน Sidebar (ตัวเลือก A: ZONE มาก่อน แล้วตาม RANK เดิม)
 const SIDEBAR_LEVEL_ORDER = {
   ZONE   : 0,
   TRIGGER: 1,
@@ -395,12 +394,11 @@ const SIDEBAR_LEVEL_ORDER = {
   INVALID: 5
 };
 
-// เงื่อนไขเรียงลำดับย่อยภายใน level เดียวกัน ('drawdown' | 'ipoDate' | 'ticker')
 const SIDEBAR_TIE_BREAKER = 'drawdown';
 
 // ── STATE ────────────────────────────────────────────────────────
 let IPO_LIST    = [];        // [{cat, ticker, ipoPrice, ipoDate}]
-let TK_STATE    = {};        // {SPCX: {level, prevLevel, ts, dd}}
+let TK_STATE    = {};        // {SPCX: {level, prevLevel, ts, dd, note}}
 let BARS_CACHE  = {};        // {SPCX: [...candles]}
 let SELECTED    = null;
 let C_MAIN = null, C_RSI = null, C_MACD = null;
@@ -498,17 +496,13 @@ function evaluate(bars, ipoPrice) {
   const last   = N - 1;
   const price  = closes[last];
 
-  // InitialMax — ยอดสูงสุดใน peakWin แท่งแรกหลัง IPO
   const winN = Math.min(P.peakWin, N);
   let pkIdx = 0;
   for (let i = 1; i < winN; i++) if (bars[i].high > bars[pkIdx].high) pkIdx = i;
   const initMax = bars[pkIdx].high;
 
-  // C1: ราคาหลุด IPO Price
   const c1 = ipoPrice > 0 && price < ipoPrice;
 
-  // C2: Fibonacci retracement จาก IPO_Price → InitialMax (institutional standard)
-  // Edge case: price ≤ IPO_Price = complete round-trip → C2 PASS อัตโนมัติ
   const dd         = initMax > 0 ? (initMax - price) / initMax : 0;
   const fibRange   = (ipoPrice > 0 && initMax > ipoPrice) ? initMax - ipoPrice : initMax;
   const fib50      = initMax - fibRange * P.fibMin;
@@ -516,14 +510,12 @@ function evaluate(bars, ipoPrice) {
   const c2EdgeCase = ipoPrice > 0 && price <= ipoPrice;
   const c2         = ipoPrice > 0 && (c2EdgeCase || price <= fib50);
 
-  // C3: RSI เคย Oversold แล้วม้วนหัวกลับ
   const rsiArr  = rsi(closes, P.rsiP);
   const rNow    = rsiArr[last];
   const rPrev   = rsiArr[last - 1];
   const recentOS = rsiArr.slice(Math.max(0, N - P.rsiLB)).some(v => v !== null && v < P.rsiOS);
   const c3 = recentOS && rNow !== null && rNow > P.rsiCF && rNow > rPrev;
 
-  // C4: MACD Bullish Divergence
   const md      = macd(closes, P.mf, P.ms, P.mg);
   const src     = P.divSrc === 'hist' ? md.hist : md.macd;
   const pivs    = pivotLows(bars, P.piv).filter(i => i > pkIdx);
@@ -542,18 +534,15 @@ function evaluate(bars, ipoPrice) {
     divInfo = 'มี Pivot Low 1 จุด — รอจุดที่ 2';
   }
 
-  // C5: Price Stabilization (ไม่ทำ Low ใหม่ 3 แท่ง + ปิดสูงกว่าแท่งก่อน)
   const recentLow = Math.min(...bars.slice(-3).map(b => b.low));
   const priorLow  = Math.min(...bars.slice(Math.max(0, N - 13), N - 3).map(b => b.low));
   const c5 = recentLow >= priorLow && price > closes[last - 1];
 
-  // C6: Volume Dry-up + Expansion
   const smaShort = sma(vols, P.volSmaSht);
   const smaLong  = sma(vols, P.volSmaLng);
   let c6 = false, volInfo = 'ข้อมูล Volume ไม่เพียงพอ';
 
   if (smaLong[last] !== null && smaShort[last] !== null) {
-    // หา Dry-up ใน window p.volDryWin แท่งก่อนหน้า (ไม่นับแท่งปัจจุบัน)
     const winStart = Math.max(P.volSmaLng - 1, last - P.volDryWin);
     let hadDry = false, minRatio = Infinity;
     for (let i = winStart; i < last; i++) {
@@ -563,7 +552,6 @@ function evaluate(bars, ipoPrice) {
         if (ratio <= P.volDryRatio) { hadDry = true; }
       }
     }
-    // Expansion: แท่งปัจจุบัน volume ≥ 1.5× SMA สั้น
     const lastVol = vols[last];
     const hasExp  = smaShort[last] > 0 && lastVol >= P.volExpMin * smaShort[last];
     const expMult = smaShort[last] > 0 ? (lastVol / smaShort[last]).toFixed(2) : '?';
@@ -572,9 +560,8 @@ function evaluate(bars, ipoPrice) {
     volInfo = `SMA5/SMA30 ต่ำสุด ${ratioStr} (เกณฑ์ ≤ ${P.volDryRatio * 100}%) · Vol แท่งล่าสุด ${expMult}x (ต้อง ≥ ${P.volExpMin}x)`;
   }
 
-  // ── Level ──────────────────────────────────────────────────────
   let level = 'NONE';
-  if (!ipoPrice) level = 'NONE'; // IPO_Price ยังไม่ระบุ
+  if (!ipoPrice) level = 'NONE';
   else if (c1) level = 'WATCH';
   if (c1 && c2) level = 'ZONE';
   if (c1 && c2 && (c3 || c4)) level = 'SETUP';
@@ -590,6 +577,14 @@ function evaluate(bars, ipoPrice) {
 
 // ── API ───────────────────────────────────────────────────────────
 
+function toChartTicker(ticker) {
+  const s = String(ticker || '').trim();
+  if (/^BKK:/i.test(s)) {
+    return s.replace(/^BKK:/i, '').trim() + '.BK';
+  }
+  return s;
+}
+
 async function api(params) {
   const r = await fetch(WEB_APP_URL + '?' + params, { cache: 'no-store' });
   return r.json();
@@ -601,10 +596,9 @@ async function loadIPOList() {
     const j = await api('action=getIPOList');
     if (!j.ok) throw new Error(j.error || 'API error');
     IPO_LIST = j.items || [];
-    // restore saved state
     const saved = safeParseLS();
     IPO_LIST.forEach(item => {
-      TK_STATE[item.ticker] = saved[item.ticker] || { level: 'NONE', prevLevel: 'NONE', ts: 0, dd: null };
+      TK_STATE[item.ticker] = saved[item.ticker] || { level: 'NONE', prevLevel: 'NONE', ts: 0, dd: null, note: '' };
     });
     renderSidebar();
     setStatus(`โหลด ${IPO_LIST.length} Symbols สำเร็จ · Auto-scan ทุก ${SCAN_MIN} นาที`);
@@ -616,7 +610,8 @@ async function loadIPOList() {
 }
 
 async function fetchBars(ticker) {
-  const j = await api('action=getIPOChart&ticker=' + encodeURIComponent(ticker));
+  const chartTicker = toChartTicker(ticker);
+  const j = await api('action=getIPOChart&ticker=' + encodeURIComponent(chartTicker));
   if (!j.ok) throw new Error(j.error || 'ดึงข้อมูลกราฟไม่สำเร็จ');
   BARS_CACHE[ticker] = j.data;
   return j.data;
@@ -661,7 +656,7 @@ function compareSidebarItems(a, b, origIdxA, origIdxB) {
   if (SIDEBAR_TIE_BREAKER === 'drawdown') {
     const ddA = getDrawdownForSort(a);
     const ddB = getDrawdownForSort(b);
-    if (ddA !== ddB) return ddB - ddA; // ย่อลึกกว่าอยู่ก่อน
+    if (ddA !== ddB) return ddB - ddA;
   } else if (SIDEBAR_TIE_BREAKER === 'ipoDate') {
     const dA = String(a.ipoDate || '');
     const dB = String(b.ipoDate || '');
@@ -692,10 +687,12 @@ function renderSidebar() {
     const level = st.level || 'NONE';
     const isAct = SELECTED === item.ticker;
     const priceStr = item.ipoPrice > 0 ? `$${item.ipoPrice.toFixed(2)}` : 'N/A';
+    const noteHtml = st.note ? `<span class="tk-sub">${esc(st.note)}</span>` : '';
     return `<div class="tk-item${isAct ? ' active' : ''}" onclick="selectTicker('${esc(item.ticker)}')">
       <div class="tk-info">
         <span class="tk-sym">${esc(item.ticker)}</span>
         <span class="tk-meta">IPO ${priceStr} · ${esc(item.ipoDate) || 'TBA'}</span>
+        ${noteHtml}
       </div>
       <span class="lv lv-${level}">${level}</span>
     </div>`;
@@ -713,7 +710,6 @@ async function selectTicker(ticker) {
   const item = IPO_LIST.find(x => x.ticker === ticker);
   if (!item) return;
 
-  // header
   const priceStr = item.ipoPrice > 0 ? `$${item.ipoPrice.toFixed(2)}` : 'N/A';
   document.getElementById('sym-header').innerHTML =
     `<span class="sym-name">${esc(ticker)}</span>
@@ -725,7 +721,6 @@ async function selectTicker(ticker) {
   document.getElementById('cond-tbl').innerHTML =
     '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:18px;"><span class="sp"></span> กำลังโหลด…</td></tr>';
 
-  // ตรวจว่ามี cache หรือยัง
   let bars = BARS_CACHE[ticker] || null;
 
   try {
@@ -736,6 +731,9 @@ async function selectTicker(ticker) {
 
     const need = P.ms + P.mg + 5;
     if (bars.length < need) {
+      TK_STATE[ticker] = Object.assign({}, TK_STATE[ticker], { level: 'NONE', note: `กราฟมี ${bars.length}/${need} แท่ง` });
+      saveState();
+      renderSidebar();
       document.getElementById('cond-tbl').innerHTML =
         `<tr><td colspan="3" style="color:var(--muted);padding:16px;">ข้อมูลน้อยเกินไป — ต้องการ ≥ ${need} แท่ง (มี ${bars.length} แท่ง)</td></tr>`;
       setStatus(`${ticker}: ข้อมูลน้อยเกินไป (${bars.length} แท่ง)`, true);
@@ -743,7 +741,7 @@ async function selectTicker(ticker) {
     }
 
     const result = evaluate(bars, item.ipoPrice);
-    TK_STATE[ticker] = Object.assign({}, TK_STATE[ticker], { dd: result.dd });
+    TK_STATE[ticker] = Object.assign({}, TK_STATE[ticker], { level: result.level, dd: result.dd, note: '' });
     saveState();
     renderSidebar();
 
@@ -753,6 +751,9 @@ async function selectTicker(ticker) {
     document.getElementById('cond-ts').textContent = 'แท่งล่าสุด: ' + bars[bars.length - 1].time;
     setStatus(`${ticker} · ${result.level} · อัปเดต ${new Date().toLocaleTimeString('th-TH')}`);
   } catch (err) {
+    TK_STATE[ticker] = Object.assign({}, TK_STATE[ticker], { level: 'NONE', note: 'ไม่มีข้อมูลกราฟ' });
+    saveState();
+    renderSidebar();
     document.getElementById('cond-tbl').innerHTML =
       `<tr><td colspan="3" style="color:#f87171;padding:16px;">${esc(err.message)}</td></tr>`;
     setStatus(`${ticker}: ${err.message}`, true);
@@ -816,7 +817,6 @@ function refLine(chart, times, val, color, style) {
 function renderCharts(bars, result, ipoPrice) {
   destroyCharts();
 
-  // ── Main (Candlestick) ──────────────────────────────────────
   C_MAIN = mkChart('chart-main', 280);
   const candleSer = C_MAIN.addCandlestickSeries({
     upColor: TH.up, downColor: TH.dn,
@@ -831,7 +831,6 @@ function renderCharts(bars, result, ipoPrice) {
   hline(candleSer, result.fib618, TH.fib618, `Fib 61.8% ${result.fib618.toFixed(2)}`);
   if (result.lastPivotLow) hline(candleSer, result.lastPivotLow, TH.dn, `PivotLow ${result.lastPivotLow.toFixed(2)}`);
 
-  // ── RSI ────────────────────────────────────────────────────
   C_RSI = mkChart('chart-rsi', 98, { rightPriceScale: { borderColor: 'rgba(148, 163, 184, 0.14)', scaleMargins: { top: 0.1, bottom: 0.1 } } });
   const rsiSer = C_RSI.addLineSeries({ color: TH.rsiLine, lineWidth: 1.8, priceLineVisible: false });
   const rsiData = result.rsiArr
@@ -843,7 +842,6 @@ function renderCharts(bars, result, ipoPrice) {
   refLine(C_RSI, rsiTimes, 35, TH.r35, 2);
   refLine(C_RSI, rsiTimes, 30, TH.r30);
 
-  // ── MACD ───────────────────────────────────────────────────
   C_MACD = mkChart('chart-macd', 98);
   const histSer = C_MACD.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
   histSer.setData(
@@ -858,7 +856,6 @@ function renderCharts(bars, result, ipoPrice) {
 
   [C_MAIN, C_RSI, C_MACD].forEach(c => c.timeScale().fitContent());
 
-  // Sync crosshair scroll
   C_MAIN.timeScale().subscribeVisibleLogicalRangeChange(range => {
     if (range) { C_RSI.timeScale().setVisibleLogicalRange(range); C_MACD.timeScale().setVisibleLogicalRange(range); }
   });
@@ -884,7 +881,6 @@ function renderConditions(r) {
 // ── ALERTS & LOG ─────────────────────────────────────────────────
 
 function notifyUser(ticker, level, msg) {
-  // Toast
   const area  = document.getElementById('toasts');
   const toast = document.createElement('div');
   toast.className = 'toast ' + level;
@@ -896,7 +892,6 @@ function notifyUser(ticker, level, msg) {
   area.prepend(toast);
   setTimeout(() => toast.remove(), level === 'TRIGGER' ? 30000 : 10000);
 
-  // Log
   const logEl = document.getElementById('log-list');
   const empty = document.getElementById('log-empty');
   if (empty) empty.remove();
@@ -926,7 +921,6 @@ function beep() {
 function clearLog() {
   document.getElementById('log-list').innerHTML =
     '<div class="log-row" id="log-empty" style="justify-content:center;color:var(--muted);">ยังไม่มีการแจ้งเตือน</div>';
-  // reset prevLevel ให้แจ้งได้ใหม่
   Object.keys(TK_STATE).forEach(k => { TK_STATE[k].prevLevel = 'NONE'; });
   localStorage.removeItem(LS_KEY);
 }
@@ -935,25 +929,38 @@ function clearLog() {
 
 async function scanTicker(ticker) {
   const item = IPO_LIST.find(x => x.ticker === ticker);
-  if (!item) return;
+  if (!item) return 'err';
 
   let bars;
-  try { bars = await fetchBars(ticker); }
-  catch (err) { console.warn('[IPO Scan]', ticker, err.message); return; }
+  try {
+    bars = await fetchBars(ticker);
+  } catch (err) {
+    console.warn('[IPO Scan]', ticker, err.message);
+    TK_STATE[ticker] = Object.assign({}, TK_STATE[ticker], { level: 'NONE', ts: Date.now(), note: 'ไม่มีข้อมูลกราฟ' });
+    saveState();
+    renderSidebar();
+    return 'err';
+  }
 
   const need = P.ms + P.mg + 5;
-  if (bars.length < need) { console.info('[IPO Scan]', ticker, 'ข้อมูลน้อย', bars.length, '/', need); return; }
+  if (!Array.isArray(bars) || bars.length < need) {
+    const count = Array.isArray(bars) ? bars.length : 0;
+    console.info('[IPO Scan]', ticker, 'ข้อมูลน้อย', count, '/', need);
+    TK_STATE[ticker] = Object.assign({}, TK_STATE[ticker], { level: 'NONE', ts: Date.now(), note: `กราฟมี ${count}/${need} แท่ง` });
+    saveState();
+    renderSidebar();
+    return 'short';
+  }
 
   const result    = evaluate(bars, item.ipoPrice);
   const prevLevel = (TK_STATE[ticker] || {}).level || 'NONE';
   const prevRank  = RANK[prevLevel] ?? 0;
   const curRank   = RANK[result.level] ?? 0;
 
-  TK_STATE[ticker] = { level: result.level, prevLevel, ts: Date.now(), dd: result.dd };
+  TK_STATE[ticker] = { level: result.level, prevLevel, ts: Date.now(), dd: result.dd, note: '' };
   saveState();
   renderSidebar();
 
-  // Refresh display ถ้าเป็น Symbol ที่เลือกอยู่
   if (SELECTED === ticker) {
     renderCharts(bars, result, item.ipoPrice);
     renderConditions(result);
@@ -961,7 +968,6 @@ async function scanTicker(ticker) {
     document.getElementById('cond-ts').textContent = 'แท่งล่าสุด: ' + bars[bars.length - 1].time;
   }
 
-  // ── Level upgrade → แจ้งเตือน ──────────────────────────────
   const f = v => (+v).toFixed(2);
   if (curRank > prevRank) {
     const msgs = {
@@ -976,7 +982,6 @@ async function scanTicker(ticker) {
     if (msg) { notifyUser(ticker, result.level, msg); sendAlertBE(ticker, result.level, msg); }
   }
 
-  // ── INVALID: SETUP/TRIGGER แล้วหลุด Pivot Low ───────────────
   if (prevRank >= 3 && result.lastPivotLow && result.price < result.lastPivotLow) {
     const msg = `ปิด ${f(result.price)} หลุด Pivot Low ${f(result.lastPivotLow)} → รอฐานใหม่`;
     notifyUser(ticker, 'INVALID', msg);
@@ -984,20 +989,38 @@ async function scanTicker(ticker) {
     TK_STATE[ticker].level = 'NONE';
     saveState(); renderSidebar();
   }
+
+  return 'ok';
 }
 
 async function scanAll() {
   const btn = document.getElementById('btn-scan');
   btn.disabled = true;
-  btn.innerHTML = '<span class="sp"></span> กำลังสแกน…';
   setScanPill(true);
-  setStatus(`กำลังสแกน ${IPO_LIST.length} Symbols…`);
 
-  for (const item of IPO_LIST) await scanTicker(item.ticker);
+  const total = IPO_LIST.length;
+  let okCount = 0;
+  let shortCount = 0;
+  let errCount = 0;
+
+  for (let i = 0; i < total; i++) {
+    const item = IPO_LIST[i];
+    const idxStr = `${i + 1}/${total}`;
+    btn.innerHTML = `<span class="sp"></span> กำลังสแกน ${idxStr} (${esc(item.ticker)})…`;
+    setStatus(`กำลังสแกน ${idxStr} · ${item.ticker}…`);
+
+    const res = await scanTicker(item.ticker);
+    if (res === 'ok') okCount++;
+    else if (res === 'short') shortCount++;
+    else errCount++;
+  }
 
   const now = new Date().toLocaleTimeString('th-TH');
-  document.getElementById('sb-scan-info').textContent = `สแกนล่าสุด: ${now}`;
-  setStatus(`สแกนครบ ${IPO_LIST.length} Symbols · ${now}`);
+  document.getElementById('sb-scan-info').textContent = `สแกนล่าสุด: ${now} (${okCount}/${total})`;
+  setStatus(
+    `สแกนครบ ${total} Symbols (สแกนแล้ว ${okCount} · กราฟไม่ครบ 40 แท่ง ${shortCount} · ไม่มีข้อมูลกราฟ ${errCount}) · ${now}`,
+    errCount > 0 && okCount === 0
+  );
   btn.disabled = false;
   btn.innerHTML = '<i class="fa-solid fa-rotate"></i> สแกนทันที';
   setScanPill(false);
