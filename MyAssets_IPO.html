@@ -13,7 +13,7 @@
 <style>
 /* ================================================================
    MyAssets_IPO.html — Styles
-   FE v1.0.5 | 9AUPortfolio dark slate theme (MyAssets_Analysis)
+   FE v1.0.4 | 9AUPortfolio dark slate theme (MyAssets_Analysis)
 ================================================================ */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap');
 
@@ -348,7 +348,7 @@ body       { font-family:'Inter','Prompt',system-ui,sans-serif; background:var(-
 <script>
 /* ----------------------------------------------------------------
    MyAssets_IPO.html — IPO Base-Building Alert
-   FE Version : v1.0.5
+   FE Version : v1.0.4
    BE Version  : v9.4.0
    วันที่       : 30 พ.ย. 2569
    Logic       : C1-C6 Buy on Dip (Fibonacci + Volume Dry-up)
@@ -577,14 +577,6 @@ function evaluate(bars, ipoPrice) {
 
 // ── API ───────────────────────────────────────────────────────────
 
-function toChartTicker(ticker) {
-  const s = String(ticker || '').trim();
-  if (/^BKK:/i.test(s)) {
-    return s.replace(/^BKK:/i, '').trim() + '.BK';
-  }
-  return s;
-}
-
 async function api(params) {
   const r = await fetch(WEB_APP_URL + '?' + params, { cache: 'no-store' });
   return r.json();
@@ -607,6 +599,14 @@ async function loadIPOList() {
     setStatus('โหลด IPO List ไม่สำเร็จ: ' + err.message, true);
     document.getElementById('sb-list').innerHTML = '<div class="no-ipo" style="color:#f87171;">โหลดไม่สำเร็จ กรุณา Refresh</div>';
   }
+}
+
+function toChartTicker(ticker) {
+  const s = String(ticker || '').trim();
+  if (/^BKK:/i.test(s)) {
+    return s.replace(/^BKK:/i, '').trim() + '.BK';
+  }
+  return s;
 }
 
 async function fetchBars(ticker) {
@@ -751,7 +751,7 @@ async function selectTicker(ticker) {
     document.getElementById('cond-ts').textContent = 'แท่งล่าสุด: ' + bars[bars.length - 1].time;
     setStatus(`${ticker} · ${result.level} · อัปเดต ${new Date().toLocaleTimeString('th-TH')}`);
   } catch (err) {
-    TK_STATE[ticker] = Object.assign({}, TK_STATE[ticker], { level: 'NONE', note: 'ไม่มีข้อมูลกราฟ' });
+    TK_STATE[ticker] = Object.assign({}, TK_STATE[ticker], { level: 'NONE', note: 'ดึงกราฟไม่สำเร็จ' });
     saveState();
     renderSidebar();
     document.getElementById('cond-tbl').innerHTML =
@@ -929,14 +929,14 @@ function clearLog() {
 
 async function scanTicker(ticker) {
   const item = IPO_LIST.find(x => x.ticker === ticker);
-  if (!item) return 'err';
+  if (!item) return 'skip';
 
   let bars;
   try {
     bars = await fetchBars(ticker);
   } catch (err) {
     console.warn('[IPO Scan]', ticker, err.message);
-    TK_STATE[ticker] = Object.assign({}, TK_STATE[ticker], { level: 'NONE', ts: Date.now(), note: 'ไม่มีข้อมูลกราฟ' });
+    TK_STATE[ticker] = Object.assign({}, TK_STATE[ticker], { level: 'NONE', ts: Date.now(), note: 'ดึงกราฟไม่สำเร็จ' });
     saveState();
     renderSidebar();
     return 'err';
@@ -1000,8 +1000,7 @@ async function scanAll() {
 
   const total = IPO_LIST.length;
   let okCount = 0;
-  let shortCount = 0;
-  let errCount = 0;
+  let skipOrErrCount = 0;
 
   for (let i = 0; i < total; i++) {
     const item = IPO_LIST[i];
@@ -1011,16 +1010,12 @@ async function scanAll() {
 
     const res = await scanTicker(item.ticker);
     if (res === 'ok') okCount++;
-    else if (res === 'short') shortCount++;
-    else errCount++;
+    else skipOrErrCount++;
   }
 
   const now = new Date().toLocaleTimeString('th-TH');
   document.getElementById('sb-scan-info').textContent = `สแกนล่าสุด: ${now} (${okCount}/${total})`;
-  setStatus(
-    `สแกนครบ ${total} Symbols (สแกนแล้ว ${okCount} · กราฟไม่ครบ 40 แท่ง ${shortCount} · ไม่มีข้อมูลกราฟ ${errCount}) · ${now}`,
-    errCount > 0 && okCount === 0
-  );
+  setStatus(`สแกนครบ ${total} Symbols (สำเร็จ ${okCount} · ข้าม/พลาด ${skipOrErrCount}) · ${now}`, skipOrErrCount > 0 && okCount === 0);
   btn.disabled = false;
   btn.innerHTML = '<i class="fa-solid fa-rotate"></i> สแกนทันที';
   setScanPill(false);

@@ -396,8 +396,10 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   border-radius: 14px;
   width: 100%;
   max-width: 780px;
-  max-height: 92vh;
-  overflow-y: auto;
+  max-height: min(92vh, calc(100dvh - 24px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;         /* ให้ header/footer อยู่กับที่ — เลื่อนเฉพาะ body */
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
   animation: popIn .22s cubic-bezier(.23,1,.32,1);
 }
@@ -411,6 +413,8 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   align-items: center;
   gap: 12px;
   background: var(--card-2);
+  flex: 0 0 auto;
+  border-radius: 14px 14px 0 0;
 }
 .dialog-title { font-family: 'Space Grotesk', 'Prompt', sans-serif; font-size: 16.5px; font-weight: 700; color: var(--text-strong); display: flex; align-items: center; gap: 9px; }
 .dialog-close { background: none; border: none; color: var(--muted); font-size: 24px; cursor: pointer; line-height: 1; }
@@ -422,6 +426,7 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   border-bottom: 1px solid var(--line);
   padding: 0 20px;
   gap: 8px;
+  flex: 0 0 auto;
 }
 .d-tab {
   padding: 10px 16px;
@@ -440,8 +445,14 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .d-tab:hover { color: var(--text-strong); }
 .d-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-.dialog-body { padding: 18px 20px; }
-.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+.dialog-body {
+  padding: 14px 18px;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
 .field-group { display: flex; flex-direction: column; gap: 4px; }
 .field-group label { font-size: 11px; font-weight: 600; color: var(--muted-2); }
 .field-group input, .field-group select {
@@ -488,7 +499,7 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 }
 
 .dialog-footer {
-  padding: 13px 20px;
+  padding: 11px 18px;
   border-top: 1px solid var(--line);
   background: var(--card-2);
   display: flex;
@@ -496,6 +507,8 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+  flex: 0 0 auto;
+  border-radius: 0 0 14px 14px;
 }
 
 .spin { width: 24px; height: 24px; margin: 0 auto 10px; border: 2.5px solid rgba(148, 163, 184, 0.15); border-top-color: var(--accent); border-radius: 50%; animation: spin .9s linear infinite; }
@@ -579,8 +592,8 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
     <div class="btns">
       <button class="btn btn-ghost" id="btn-sync" type="button"><i class="fa-solid fa-rotate-right"></i> ดึงข้อมูล &amp; สแกน</button>
       <button class="btn btn-ghost" id="btn-telegram-all" type="button"><i class="fa-brands fa-telegram"></i> ส่งสรุป P1–P3 เข้า Telegram</button>
-      <a class="btn btn-ghost" href="https://docs.google.com/spreadsheets/d/1dPyGG5GSqfoMQFTEWQsjpJvNlXMtgyfMb79UN2zzT14/edit#gid=2059593743" target="_blank" rel="noopener">
-        <i class="fa-solid fa-table"></i> เปิดชีต Calculator
+      <a class="btn btn-ghost" href="https://docs.google.com/spreadsheets/d/1R4UnNH7iz4fhRXghF61kk3W8HHkU6Hn6Lxhqz4uxa1A/edit?gid=1749919303#gid=1749919303" target="_blank" rel="noopener">
+        <i class="fa-solid fa-table"></i> เปิดชีต HOLYSHIT
       </a>
       <button class="btn" type="button" onclick="openDecisionDialog(SELECTED_TICKER)"><i class="fa-solid fa-sliders"></i> เปิด Dialog Box จำลอง</button>
     </div>
@@ -794,7 +807,7 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 
     <div class="dialog-footer">
       <div style="font-size:11px;color:var(--muted);">
-        * กด <strong>Save</strong> เพื่อแทรกรายการแผนใหม่ลงแท็บ <code>Calculator</code> และส่งแจ้งเตือน Telegram ทันที
+        * กด <strong>Save</strong> เพื่อแทรกรายการแผนใหม่ลงแท็บ <code>HOLYSHIT</code> และส่งแจ้งเตือน Telegram ทันที
       </div>
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn btn-danger" onclick="closeDecisionDialog()">
@@ -808,9 +821,132 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   </div>
 </div>
 
+<!-- ===================== PIN AUTH OVERLAY ===================== -->
+<div id="hsAuthOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,10,16,.96);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;">
+  <div style="width:100%;max-width:340px;background:#161b22;border:1px solid #30363d;border-radius:16px;padding:24px;text-align:center;font-family:'Sarabun',sans-serif;">
+
+    <div style="width:52px;height:52px;margin:0 auto 14px;border-radius:14px;background:#0d2035;border:1px solid #1e3a5f;display:flex;align-items:center;justify-content:center;">
+      <i class="fa-solid fa-lock" style="color:#38bdf8;font-size:20px;"></i>
+    </div>
+
+    <h2 style="margin:0 0 6px;font-size:17px;font-weight:700;color:#e6edf3;">ยืนยันตัวตน</h2>
+    <p style="margin:0 0 18px;font-size:12.5px;line-height:1.6;color:#8b949e;">
+      กรอกรหัส PIN 6 หลักเพื่อเข้าใช้งาน<br>ล็อกอินครั้งเดียวใช้ได้ 3 วัน
+    </p>
+
+    <input id="hsPinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="6"
+      placeholder="••••••"
+      style="width:100%;box-sizing:border-box;padding:13px 14px;text-align:center;letter-spacing:9px;font-size:20px;font-weight:700;background:#0d1117;border:1px solid #30363d;border-radius:10px;color:#e6edf3;outline:none;">
+
+    <div id="hsPinError" style="min-height:18px;margin:9px 0 4px;font-size:11.5px;color:#f87171;"></div>
+
+    <button id="hsPinSubmit" type="button"
+      style="width:100%;padding:12px;border:none;border-radius:10px;background:#38bdf8;color:#04121c;font-size:13.5px;font-weight:700;cursor:pointer;">
+      เข้าสู่ระบบ
+    </button>
+
+    <button id="hsPinCancel" type="button"
+      style="width:100%;margin-top:8px;padding:9px;border:none;border-radius:10px;background:transparent;color:#6e7681;font-size:11.5px;cursor:pointer;">
+      กลับหน้าหลัก
+    </button>
+  </div>
+</div>
+
 <script>
 /* ===================== WEB APP URL (ผูกกับชีต Lower-Price Re-entry & Loss Harvesting Calculator) ===================== */
-const WEB_APP_URL = "YOUR_NEW_WEB_APP_URL_HERE";
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw_P74pybIzkQ0SSa0RuO8lFgjbgDh5KSerIoL9NcNR1IVAOJ0Jyz3Vb4-khVlsEfNN/exec";
+
+/* ===================== AUTH — ใช้ token ชุดเดียวกับ Dashboard (72 ชม.) ===================== */
+/* ใช้ key ชุดเดียวกับ Dashboard เพื่อแชร์ session เดียวกัน */
+const LS_TOK = 'portfolio_token';
+const LS_EXP = '9au_sess_expiry';
+const HS_TTL_DEFAULT = 72 * 3600;         // วินาที (3 วัน) — ใช้เมื่อ BE ไม่ส่ง expiresIn
+
+let currentToken = localStorage.getItem(LS_TOK) || '';
+
+function hsSetToken(token, expiresInSec) {
+  currentToken = token || '';
+  if (token) {
+    localStorage.setItem(LS_TOK, token);
+    localStorage.setItem(LS_EXP, String(Date.now() + (Number(expiresInSec) || HS_TTL_DEFAULT) * 1000));
+  } else {
+    localStorage.removeItem(LS_TOK);
+    localStorage.removeItem(LS_EXP);
+  }
+}
+
+function hsShowAuth(msg) {
+  const ov  = document.getElementById('hsAuthOverlay');
+  if (!ov) return;
+  ov.style.display = 'flex';
+  const err = document.getElementById('hsPinError');
+  const inp = document.getElementById('hsPinInput');
+  if (err) err.textContent = msg || '';
+  if (inp) { inp.value = ''; setTimeout(function () { inp.focus(); }, 60); }
+}
+
+function hsHideAuth() {
+  const ov = document.getElementById('hsAuthOverlay');
+  if (ov) ov.style.display = 'none';
+}
+
+/* ตรวจ session: ยังไม่หมดอายุ → ผ่าน, หมดอายุแต่ยังอยู่ใน grace → ต่ออายุ, ไม่ได้ → ให้ใส่ PIN */
+async function hsAuth() {
+  const tok = localStorage.getItem(LS_TOK) || '';
+  const exp = Number(localStorage.getItem(LS_EXP) || 0);
+
+  if (tok && Date.now() < exp) { currentToken = tok; return true; }
+
+  if (tok) {
+    currentToken = tok;
+    try {
+      const res = await fetchJsonp(WEB_APP_URL + '?action=renewToken');
+      const d   = hsUnwrap(res);
+      if (res && res.ok && d && d.token) { hsSetToken(d.token, d.expiresIn); return true; }
+    } catch (e) { /* ต่ออายุไม่ได้ → ให้ใส่ PIN */ }
+  }
+  return false;
+}
+
+async function hsSubmitPin() {
+  const inp = document.getElementById('hsPinInput');
+  const err = document.getElementById('hsPinError');
+  const btn = document.getElementById('hsPinSubmit');
+  const pin = (inp ? inp.value : '').trim();
+
+  if (!/^\d{6}$/.test(pin)) { if (err) err.textContent = 'กรุณากรอกตัวเลข 6 หลัก'; return; }
+
+  if (btn) { btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ...'; }
+  if (err) err.textContent = '';
+
+  try {
+    const res = await fetchJsonp(WEB_APP_URL + '?action=login&payload=' + encodeURIComponent(JSON.stringify({ pin: pin })));
+    const d   = hsUnwrap(res);
+    if (res && res.ok && d && d.token) {
+      hsSetToken(d.token, d.expiresIn);
+      hsHideAuth();
+      loadData();
+    } else {
+      if (err) err.textContent = (res && res.error) || (d && d.error) || 'รหัสไม่ถูกต้อง';
+      if (inp) inp.value = '';
+      if (inp) inp.focus();
+    }
+  } catch (e) {
+    if (err) err.textContent = 'เชื่อมต่อไม่สำเร็จ: ' + e.message;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ'; }
+  }
+}
+
+/* PORTFOLIO_DB ตอบเป็น { ok, data: {...} } — รองรับทั้งมีและไม่มี data ครอบ */
+function hsUnwrap(res) {
+  return (res && res.data) ? res.data : res;
+}
+
+function hsIsAuthError(res) {
+  const msg = String((res && res.error) || '');
+  return /เข้าสู่ระบบ|หมดอายุ|บัตรผ่าน/.test(msg);
+}
 
 const SIGNAL_META = {
   BUY_CONFIRMED:      { label: 'BUY: Confirmed (5/5)',          priority: 'P1', emoji: '🟢', side: 'BUY'   },
@@ -923,14 +1059,22 @@ function fetchJsonp(url) {
   return new Promise((resolve, reject) => {
     const cb = "reentry_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
     const script = document.createElement("script");
-    const timer = setTimeout(() => { cleanup(); reject(new Error("Timeout")); }, 20000);
+    // Apps Script ใช้เวลาประมวลผลราว 20–30 วินาที (คำนวณแท่งเทียน 2 ปี) จึงต้องรอนานกว่านั้น
+    const timer = setTimeout(() => {
+      clearTimeout(timer);
+      // คง callback ไว้เป็น no-op เพื่อไม่ให้ response ที่มาช้าโยน ReferenceError
+      window[cb] = function () {};
+      if (script.parentNode) script.parentNode.removeChild(script);
+      reject(new Error("Timeout"));
+    }, 45000);
     function cleanup() {
       clearTimeout(timer);
       try { delete window[cb]; } catch (e) {}
       if (script.parentNode) script.parentNode.removeChild(script);
     }
     window[cb] = data => { cleanup(); resolve(data); };
-    script.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cb;
+    script.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cb +
+                 "&token=" + encodeURIComponent(currentToken);
     script.onerror = () => { cleanup(); reject(new Error("Script error")); };
     document.body.appendChild(script);
   });
@@ -940,16 +1084,18 @@ async function loadData() {
   const dot = document.getElementById("dot");
   const srcText = document.getElementById("srcText");
   dot.className = "dot";
-  srcText.textContent = "กำลังดึงข้อมูลพอร์ต TH, US และคะแนน MOAT...";
+  srcText.textContent = "กำลังดึงข้อมูลพอร์ต TH, US และคะแนน MOAT... (ใช้เวลาราว 20–30 วินาที)";
 
   let rawItems = null;
   if (WEB_APP_URL && !WEB_APP_URL.includes("YOUR_NEW_WEB_APP_URL")) {
     try {
-      const res = await fetchJsonp(`${WEB_APP_URL}?action=summary`);
-      if (res && res.ok && Array.isArray(res.items) && res.items.length > 0) {
-        rawItems = res.items;
+      const res = await fetchJsonp(`${WEB_APP_URL}?action=hsSummary`);
+      if (hsIsAuthError(res)) { hsSetToken(''); hsShowAuth(); return; }
+      const r = hsUnwrap(res);
+      if (r && r.ok && Array.isArray(r.items) && r.items.length > 0) {
+        rawItems = r.items;
         dot.className = "dot ok";
-        srcText.textContent = "เชื่อมต่อสดกับชีต Lower-Price Re-entry & Loss Harvesting Calculator";
+        srcText.textContent = "เชื่อมต่อสดกับ PORTFOLIO_DB (แท็บ HOLYSHIT)";
       }
     } catch (e) {
       console.warn("Web App fallback:", e);
@@ -959,7 +1105,7 @@ async function loadData() {
   if (!rawItems) {
     rawItems = getFallbackPortfolio();
     dot.className = "dot local";
-    srcText.textContent = "โหมดจำลองข้อมูลพอร์ต TH & US (รอวาง WEB_APP_URL หลัง Deploy)";
+    srcText.textContent = "โหมดจำลองข้อมูลพอร์ต TH & US (เชื่อมต่อ Web App ไม่สำเร็จ)";
   }
 
   PORTFOLIO = rawItems.map(evaluateItem).sort((a, b) => {
@@ -1313,12 +1459,17 @@ async function savePlanAndNotify() {
 
   try {
     if (WEB_APP_URL && !WEB_APP_URL.includes("YOUR_NEW_WEB_APP_URL")) {
-      const res = await fetchJsonp(`${WEB_APP_URL}?action=savePlan&payload=${encodeURIComponent(JSON.stringify(payload))}`);
+      const raw = await fetchJsonp(`${WEB_APP_URL}?action=hsSavePlan&payload=${encodeURIComponent(JSON.stringify(payload))}`);
+      if (hsIsAuthError(raw)) { hsSetToken(''); hsShowAuth(); return; }
+      const res = hsUnwrap(raw);
       if (res && res.ok) {
-        alert(`บันทึกแผน ${payload.ticker} ลงแท็บ Calculator และส่งแจ้งเตือน Telegram เรียบร้อยแล้วครับ`);
+        const tgNote = res.telegramError
+          ? `\n⚠️ แต่ส่ง Telegram ไม่สำเร็จ: ${res.telegramError}`
+          : `\nและส่งแจ้งเตือน Telegram เรียบร้อยแล้วครับ`;
+        alert(`บันทึกแผน ${payload.ticker} ลงแท็บ HOLYSHIT เรียบร้อยแล้วครับ` + tgNote);
         closeDecisionDialog();
       } else {
-        throw new Error((res && res.error) || "บันทึกไม่สำเร็จ");
+        throw new Error((res && res.error) || (raw && raw.error) || "บันทึกไม่สำเร็จ");
       }
     } else {
       alert("กรุณานำ URL ของ Web App ตัวใหม่มาใส่ในตัวแปร WEB_APP_URL ก่อนครับ (โค้ดคำนวณพร้อมใช้งานแล้ว)");
@@ -1354,15 +1505,41 @@ document.getElementById("btn-telegram-all").onclick = async function() {
   }
   this.disabled = true;
   try {
-    const res = await fetchJsonp(`${WEB_APP_URL}?action=sendSummaryTelegram`);
-    alert(res && res.ok ? "ส่งสรุปสัญญาณ MOAT 5/5 และ P1–P3 เข้า Telegram เรียบร้อยแล้วครับ" : "ส่งไม่สำเร็จ: " + (res?.error || ""));
+    const raw = await fetchJsonp(`${WEB_APP_URL}?action=hsSendSummary`);
+    if (hsIsAuthError(raw)) { hsSetToken(''); hsShowAuth(); return; }
+    const res = hsUnwrap(raw);
+    alert(res && res.ok
+      ? (res.sent === false
+          ? `ยังไม่มีสัญญาณ P1–P3 ให้ส่ง (${res.reason || ""})`
+          : "ส่งสรุปสัญญาณ MOAT 5/5 และ P1–P3 เข้า Telegram เรียบร้อยแล้วครับ")
+      : "ส่งไม่สำเร็จ: " + ((res && res.error) || (raw && raw.error) || ""));
   } catch (e) {
     alert("เกิดข้อผิดพลาด: " + e.message);
   }
   this.disabled = false;
 };
 
-loadData();
+/* ===================== AUTH BOOT ===================== */
+(function () {
+  const sub = document.getElementById('hsPinSubmit');
+  const inp = document.getElementById('hsPinInput');
+  const cnc = document.getElementById('hsPinCancel');
+
+  if (sub) sub.onclick = hsSubmitPin;
+  if (cnc) cnc.onclick = function () {
+    if (window.top !== window.self) window.top.location.href = 'MyAssets.html';
+    else location.replace('MyAssets.html');
+  };
+  if (inp) inp.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); hsSubmitPin(); }
+  });
+
+  /* on open: ถ้าเคยป้อน PIN แล้ว (session ยังใช้ได้) → เข้าเลย, ถ้าไม่ → แสดง Auth */
+  hsAuth().then(function (ok) {
+    if (ok) loadData();
+    else hsShowAuth();
+  });
+})();
 </script>
 </body>
 </html>

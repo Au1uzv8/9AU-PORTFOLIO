@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="profile.png">
+<link rel="apple-touch-icon" href="profile.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -1063,7 +1065,7 @@ body.no-motion tbody tr.row-buy-alert { animation: none !important; }
 .ipo-frame {
   width: 100%;
   height: calc(100vh - 146px);
-  min-height: 640px;
+  min-height: 420px;
   border: none;
   display: block;
   background: var(--bg);
@@ -1165,6 +1167,9 @@ body.no-motion tbody tr.row-buy-alert { animation: none !important; }
     </button>
     <button class="page-tab" id="tab-btn-ipo" onclick="switchPageTab('ipo',this)">
       <i class="fa-solid fa-rocket"></i> หุ้น IPO
+    </button>
+    <button class="page-tab" id="tab-btn-holyshit" onclick="switchPageTab('holyshit',this)">
+      <i class="fa-solid fa-skull"></i> หุ้น HolyShit
     </button>
   </div>
 </div>
@@ -1449,6 +1454,10 @@ body.no-motion tbody tr.row-buy-alert { animation: none !important; }
   <iframe id="ipo-frame" class="ipo-frame" title="หุ้น IPO Base-Building Watchlist"
     allow="notifications"></iframe>
 </div><!-- /tab-ipo -->
+
+<div id="tab-holyshit" class="tab-panel">
+  <iframe id="holyshit-frame" class="ipo-frame" title="หุ้น HolyShit"></iframe>
+</div><!-- /tab-holyshit -->
 
 <!-- Sync / Notification Modal -->
 <div class="modal-overlay" id="sync-modal">
@@ -2415,6 +2424,7 @@ function loadFundamentals() {
   fetchJsonp(WEB_APP_URL + '?action=fundamentals').then(function(d) {
     fundData = (d && d.items) ? d.items : [];
     window._fundData = fundData;
+    fundData.sort(function(a,b){return (Number(b.moatScore)||0)-(Number(a.moatScore)||0);});
     renderFundList(fundData);
     var meta = document.getElementById('fund-meta');
     if (d && d.updatedAt) meta.textContent = 'อัปเดต: ' + d.updatedAt + '  (' + (d.count||0) + ' รายการ)';
@@ -2461,7 +2471,7 @@ function renderFundList(items) {
     var vc = verdictClass(item.verdict);
     var shortVerdict = (item.verdict || 'Hold').replace('High Priority ', 'HP ').replace('Speculative ', 'Spec. ');
     html += '<div class="fund-item ' + priCls + '" id="fi-' + item.ticker.replace(/[:]/g,'_') + '" onclick="selectFundItem(this,\'' + item.ticker + '\')">';
-    html += '<div class="fi-row1"><span class="fi-market">' + (item.market||'') + '</span><span class="fi-ticker">' + item.ticker + '</span><span class="fi-pbadge ' + pri + '">' + pri + '</span><span class="fi-group">' + (item.group||'') + '</span></div>';
+    html += '<div class="fi-row1"><span class="fi-market">' + (item.market||'') + '</span><span class="fi-ticker">' + item.ticker + (item.type==='ETF'?' <span style="font-size:9px;background:#1e3a5f;color:#93c5fd;padding:1px 5px;border-radius:4px">ETF</span>':'')+'</span><span class="fi-pbadge ' + pri + '">' + pri + '</span><span class="fi-group">' + (item.group||'') + '</span></div>';
     html += '<div class="fi-row2"><span class="fi-moat-label">MOAT</span><span class="fi-moat-dots">' + moatDots(item.moatScore != null ? item.moatScore : 0, false) + '</span><span class="fi-moat-num">' + (item.moatScore != null ? item.moatScore : '—') + '/5</span><span class="fi-verdict ' + vc + '">' + shortVerdict + '</span></div></div>';
   });
   html += '</div>';
@@ -2491,14 +2501,31 @@ function renderFundDetail(d) {
   var passed  = (d.moatPassed  || []).map(function(t){ return '<span class="fd-moat-tag pass">' + t + '</span>'; }).join('');
   var missing = (d.moatMissing || []).map(function(t){ return '<span class="fd-moat-tag miss">✗ ' + t + '</span>'; }).join('');
 
+  // ETF fields: backend เก็บแบบ camelCase แต่ parseETF() สร้างแบบ snake_case — รับได้ทั้งคู่
+  var pick = function(a, b){ return d[a] != null ? d[a] : d[b]; };
+  var etfR1  = pick('return1y',  'return_1y');
+  var etfC1  = pick('cat1y',     'cat_1y');
+  var etfR3  = pick('return3y',  'return_3y');
+  var etfC3  = pick('cat3y',     'cat_3y');
+  var etfYtd = pick('returnYtd', 'return_ytd');
+
   box.innerHTML =
     '<div class="fd-header"><div class="fd-ticker">' + d.ticker + '<span style="font-size:14px;font-weight:400;color:var(--muted);margin-left:10px">' + (d.market||'') + ' · ' + (d.group||'') + '</span></div><div class="fd-badges"><span class="fd-verdict-badge ' + vc + '">' + (d.verdict || 'Hold') + '</span></div><div class="fd-updated">อัปเดต: ' + (d.updatedAt || '—') + '</div></div>' +
     '<div class="fd-moat-block"><div class="fd-moat-top"><span class="fd-moat-score-big ' + mcls + '">' + (ms != null ? ms : '—') + '</span><div><div style="font-size:11px;color:var(--muted)">MOAT Score</div><div class="fd-moat-level">' + (d.moatLevel || 'N/A') + '</div></div><div class="fd-moat-dots-big">' + moatDots(ms != null ? ms : 0, true) + '</div></div><div class="fd-moat-tags">' + passed + missing + '</div></div>' +
-    '<div class="fd-section"><div class="fd-section-title">Valuation</div><div class="fd-metrics"><div class="fd-metric"><div class="fd-metric-label">P/E</div><div class="fd-metric-value">' + fmt(d.pe,'x',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">P/E Forward</div><div class="fd-metric-value">' + fmt(d.peForward,'x',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">P/B</div><div class="fd-metric-value">' + fmt(d.pb,'x',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">EV/EBITDA</div><div class="fd-metric-value">' + fmt(d.evEbitda,'x',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">Beta</div><div class="fd-metric-value">' + fmt(d.beta,'',2) + '</div></div></div></div>' +
+    (d.type==='ETF' ?
+      '<div class="fd-section"><div class="fd-section-title">PERFORMANCE</div><div class="fd-metrics">' +
+        '<div class="fd-metric"><div class="fd-metric-label">1Y Return</div><div class="fd-metric-value" style="color:' + (etfR1>0?'#4ade80':'#f87171') + '">' + fmt(etfR1,'%',1) + '</div></div>' +
+        '<div class="fd-metric"><div class="fd-metric-label">vs Cat 1Y</div><div class="fd-metric-value">' + fmt(etfC1,'%',1) + '</div></div>' +
+        '<div class="fd-metric"><div class="fd-metric-label">3Y Return</div><div class="fd-metric-value" style="color:' + (etfR3>0?'#4ade80':'#f87171') + '">' + fmt(etfR3,'%',1) + '</div></div>' +
+        '<div class="fd-metric"><div class="fd-metric-label">vs Cat 3Y</div><div class="fd-metric-value">' + fmt(etfC3,'%',1) + '</div></div>' +
+        '<div class="fd-metric"><div class="fd-metric-label">YTD</div><div class="fd-metric-value">' + fmt(etfYtd,'%',1) + '</div></div>' +
+      '</div><div style="font-size:11px;color:var(--dim);padding:4px 0">Category: ' + (d.category||'—') + '</div></div>'
+    :
+      '<div class="fd-section"><div class="fd-section-title">Valuation</div><div class="fd-metrics"><div class="fd-metric"><div class="fd-metric-label">P/E</div><div class="fd-metric-value">' + fmt(d.pe,'x',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">P/E Forward</div><div class="fd-metric-value">' + fmt(d.peForward,'x',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">P/B</div><div class="fd-metric-value">' + fmt(d.pb,'x',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">EV/EBITDA</div><div class="fd-metric-value">' + fmt(d.evEbitda,'x',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">Beta</div><div class="fd-metric-value">' + fmt(d.beta,'',2) + '</div></div></div></div>' +
     '<div class="fd-section"><div class="fd-section-title">Profitability</div><div class="fd-metrics"><div class="fd-metric"><div class="fd-metric-label">ROE</div><div class="fd-metric-value">' + fmt(d.roe,'%',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">ROA</div><div class="fd-metric-value">' + fmt(d.roa,'%',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">Gross Margin</div><div class="fd-metric-value">' + fmt(d.grossMargin,'%',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">Op. Margin</div><div class="fd-metric-value">' + fmt(d.opMargin,'%',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">Net Margin</div><div class="fd-metric-value">' + fmt(d.netMargin,'%',1) + '</div></div></div></div>' +
     '<div class="fd-section"><div class="fd-section-title">Risk</div><div class="fd-metrics"><div class="fd-metric"><div class="fd-metric-label">D/E Ratio</div><div class="fd-metric-value">' + fmt(d.deRatio,'x',2) + '</div></div><div class="fd-metric"><div class="fd-metric-label">Current Ratio</div><div class="fd-metric-value">' + fmt(d.currentRatio,'x',2) + '</div></div></div></div>' +
     '<div class="fd-section"><div class="fd-section-title">Growth (YoY)</div><div class="fd-metrics"><div class="fd-metric"><div class="fd-metric-label">Revenue</div><div class="fd-metric-value">' + fmt(d.revGrowth,'%',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">EPS Growth</div><div class="fd-metric-value">' + fmt(d.epsGrowth,'%',1) + '</div></div></div></div>' +
-    (d.divYield !== null ? '<div class="fd-section"><div class="fd-section-title">Dividend</div><div class="fd-metrics"><div class="fd-metric"><div class="fd-metric-label">Yield</div><div class="fd-metric-value">' + fmt(d.divYield,'%',2) + '</div></div><div class="fd-metric"><div class="fd-metric-label">Payout</div><div class="fd-metric-value">' + fmt(d.payoutRatio,'%',1) + '</div></div></div></div>' : '') +
+    (d.divYield !== null ? '<div class="fd-section"><div class="fd-section-title">Dividend</div><div class="fd-metrics"><div class="fd-metric"><div class="fd-metric-label">Yield</div><div class="fd-metric-value">' + fmt(d.divYield,'%',2) + '</div></div><div class="fd-metric"><div class="fd-metric-label">Payout</div><div class="fd-metric-value">' + fmt(d.payoutRatio,'%',1) + '</div></div></div></div>' : '')) +
     (sigHtml ? '<div class="fd-section"><div class="fd-section-title">Technical Signal</div>' + sigHtml + '</div>' : '');
 }
 
@@ -2510,6 +2537,10 @@ function switchPageTab(tabId, btn) {
   if (tabId === 'ipo') {
     var fr = document.getElementById('ipo-frame');
     if (fr && !fr.src) fr.src = 'MyAssets_IPO.html';
+  }
+  if (tabId === 'holyshit') {
+    var fr2 = document.getElementById('holyshit-frame');
+    if (fr2 && !fr2.src) fr2.src = 'MyAssets_HolyShit.html';
   }
   if (tabId === 'fundamental') {
     var t = window._fpTicker || SELECTED_TICKER || null;
@@ -2545,7 +2576,36 @@ function _after(text,label){var idx=text.indexOf(label);if(idx===-1)return null;
 function _thDate(str){if(!str)return null;var M={'ม.ค.':1,'ก.พ.':2,'มี.ค.':3,'เม.ย.':4,'พ.ค.':5,'มิ.ย.':6,'ก.ค.':7,'ส.ค.':8,'ก.ย.':9,'ต.ค.':10,'พ.ย.':11,'ธ.ค.':12};var m=str.match(/(\d{1,2})\s+([^\s]+)\s+(\d{4})/);if(!m)return null;var d=parseInt(m[1]),mon=M[m[2]],y=parseInt(m[3])-543;if(!mon)return null;return y+'-'+String(mon).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
 function parseUS(text){var dm=text.match(/As of\s+([\d/]+)/),d='';if(dm){var pts=dm[1].split('/');if(pts.length===3)d=pts[2]+'-'+String(pts[0]).padStart(2,'0')+'-'+String(pts[1]).padStart(2,'0');}return{market:'US',as_of_date:d,market_cap:_after(text,'Market Cap'),pe:_numRaw(_after(text,'Trailing P/E')),pe_forward:_numRaw(_after(text,'Forward P/E')),pb:_numRaw(_after(text,'Price/Book (mrq)')),net_margin:_pct(_after(text,'Profit Margin')),roa:_pct(_after(text,'Return on Assets (ttm)')),roe:_pct(_after(text,'Return on Equity (ttm)')),de_ratio:_pct(_after(text,'Total Debt/Equity (mrq)')),eps:_numRaw(_after(text,'Diluted EPS (ttm)')),gross_margin:null,div_yield:null};}
 function parseTH(text){var dateStr=(text.match(/ข้อมูล ณ วันที่[^\n]*/))||[''];var d=_thDate(dateStr[0]);var low52=null,high52=null;var rm=text.match(/ต่ำสุด\n([\d,.]+)\n([\d,.]+)\nสูงสุด/);if(rm){low52=_numRaw(rm[1]);high52=_numRaw(rm[2]);}return{market:'TH',as_of_date:d,market_cap:_after(text,'มูลค่าหลักทรัพย์ตามราคาตลาด (ล้านบาท)'),pe:_numRaw(_after(text,'P/E (เท่า)')),pe_forward:null,pb:_numRaw(_after(text,'P/BV (เท่า)')),net_margin:_pct(_after(text,'อัตรากำไรสุทธิ (%)')),gross_margin:_pct(_after(text,'อัตรากำไรขั้นต้น (%)')),roa:_pct(_after(text,'ROA (%)')),roe:_pct(_after(text,'ROE (%)')),de_ratio:_numRaw(_after(text,'อัตราส่วนหนี้สินต่อส่วนของผู้ถือหุ้น (เท่า)')),eps:_numRaw(_after(text,'กำไร (บาท / หุ้น)')),div_yield:_pct(_after(text,'อัตราตอบแทนเงินปันผล (% ต่อปี)')),low52:low52,high52:high52};}
-function fpParse(text){if(text.indexOf('Valuation Measures')>-1||text.indexOf('Market Cap')>-1)return parseUS(text);if(text.indexOf('สถิติสำคัญ')>-1||text.indexOf('มูลค่าหลักทรัพย์')>-1)return parseTH(text);return null;}
+function parseETF(text){
+  var dm=text.match(/as of\s+([\d\/]+)/i),d='';
+  if(dm){var pts=dm[1].split('/');if(pts.length===3)d=pts[2]+'-'+String(pts[0]).padStart(2,'0')+'-'+String(pts[1]).padStart(2,'0');}
+  var catM=text.match(/Category is ([^.\n]+)/),category=catM?catM[1].trim():'';
+  var ytdM=text.match(/YTD Return[\s\S]{0,40}?([-\d.]+)%[\s\S]{0,40}?Category[\s\S]{0,40}?([-\d.]+)%/);
+  var r1yM=text.match(/1-Year Return[\s\S]{0,40}?([-\d.]+)%[\s\S]{0,40}?Category[\s\S]{0,40}?([-\d.]+)%/);
+  var r3yM=text.match(/3-Year Return[\s\S]{0,40}?([-\d.]+)%[\s\S]{0,40}?Category[\s\S]{0,40}?([-\d.]+)%/);
+  return{market:'US',type:'ETF',as_of_date:d,category:category,
+    return_ytd:ytdM?parseFloat(ytdM[1]):null,cat_ytd:ytdM?parseFloat(ytdM[2]):null,
+    return_1y:r1yM?parseFloat(r1yM[1]):null,cat_1y:r1yM?parseFloat(r1yM[2]):null,
+    return_3y:r3yM?parseFloat(r3yM[1]):null,cat_3y:r3yM?parseFloat(r3yM[2]):null,
+    pe:null,pb:null,beta:null,eps:null,div_yield:null,pe_forward:null,
+    roe:null,roa:null,net_margin:null,gross_margin:null,de_ratio:null};
+}
+function fpMoatETF(p){
+  var ps=[],ms=[];function chk(c,l){(c?ps:ms).push(l);}
+  chk(p.return_1y!=null&&p.return_1y>0,'1Y Return > 0%');
+  chk(p.return_1y!=null&&p.cat_1y!=null&&p.return_1y>p.cat_1y,'1Y > Category');
+  chk(p.return_3y!=null&&p.return_3y>0,'3Y Return > 0%');
+  chk(p.return_3y!=null&&p.cat_3y!=null&&p.return_3y>p.cat_3y,'3Y > Category');
+  chk(p.return_3y!=null&&p.return_3y>5,'3Y Return > 5%');
+  var s=ps.length;
+  return{score:s,level:s>=4?'Wide':s>=3?'Narrow':s>=2?'Mixed':'Weak',passed:ps,missing:ms};
+}
+function fpParse(text){
+  if(text.indexOf('Performance Overview')>-1&&text.indexOf('Trailing returns')>-1)return parseETF(text);
+  if(text.indexOf('Valuation Measures')>-1||text.indexOf('Market Cap')>-1)return parseUS(text);
+  if(text.indexOf('สถิติสำคัญ')>-1||text.indexOf('มูลค่าหลักทรัพย์')>-1)return parseTH(text);
+  return null;
+}
 function fpMoat(p,beta){var dy=p.div_yield,b=beta||0,ps=[],ms=[];function chk(c,l){(c?ps:ms).push(l);}chk(p.eps!=null&&p.eps>0,'EPS > 0');chk(p.pe!=null&&p.pe>0&&p.pe<=25,'P/E ≤ 25x');chk(b>0&&b<1.0,'Beta < 1.0');chk(p.pb!=null&&p.pb>0&&p.pb<=3,'P/B ≤ 3x');chk(dy!=null&&dy>=1,'Div Yield ≥ 1%');var s=ps.length;return{score:s,level:s>=4?'Wide':s>=3?'Narrow':s>=2?'Mixed':'Weak',passed:ps,missing:ms};}
 
 function fpProcess() {
@@ -2557,7 +2617,7 @@ function fpProcess() {
   var ticker=(badge?badge.textContent.split(' ')[0]:'')||SELECTED_TICKER||'';
   parsed.ticker=ticker;
   var existing=(window._fundData||[]).find(function(x){return String(x.ticker||'').toUpperCase()===String(ticker).toUpperCase();})||{};
-  var moat=fpMoat(parsed,existing.beta||0);
+  var moat=(parsed.type==='ETF')?fpMoatETF(parsed):fpMoat(parsed,existing.beta||0);
   parsed._moat=moat;
   window._fpParsed=parsed;
   fpShowDiff(existing,parsed,moat);
@@ -2565,7 +2625,10 @@ function fpProcess() {
 }
 
 function fpShowDiff(existing,parsed,moat){
-  var LABELS={pe:'P/E',pe_forward:'P/E Fwd',pb:'P/B',roe:'ROE %',roa:'ROA %',net_margin:'Net Margin %',gross_margin:'Gross Margin %',de_ratio:'D/E',eps:'EPS',div_yield:'Div Yield %',as_of_date:'As of'};
+  var isETF=parsed&&parsed.type==='ETF';
+  var LABELS=isETF
+    ?{return_1y:'1Y Return %',return_3y:'3Y Return %',return_ytd:'YTD %',cat_1y:'Cat 1Y %',cat_3y:'Cat 3Y %',category:'Category',as_of_date:'As of'}
+    :{pe:'P/E',pe_forward:'P/E Fwd',pb:'P/B',beta:'Beta',roe:'ROE %',roa:'ROA %',net_margin:'Net Margin %',gross_margin:'Gross Margin %',de_ratio:'D/E',eps:'EPS',div_yield:'Div Yield %',as_of_date:'As of'};
   var fv=function(v){return(v==null||v==='')?'—':v;};
   var rows='';
   Object.keys(LABELS).forEach(function(k){var ov=fv(existing[k]),nv=fv(parsed[k]),same=String(ov)===String(nv);rows+='<div class="fdiff-row"><span class="fdiff-label">'+LABELS[k]+'<\/span>'+(same?'<span class="fdiff-same">'+ov+'<\/span>':'<span class="fdiff-old">'+ov+'<\/span><span style="color:var(--muted);margin:0 4px">→<\/span><span class="fdiff-new">'+nv+'<\/span>')+'<\/div>';});
