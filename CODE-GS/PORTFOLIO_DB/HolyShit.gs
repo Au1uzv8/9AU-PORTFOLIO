@@ -207,7 +207,7 @@ function hsAggregate_(sh, market, moatMap) {
 
     var avgCost = pos.totalCost / pos.shares;
     var moat = moatMap[tk] !== undefined ? moatMap[tk] : 4;
-    var tech = hsTechnical_(tk, avgCost);
+    var tech = hsTechnical_(tk, avgCost, market);
     var ddPct = avgCost > 0 ? ((tech.price - avgCost) / avgCost) * 100 : 0;
     var setupA = tech.price < tech.ema50 && tech.rsi <= 35 && tech.macd < tech.macdSignal;
 
@@ -250,31 +250,38 @@ function hsAggregate_(sh, market, moatMap) {
 
 /* ─────────────────────────── 5) indicator ─────────────────────────── */
 
-function hsTechnical_(ticker, fallbackPrice) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var helper = ss.getSheetByName('_TechCache');
-  if (!helper) {
-    helper = ss.insertSheet('_TechCache');
-    helper.hideSheet();
-  }
-  helper.clear();
-  helper.getRange('A1').setFormula('=GOOGLEFINANCE("' + ticker + '", "close", TODAY()-340, TODAY())');
-  SpreadsheetApp.flush();
-  Utilities.sleep(800);
+/* cache ต่อการเรียก 1 ครั้ง — กันดึงซ้ำเมื่อ ticker เดียวกันปรากฏหลายรายการ */
+var HS_QUOTE_CACHE = {};
 
-  var vals = helper.getDataRange().getValues();
-  var closes = [];
-  for (var i = 1; i < vals.length; i++) {
-    var v = Number(vals[i][1]);
-    if (!isNaN(v) && v > 0) closes.push(v);
+function hsQuoteCached_(ticker, market) {
+  var key = market + ':' + ticker;
+  if (!Object.prototype.hasOwnProperty.call(HS_QUOTE_CACHE, key)) {
+    HS_QUOTE_CACHE[key] = yahooQuote_(ticker, market);
+    Utilities.sleep(100);
   }
+  return HS_QUOTE_CACHE[key];
+}
+
+/**
+ * ดึงราคา + แท่งเทียนจาก Yahoo (ฟังก์ชัน yahooQuote_ อยู่ใน PriceSync.gs)
+ *
+ * เดิมใช้ GOOGLEFINANCE("<ticker>", ...) โดย ticker หุ้นไทยเป็น "BKK:BDMS"
+ * ซึ่ง GOOGLEFINANCE ไม่รู้จัก → closes ว่าง → ตกไปใช้ fallbackPrice = ต้นทุน
+ * ทำให้ RSI = 50 / EMA = ต้นทุน และไม่มีสัญญาณเลย
+ *
+ * @param {string} market 'TH' | 'US'
+ */
+function hsTechnical_(ticker, fallbackPrice, market) {
+  var q      = hsQuoteCached_(ticker, market === 'TH' ? 'TH' : 'US');
+  var closes = (q && q.closes) ? q.closes.slice() : [];
 
   if (closes.length < 30) {
+    var px = (q && q.price) ? q.price : fallbackPrice;
     return {
-      price: fallbackPrice, rsi: 50,
-      ema20: fallbackPrice, ema50: fallbackPrice, ema200: fallbackPrice,
-      macd: 0, macdSignal: 0, atr: fallbackPrice * 0.02,
-      closes: [fallbackPrice]
+      price: px, rsi: 50,
+      ema20: px, ema50: px, ema200: px,
+      macd: 0, macdSignal: 0, atr: px * 0.02,
+      closes: [px]
     };
   }
 
