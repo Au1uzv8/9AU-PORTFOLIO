@@ -746,7 +746,17 @@ function parseGvizData(json) {
   const rows = json.table.rows;
   if (!rows || rows.length === 0) return;
 
-  const headerCells = rows[0].c;
+  /* v9.5.6: หัวตารางที่แท้จริงอยู่ใน table.cols[].label — rows[0] คือแถวข้อมูลแรก
+     เดิมอ่านหัวตารางจาก rows[0] ทำให้ combo filter ว่างและแถวแรกหายไป 1 แถว */
+  const metaCols = (json.table.cols || []).map(function(c) {
+    return c && c.label ? String(c.label).trim() : '';
+  });
+  const hasLabels = metaCols.some(function(l) { return l.length > 0; });
+  const dataStart = hasLabels ? 0 : 1;
+
+  const headerCells = hasLabels
+    ? metaCols.map(function(l) { return { v: l }; })
+    : rows[0].c;
   let colIdx = {
     addDate: 0, priority: 1, description: 2, hardLevel: 3, effected: 4, version: 5, aiEditor: 6, finishDate: 7, status: 8
   };
@@ -776,7 +786,7 @@ function parseGvizData(json) {
   });
 
   const aiEditorList = [];
-  for (let i = 1; i < rows.length; i++) {
+  for (let i = dataStart; i < rows.length; i++) {
     const cols = rows[i].c;
     if (!cols) continue;
     const getCol = (idx) => cols[idx] && cols[idx].v !== null && cols[idx].v !== undefined ? String(cols[idx].v).trim() : '';
@@ -804,7 +814,7 @@ function parseGvizData(json) {
     else if (val === 'TYPE') typeColIdx = idx;
   });
 
-  for (let i = 1; i < rows.length; i++) {
+  for (let i = dataStart; i < rows.length; i++) {
     const cols = rows[i].c;
     if (!cols) continue;
     const fName = cols[nameColIdx] && cols[nameColIdx].v !== null && cols[nameColIdx].v !== undefined ? String(cols[nameColIdx].v).trim() : '';
@@ -819,7 +829,7 @@ function parseGvizData(json) {
   let globalLatestDate = '';
   let feVerArr = [8,4,0], beVerArr = [9,2,0];
 
-  for (let i = 1; i < rows.length; i++) {
+  for (let i = dataStart; i < rows.length; i++) {
     const cols = rows[i].c;
     if (!cols) continue;
 
@@ -848,7 +858,8 @@ function parseGvizData(json) {
     }
 
     if (status.toUpperCase() === 'DONE' && version) {
-      const isGs = effected.toLowerCase().endsWith('.gs');
+      /* v9.5.6: ชื่อไฟล์แบบ "PORTFOLIO_DB (Code.gs)" ต้องนับเป็น BE ด้วย ไม่ใช่เฉพาะที่ลงท้าย .gs */
+      const isGs = /code\.gs/i.test(effected);
       const parts = version.split('.').map(Number);
       if (parts.length >= 3) {
         if (isGs) {
@@ -870,7 +881,8 @@ function parseGvizData(json) {
     const effKey = effected.toLowerCase();
     let fileType = fileTypeMap[effKey] || '';
     if (!fileType) {
-      if (effKey.endsWith('.gs')) fileType = 'GS';
+      if (/code\.gs/i.test(effKey)) fileType = 'GS';
+      else if (effKey.endsWith('.gs')) fileType = 'GS';
       else if (effKey.endsWith('.html')) fileType = 'HTML';
       else if (effKey.endsWith('.js')) fileType = 'JS';
       else if (effKey.endsWith('.json')) fileType = 'JSON';
