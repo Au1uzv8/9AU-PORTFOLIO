@@ -145,12 +145,16 @@
           <tr><th class="py-2 px-3">ไฟล์</th><th class="py-2 px-3">เนื้อหา</th><th class="py-2 px-3">บรรทัด</th></tr>
         </thead>
         <tbody class="divide-y divide-[#30363d]">
-          <tr><td class="py-2 px-3 fn text-white">MyAssets.html</td><td class="py-2 px-3">Dashboard + PIN + Allocation Pie</td><td class="py-2 px-3 text-gray-400">~560</td></tr>
-          <tr><td class="py-2 px-3 fn text-white">MyAssets_Thai.html</td><td class="py-2 px-3">หุ้นไทย + Trade Log + Watchlist + Alert</td><td class="py-2 px-3 text-gray-400">~660</td></tr>
-          <tr><td class="py-2 px-3 fn text-white">MyAssets_US.html</td><td class="py-2 px-3">US ETF + Trade Log + Watchlist + Alert</td><td class="py-2 px-3 text-gray-400">~570</td></tr>
-          <tr><td class="py-2 px-3 fn text-white">MyAssets_Forex.html</td><td class="py-2 px-3">FOREX MT5 Live (Firebase only)</td><td class="py-2 px-3 text-gray-400">~350</td></tr>
-          <tr><td class="py-2 px-3 fn text-white">MyAssets_Cashflow.html</td><td class="py-2 px-3">Cashflow บันทึก/ลบ/กรอง</td><td class="py-2 px-3 text-gray-400">~270</td></tr>
-          <tr><td class="py-2 px-3 fn text-white">MyAssets_README.html</td><td class="py-2 px-3">คู่มือนี้ + รายการแก้ไข</td><td class="py-2 px-3 text-gray-400">~350</td></tr>
+          <tr><td class="py-2 px-3 fn text-white">MyAssets.html</td><td class="py-2 px-3">Dashboard + NET WORTH + Allocation + Risk Monitor</td><td class="py-2 px-3 text-gray-400">~1,076</td></tr>
+          <tr><td class="py-2 px-3 fn text-white">MyAssets_Thai.html</td><td class="py-2 px-3">หุ้นไทย + Trade Log + Watchlist + Alert</td><td class="py-2 px-3 text-gray-400">~617</td></tr>
+          <tr><td class="py-2 px-3 fn text-white">MyAssets_US.html</td><td class="py-2 px-3">หุ้น US + Trade Log + Watchlist + Alert</td><td class="py-2 px-3 text-gray-400">~617</td></tr>
+          <tr><td class="py-2 px-3 fn text-white">MyAssets_Analysis.html</td><td class="py-2 px-3">วิเคราะห์สัญญาณ + แท็บหุ้น HolyShit (iframe)</td><td class="py-2 px-3 text-gray-400">~2,487</td></tr>
+          <tr><td class="py-2 px-3 fn text-white">MyAssets_IPO.html</td><td class="py-2 px-3">IPO + กราฟ + แจ้งเตือน</td><td class="py-2 px-3 text-gray-400">~965</td></tr>
+          <tr><td class="py-2 px-3 fn text-white">MyAssets_HolyShit.html</td><td class="py-2 px-3">หุ้น HolyShit (เทคนิค + แผนเทรด + ส่งสรุป)</td><td class="py-2 px-3 text-gray-400">~1,398</td></tr>
+          <tr><td class="py-2 px-3 fn text-white">MyAssets_Forex.html</td><td class="py-2 px-3">FOREX MT5 (Firebase only)</td><td class="py-2 px-3 text-gray-400">~401</td></tr>
+          <tr><td class="py-2 px-3 fn text-white">MyAssets_Cashflow.html</td><td class="py-2 px-3">Cashflow บันทึก/ลบ/กรอง + กระเป๋ากลาง</td><td class="py-2 px-3 text-gray-400">~854</td></tr>
+          <tr><td class="py-2 px-3 fn text-white">MyAssets_README.html</td><td class="py-2 px-3">คู่มือ + Task Tracker (รวม MyAssets_Task.html เดิม)</td><td class="py-2 px-3 text-gray-400">~1,067</td></tr>
+          <tr><td class="py-2 px-3 fn text-gray-400">index.html</td><td class="py-2 px-3 text-gray-400">หน้ารวมลิงก์ (GitHub Pages entry)</td><td class="py-2 px-3 text-gray-400">~285</td></tr>
         </tbody>
       </table>
     </div>
@@ -173,60 +177,68 @@
           <tr><td class="py-2 px-3 font-semibold text-white">8.3</td><td class="py-2 px-3">Semi-Auto Telegram Alert Engine</td><td class="py-2 px-3 text-gray-400">SL-15%/SL-20%/TP Zone/52W Proximity, Risk Monitor Panel</td></tr>
           <tr><td class="py-2 px-3 font-semibold text-white">8.4 / BE 9.2</td><td class="py-2 px-3">Central Wallet System + Cashflow UI Rebuild</td><td class="py-2 px-3 text-gray-400">5 wallets, auto-sync trade→cashflow, แลกเปลี่ยนสกุลเงิน, Manual Adjust</td></tr>
           <tr><td class="py-2 px-3 font-semibold text-emerald-400">8.4.3 / BE 9.3</td><td class="py-2 px-3">Price Sync + Market Hours Guard + Set Balance</td><td class="py-2 px-3 text-gray-400">applyLivePrices, pushToFirebase_ priceMap, isMarketOpen_, Set Balance mode</td></tr>
+          <tr><td class="py-2 px-3 font-semibold text-white">9.2 / BE 9.4</td><td class="py-2 px-3">TAB Consolidation + ลบ MARKET</td><td class="py-2 px-3 text-gray-400">SETTINGS/GROUPS/CATEGORIES → CONFIG, ลบ fallback reads</td></tr>
+          <tr><td class="py-2 px-3 font-semibold text-white">9.4 / BE 9.5.0</td><td class="py-2 px-3">HolyShit รวมเข้า PORTFOLIO_DB</td><td class="py-2 px-3 text-gray-400">แท็บ HOLYSHIT 17 คอลัมน์, API hsSummary/hsSavePlan/hsSendSummary, PIN overlay</td></tr>
+          <tr><td class="py-2 px-3 font-semibold text-white">9.5.1 / BE 9.5.1</td><td class="py-2 px-3">PriceSync.gs (Yahoo → REALTIME)</td><td class="py-2 px-3 text-gray-400">refreshRealtimePrices_ ก่อน push ลดปัญหาราคาค้าง</td></tr>
+          <tr><td class="py-2 px-3 font-semibold text-white">9.5.2-9.5.5 / BE 9.5.2-9.5.5</td><td class="py-2 px-3">Dime Fee Engine + Free Trade</td><td class="py-2 px-3 text-gray-400">อัตราตามประกาศ Dime, เทรดฟรี 1 ไม้/เดือน, freeTradePicks, ต้นทุนไทยใช้ netTHB</td></tr>
+          <tr><td class="py-2 px-3 font-semibold text-emerald-400">9.5.6-9.5.9 / BE 9.5.6-9.5.8</td><td class="py-2 px-3">Task Tracker + Automation Key + Market Window</td><td class="py-2 px-3 text-gray-400">addTask, loginKey 365 วัน, เวลา alert ไทย 09:30-16:30 / US 20:00-22:00 จาก CONFIG</td></tr>
         </tbody>
       </table>
     </div>
 
     <!-- Chapter 5: Price Sync Architecture -->
     <div class="bg-[#0d1117] p-5 rounded-xl border border-[#30363d] mb-5">
-      <h2 class="text-base font-bold text-purple-400 fb mb-3">5. Price Sync Architecture (v8.4.3)</h2>
-      <p class="text-xs text-gray-400 mb-3">ราคาหุ้นในระบบมี 2 แหล่ง → แก้ไขให้ตรงกันทุกหน้าด้วย <span class="fn text-purple-300">applyLivePrices()</span></p>
+      <h2 class="text-base font-bold text-purple-400 fb mb-3">5. Price Sync Pipeline (PriceSync.gs · BE v9.5.1+)</h2>
+      <p class="text-xs text-gray-400 mb-3">ราคาไหลทางเดียว: <span class="fn text-purple-300">Yahoo → REALTIME sheet → Firebase priceMap → ทุกหน้าเว็บ</span></p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
         <div class="p-3 bg-[#161b22] rounded-lg border border-[#30363d]">
-          <div class="text-xs font-bold text-white mb-2">ก่อน v8.4.3 (ปัญหา)</div>
+          <div class="text-xs font-bold text-white mb-2">ก่อน v9.5.1 (ปัญหา)</div>
           <div class="fn text-[11px] text-rose-300 space-y-1">
-            <div>Dashboard → appData.summary (Sheet prices)</div>
-            <div>Thai/US page → Firebase priceMap (stale)</div>
-            <div class="text-gray-500">→ ตัวเลขไม่ตรงกันระหว่างหน้า</div>
+            <div>ราคาในชีตค้าง ไม่มีตัวดึงใหม่</div>
+            <div>Firebase หยุดอัปเดตตั้งแต่ 23 พ.ย.</div>
+            <div class="text-gray-500">→ เว็บโชว์ราคาเก่า ต่างจากแอป Dime</div>
           </div>
         </div>
         <div class="p-3 bg-[#161b22] rounded-lg border border-[#30363d]">
-          <div class="text-xs font-bold text-white mb-2">หลัง v8.4.3 (แก้แล้ว)</div>
+          <div class="text-xs font-bold text-white mb-2">หลัง v9.5.1 (แก้แล้ว)</div>
           <div class="fn text-[11px] text-emerald-300 space-y-1">
-            <div>pushToFirebase_() → push REALTIME sheet → Firebase priceMap</div>
-            <div>ทุกหน้า → applyLivePrices() ใช้ Firebase priceMap ชุดเดียวกัน</div>
-            <div class="text-gray-500">→ ตัวเลขตรงกันทุกหน้า ทุก 5 นาที</div>
+            <div>PriceSync.gs ดึงราคา Yahoo ทุก 5 นาที</div>
+            <div>เขียนลง REALTIME (US: K–O · TH: Q–U)</div>
+            <div class="text-gray-500">→ priceMap ตรงกันทุกหน้า ตรวจ updatedAt ได้</div>
           </div>
         </div>
       </div>
       <div class="p-3 bg-[#161b22] rounded-lg border border-[#30363d] fn text-[11px] text-gray-300">
-        <span class="text-purple-300 font-bold">applyLivePrices</span>(positions, priceMap, isTHB)<br>
-        ├── copy-based: ไม่ mutate appData.summary ตรงๆ<br>
-        ├── US ticker: priceMap["TSLA"] หรือ fallback priceMap["BRK_B"] (dot → underscore)<br>
-        ├── Thai ticker: priceMap["BKK:BDMS"] (colon allowed in Firebase key)<br>
-        └── Dashboard .once() → .on() (live listener แทน 5-min poll)
+        <span class="text-purple-300 font-bold">refreshRealtimePrices_</span>() เรียกก่อน pushToFirebase_ ทุกครั้ง<br>
+        ├── US ticker: Yahoo <span class="text-gray-400">&lt;TICKER&gt;</span> · จุดในชื่อแปลงเป็นขีด (BRK.B → BRK-B)<br>
+        ├── TH ticker: Yahoo <span class="text-gray-400">&lt;TICKER&gt;.BK</span> (GOOGLEFINANCE("BKK:...") ใช้ไม่ได้)<br>
+        ├── เขียนค่า: ราคา · Low52 · High52 ลง REALTIME ตามคอลัมน์ที่กำหนด<br>
+        └── Firebase /realtime/priceMap + stats52 + updatedAt → ให้หน้าเว็บ .on() รับสด
       </div>
     </div>
 
     <!-- Chapter 6: Alert Engine & Market Hours -->
     <div class="bg-[#0d1117] p-5 rounded-xl border border-[#30363d] mb-5">
-      <h2 class="text-base font-bold text-rose-400 fb mb-3">6. Alert Engine & Market Hours Guard (BE v9.3)</h2>
-      <p class="text-xs text-gray-400 mb-3">Telegram Bot จะส่ง alert เฉพาะช่วงเวลาซื้อ-ขายของแต่ละตลาด (<span class="fn text-rose-300">isMarketOpen_</span>)</p>
+      <h2 class="text-base font-bold text-rose-400 fb mb-3">6. Alert Engine & Market Hours Guard (BE v9.5.8)</h2>
+      <p class="text-xs text-gray-400 mb-3">Telegram Bot ส่ง alert เฉพาะช่วงเวลาซื้อ-ขาย · อ่านเวลาจาก <span class="fn text-rose-300">CONFIG</span> ไม่ต้องแก้โค้ด</p>
       <table class="w-full text-xs mb-4">
         <thead class="bg-[#21262d] text-gray-400 border-b border-[#30363d]">
-          <tr><th class="py-2 px-3">ตลาด</th><th class="py-2 px-3">เวลา BKK ที่ alert ทำงาน</th><th class="py-2 px-3">Guard ที่</th></tr>
+          <tr><th class="py-2 px-3">ตลาด</th><th class="py-2 px-3">เวลา BKK ที่ alert ทำงาน</th><th class="py-2 px-3">CONFIG key</th></tr>
         </thead>
         <tbody class="divide-y divide-[#30363d]">
-          <tr><td class="py-2 px-3 font-bold text-white">US (NYSE/NASDAQ)</td><td class="py-2 px-3 fn text-emerald-300">จ-ศ 20:00–04:00 BKK (ครอบ EST + EDT)</td><td class="py-2 px-3 text-gray-400">processPos(), cron loop, proximity</td></tr>
-          <tr><td class="py-2 px-3 font-bold text-white">Thai (SET)</td><td class="py-2 px-3 fn text-teal-300">จ-ศ 10:00–17:30 BKK</td><td class="py-2 px-3 text-gray-400">processPos(), cron loop, proximity</td></tr>
+          <tr><td class="py-2 px-3 font-bold text-white">Thai (SET)</td><td class="py-2 px-3 fn text-teal-300">จ.-ศ. 09:30–16:30</td><td class="py-2 px-3 text-gray-400 fn">mktTHStart 0930 · mktTHEnd 1630</td></tr>
+          <tr><td class="py-2 px-3 font-bold text-white">US (NYSE/NASDAQ)</td><td class="py-2 px-3 fn text-emerald-300">จ.-ศ. 20:00–22:00</td><td class="py-2 px-3 text-gray-400 fn">mktUSStart 2000 · mktUSEnd 2200</td></tr>
         </tbody>
       </table>
       <div class="p-3 bg-[#161b22] rounded-lg border border-[#30363d] fn text-[11px] text-gray-300">
         Alert Types ที่ระบบรองรับ:<br>
-        ├── SL-20% URGENT  → แจ้งทุก 15 นาที (ขณะตลาดเปิด)<br>
-        ├── SL-15% WARNING → แจ้งทุก 60 นาที<br>
-        ├── TP Zone PROFIT → แจ้งเมื่อเข้าโซน Target Price<br>
-        └── 52W Proximity  → แจ้งเมื่อราคาใกล้ 52W High/Low ±3%
+        ├── WATCH -10%     → เตือนครั้งแรกที่ลงถึงระดับ<br>
+        ├── SL-12% / SL-15% → เตือนครั้งเดียวต่อระดับ<br>
+        ├── SL-20% URGENT  → แจ้งซ้ำทุก 15 นาที<br>
+        ├── TP +40/50/60%  → แจ้งเมื่อเข้าโซนทำกำไร (ทุก 60 นาที)<br>
+        ├── Target Buy/Sell → ตามราคาที่ตั้งใน ALERTS (cooldown 24 ชม.)<br>
+        └── 52W Proximity  → แจ้งเมื่อราคาใกล้ 52W High/Low<br>
+        <span class="text-gray-500">ทุกประเภทถูกกันด้วย marketOpenAt_() · นอกเวลา = เงียบ · ไม่กันวันหยุดนักขัตฤกษ์</span>
       </div>
     </div>
 
@@ -263,230 +275,149 @@
     <!-- Chapter 8: Architecture Diagram -->
     <div class="bg-[#0d1117] p-5 rounded-xl border border-[#30363d] mb-5">
       <h2 class="text-base font-bold text-cyan-400 fb mb-1">8. สถาปัตยกรรมระบบ (System Architecture)</h2>
-      <p class="text-xs text-gray-500 mb-4 fn">FE v9.4 &nbsp;/&nbsp; BE v9.5 &nbsp;/&nbsp; อัปเดต: 25 พ.ย. 2569 &nbsp;—&nbsp; PORTFOLIO_DB = Single Data Storage</p>
-
-      <!-- Legend -->
-      <div class="flex flex-wrap gap-3 mb-4 text-[10px]">
-        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm bg-[#1e3a5f]"></span>HTML Page</span>
-        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm bg-[#1a3a1a]"></span>Apps Script (BE)</span>
-        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm bg-[#3a1a2e]"></span>G-Sheet / Tab</span>
-        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm bg-[#2a2a0a]"></span>Firebase RTDB</span>
-        <span class="flex items-center gap-1"><span class="inline-block w-2 h-[2px] bg-cyan-400 mt-1"></span>API Call</span>
-        <span class="flex items-center gap-1"><span class="inline-block w-2 h-[2px] bg-orange-400 mt-1"></span>Firebase</span>
-        <span class="flex items-center gap-1"><span class="inline-block w-2 h-[2px] bg-purple-400 mt-1"></span>Cron Batch</span>
-      </div>
+      <p class="text-xs text-gray-500 mb-4 fn">FE v9.5.9 &nbsp;/&nbsp; BE v9.5.8 &nbsp;/&nbsp; อัปเดต: 5 ธ.ค. 2569 &nbsp;—&nbsp; แสดงหน้า HTML ทุกแผ่นที่ใช้งานจริง</p>
+      <p class="text-[10px] text-gray-600 mb-4 fn">ไฟล์ความละเอียดสูง 1600x900: <span class="text-cyan-400">D:\#DEV_BOT\DSH\SVG\2026-12-05_Sys_Architecture_FE_V9.5.9.svg</span></p>
 
       <!-- Diagram -->
       <div class="overflow-x-auto">
-        <svg viewBox="0 0 920 580" xmlns="http://www.w3.org/2000/svg" class="w-full" style="min-width:680px;max-width:920px">
-          <defs>
-            <marker id="ac" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#22d3ee"/></marker>
-            <marker id="af" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#fb923c"/></marker>
-            <marker id="ap" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#c084fc"/></marker>
-          </defs>
-
-          <!-- COLUMN HEADERS -->
-          <text x="90" y="22" text-anchor="middle" font-size="10" fill="#94a3b8" font-family="Chakra Petch,sans-serif" font-weight="bold">FRONTEND</text>
-          <text x="90" y="34" text-anchor="middle" font-size="9" fill="#64748b" font-family="JetBrains Mono,monospace">HTML Pages</text>
-          <text x="460" y="22" text-anchor="middle" font-size="10" fill="#94a3b8" font-family="Chakra Petch,sans-serif" font-weight="bold">BACKEND</text>
-          <text x="460" y="34" text-anchor="middle" font-size="9" fill="#64748b" font-family="JetBrains Mono,monospace">Apps Script</text>
-          <text x="760" y="22" text-anchor="middle" font-size="10" fill="#94a3b8" font-family="Chakra Petch,sans-serif" font-weight="bold">DATABASE</text>
-          <text x="760" y="34" text-anchor="middle" font-size="9" fill="#64748b" font-family="JetBrains Mono,monospace">G-Sheet / External</text>
-          <line x1="10" y1="40" x2="910" y2="40" stroke="#30363d" stroke-width="1"/>
-
-          <!-- ═══════════════ PORTFOLIO_DB Apps Script ═══════════════ -->
-          <rect x="370" y="48" width="180" height="230" rx="8" fill="#1a3a1a" stroke="#2d6a2d" stroke-width="1.5"/>
-          <text x="460" y="66" text-anchor="middle" font-size="9.5" fill="#4ade80" font-family="Chakra Petch,sans-serif" font-weight="bold">PORTFOLIO_DB</text>
-          <text x="460" y="78" text-anchor="middle" font-size="8" fill="#86efac" font-family="JetBrains Mono,monospace">Apps Script v9.5.0</text>
-          <line x1="378" y1="83" x2="542" y2="83" stroke="#2d6a2d" stroke-width="1"/>
-          <text x="460" y="94" text-anchor="middle" font-size="8" fill="#6b7280" font-family="JetBrains Mono,monospace">Code.gs + Setup.gs</text>
-          <text x="385" y="109" font-size="7.5" fill="#86efac" font-family="JetBrains Mono,monospace">Routes:</text>
-          <text x="385" y="121" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">bootstrap / trades / alerts</text>
-          <text x="385" y="132" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">cashflow / accounts / config</text>
-          <text x="385" y="143" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">snapshot / realtime / signals</text>
-          <text x="385" y="154" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">getIPOList / getIPOChart</text>
-          <text x="385" y="165" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">sendIPOAlert / sendFanTong</text>
-          <text x="385" y="176" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">saveFundamental</text>
-          <line x1="378" y1="182" x2="542" y2="182" stroke="#2d6a2d" stroke-width="0.5"/>
-          <text x="385" y="193" font-size="7.5" fill="#86efac" font-family="JetBrains Mono,monospace">Cron Triggers:</text>
-          <text x="385" y="204" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">checkPriceAlertsCron</text>
-          <text x="385" y="215" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">checkHoldingAutoAlerts</text>
-          <text x="385" y="226" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">pushToFirebase_</text>
-          <text x="385" y="237" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">applyLivePrices</text>
-          <text x="385" y="250" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">→ Telegram Notify</text>
-          <text x="385" y="264" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">→ Firebase RTDB sync</text>
-
-          <!-- ═══════════════ MyAssets_Signals Apps Script ═══════════════ -->
-          <rect x="370" y="300" width="180" height="150" rx="8" fill="#1a3a1a" stroke="#2d6a2d" stroke-width="1.5"/>
-          <text x="460" y="318" text-anchor="middle" font-size="9.5" fill="#4ade80" font-family="Chakra Petch,sans-serif" font-weight="bold">MyAssets_Signals</text>
-          <text x="460" y="330" text-anchor="middle" font-size="8" fill="#86efac" font-family="JetBrains Mono,monospace">Apps Script v3.1</text>
-          <line x1="378" y1="335" x2="542" y2="335" stroke="#2d6a2d" stroke-width="1"/>
-          <text x="460" y="346" text-anchor="middle" font-size="8" fill="#6b7280" font-family="JetBrains Mono,monospace">Code / Signals / Output / Fundamental</text>
-          <text x="385" y="361" font-size="7.5" fill="#86efac" font-family="JetBrains Mono,monospace">Routes (Web App):</text>
-          <text x="385" y="373" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">signals / fundamentals / candles</text>
-          <text x="385" y="384" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">saveFundamental / sendFanTong</text>
-          <line x1="378" y1="390" x2="542" y2="390" stroke="#2d6a2d" stroke-width="0.5"/>
-          <text x="385" y="401" font-size="7.5" fill="#c084fc" font-family="JetBrains Mono,monospace">Cron Batch:</text>
-          <text x="385" y="413" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">buildAndSyncSignalsSheet</text>
-          <text x="385" y="424" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">SOURCE: PORTFOLIO_DB TRADES</text>
-          <text x="385" y="435" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">TARGET: PORTFOLIO_DB SIGNALS</text>
-
-          <!-- ═══════════════ PORTFOLIO_DB G-Sheet ═══════════════ -->
-          <rect x="615" y="48" width="285" height="310" rx="8" fill="#1f1024" stroke="#553a6e" stroke-width="1.5"/>
-          <text x="757" y="66" text-anchor="middle" font-size="9.5" fill="#c084fc" font-family="Chakra Petch,sans-serif" font-weight="bold">PORTFOLIO_DB</text>
-          <text x="757" y="78" text-anchor="middle" font-size="8" fill="#a78bfa" font-family="JetBrains Mono,monospace">G-Sheet (Single Data Storage)</text>
-          <line x1="623" y1="83" x2="892" y2="83" stroke="#553a6e" stroke-width="1"/>
-
-          <!-- Tab groups -->
-          <text x="630" y="96" font-size="7.5" fill="#f97316" font-family="JetBrains Mono,monospace" font-weight="bold">── Transactional ──</text>
-          <text x="630" y="108" font-size="7" fill="#d1d5db" font-family="JetBrains Mono,monospace">TASK  TRADES  THAI_TRADES</text>
-          <text x="630" y="119" font-size="7" fill="#d1d5db" font-family="JetBrains Mono,monospace">ALERTS  CASHFLOW  SNAPSHOT</text>
-
-          <text x="630" y="134" font-size="7.5" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-weight="bold">── Reference / Live ──</text>
-          <text x="630" y="146" font-size="7" fill="#d1d5db" font-family="JetBrains Mono,monospace">REALTIME  ACCOUNTS  FUND</text>
-
-          <text x="630" y="161" font-size="7.5" fill="#34d399" font-family="JetBrains Mono,monospace" font-weight="bold">── Config (v9.5 merged) ──</text>
-          <rect x="627" y="165" width="265" height="22" rx="3" fill="#0a1f0a" stroke="#2d6a2d" stroke-width="0.8"/>
-          <text x="630" y="179" font-size="7" fill="#86efac" font-family="JetBrains Mono,monospace">CONFIG  ← SETTINGS + GROUPS + CATEGORIES</text>
-
-          <text x="630" y="200" font-size="7.5" fill="#c084fc" font-family="JetBrains Mono,monospace" font-weight="bold">── Computed (by MyAssets_Signals) ──</text>
-          <rect x="627" y="204" width="265" height="30" rx="3" fill="#1a0a2e" stroke="#553a6e" stroke-width="0.8"/>
-          <text x="630" y="216" font-size="7" fill="#c084fc" font-family="JetBrains Mono,monospace">SIGNALS  ← buildAndSyncSignalsSheet (cron)</text>
-          <text x="630" y="227" font-size="7" fill="#c084fc" font-family="JetBrains Mono,monospace">FUNDAMENTALS  ← saveFundamental (manual)</text>
-
-          <text x="630" y="248" font-size="7.5" fill="#6b7280" font-family="JetBrains Mono,monospace" font-weight="bold">── API Write ──</text>
-          <text x="630" y="260" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">Script writes: TRADES, CASHFLOW, ALERTS</text>
-          <text x="630" y="271" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">Script reads: CONFIG, REALTIME, ACCOUNTS</text>
-          <line x1="623" y1="278" x2="892" y2="278" stroke="#553a6e" stroke-width="0.5"/>
-          <text x="630" y="289" font-size="7" fill="#f97316" font-family="JetBrains Mono,monospace">pushToFirebase_() → Firebase RTDB (prices)</text>
-          <text x="630" y="300" font-size="7" fill="#f97316" font-family="JetBrains Mono,monospace">Telegram Notify → all alert channels</text>
-          <text x="630" y="311" font-size="7" fill="#f97316" font-family="JetBrains Mono,monospace">Cron: 5-min price sync (market hours)</text>
-          <text x="630" y="322" font-size="7" fill="#f97316" font-family="JetBrains Mono,monospace">Cron: Proximity alerts (watchlist)</text>
-          <text x="630" y="346" font-size="7.5" fill="#f9a8d4" font-family="JetBrains Mono,monospace">Connected via Script Properties (SSID)</text>
-
-          <!-- ═══════════════ MyAssets_Signals G-Sheet ═══════════════ -->
-          <rect x="615" y="380" width="285" height="55" rx="8" fill="#1f1024" stroke="#553a6e" stroke-width="1.5"/>
-          <text x="757" y="398" text-anchor="middle" font-size="9.5" fill="#c084fc" font-family="Chakra Petch,sans-serif" font-weight="bold">MyAssets_Signals</text>
-          <text x="757" y="410" text-anchor="middle" font-size="8" fill="#a78bfa" font-family="JetBrains Mono,monospace">G-Sheet (computation only)</text>
-          <line x1="623" y1="414" x2="892" y2="414" stroke="#553a6e" stroke-width="1"/>
-          <text x="630" y="426" font-size="7" fill="#6b7280" font-family="JetBrains Mono,monospace">Sheet1 (empty) — ข้อมูลทั้งหมดย้ายไป PORTFOLIO_DB</text>
-
-          <!-- ═══════════════ Firebase RTDB ═══════════════ -->
-          <rect x="615" y="455" width="285" height="55" rx="8" fill="#2a1f0a" stroke="#78350f" stroke-width="1.5"/>
-          <text x="757" y="473" text-anchor="middle" font-size="9.5" fill="#fb923c" font-family="Chakra Petch,sans-serif" font-weight="bold">Firebase RTDB</text>
-          <text x="757" y="485" text-anchor="middle" font-size="8" fill="#fdba74" font-family="JetBrains Mono,monospace">au-portfolio-7d687 (asia-southeast1)</text>
-          <line x1="623" y1="489" x2="892" y2="489" stroke="#78350f" stroke-width="1"/>
-          <text x="630" y="501" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">priceMap: live USD/THB + stock prices (5-min)</text>
-
-          <!-- ═══════════════ HTML PAGES ═══════════════ -->
-          <!-- Group A: PORTFOLIO_DB API -->
-          <rect x="8" y="48" width="155" height="12" rx="3" fill="#0d2035"/>
-          <text x="12" y="58" font-size="7" fill="#38bdf8" font-family="JetBrains Mono,monospace">▸ ใช้ PORTFOLIO_DB Apps Script</text>
-
-          <!-- MyAssets.html -->
-          <rect x="8" y="64" width="155" height="20" rx="4" fill="#1e3a5f" stroke="#2563eb" stroke-width="1"/>
-          <text x="15" y="78" font-size="8" fill="#93c5fd" font-family="Chakra Petch,sans-serif">MyAssets.html</text>
-          <text x="130" y="78" font-size="7" fill="#6b7280" font-family="JetBrains Mono,monospace">Dashboard</text>
-
-          <!-- MyAssets_Thai.html -->
-          <rect x="8" y="88" width="155" height="20" rx="4" fill="#1e3a5f" stroke="#2563eb" stroke-width="1"/>
-          <text x="15" y="102" font-size="8" fill="#93c5fd" font-family="Chakra Petch,sans-serif">MyAssets_Thai.html</text>
-          <text x="130" y="102" font-size="7" fill="#6b7280" font-family="JetBrains Mono,monospace">หุ้นไทย</text>
-
-          <!-- MyAssets_US.html -->
-          <rect x="8" y="112" width="155" height="20" rx="4" fill="#1e3a5f" stroke="#2563eb" stroke-width="1"/>
-          <text x="15" y="126" font-size="8" fill="#93c5fd" font-family="Chakra Petch,sans-serif">MyAssets_US.html</text>
-          <text x="130" y="126" font-size="7" fill="#6b7280" font-family="JetBrains Mono,monospace">หุ้นสหรัฐ</text>
-
-          <!-- MyAssets_Cashflow.html -->
-          <rect x="8" y="136" width="155" height="20" rx="4" fill="#1e3a5f" stroke="#2563eb" stroke-width="1"/>
-          <text x="15" y="150" font-size="8" fill="#93c5fd" font-family="Chakra Petch,sans-serif">MyAssets_Cashflow.html</text>
-          <text x="140" y="150" font-size="7" fill="#6b7280" font-family="JetBrains Mono,monospace">CF</text>
-
-          <!-- MyAssets_Task.html -->
-          <rect x="8" y="160" width="155" height="20" rx="4" fill="#1e3a5f" stroke="#2563eb" stroke-width="1"/>
-          <text x="15" y="174" font-size="8" fill="#93c5fd" font-family="Chakra Petch,sans-serif">MyAssets_Task.html</text>
-          <text x="130" y="174" font-size="7" fill="#6b7280" font-family="JetBrains Mono,monospace">Task</text>
-
-          <!-- MyAssets_IPO.html -->
-          <rect x="8" y="184" width="155" height="20" rx="4" fill="#1e3a5f" stroke="#2563eb" stroke-width="1"/>
-          <text x="15" y="198" font-size="8" fill="#93c5fd" font-family="Chakra Petch,sans-serif">MyAssets_IPO.html</text>
-          <text x="130" y="198" font-size="7" fill="#6b7280" font-family="JetBrains Mono,monospace">IPO</text>
-
-          <!-- Group B: MyAssets_Signals BE -->
-          <rect x="8" y="216" width="155" height="12" rx="3" fill="#0d200d"/>
-          <text x="12" y="226" font-size="7" fill="#4ade80" font-family="JetBrains Mono,monospace">▸ ใช้ MyAssets_Signals Apps Script</text>
-
-          <!-- MyAssets_Analysis.html -->
-          <rect x="8" y="232" width="155" height="50" rx="4" fill="#1e3a5f" stroke="#059669" stroke-width="1.5"/>
-          <text x="15" y="246" font-size="8" fill="#6ee7b7" font-family="Chakra Petch,sans-serif">MyAssets_Analysis.html</text>
-          <text x="15" y="258" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">├ Tab หุ้นเทคนิค → Signals BE</text>
-          <text x="15" y="269" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">├ Tab หุ้นพื้นฐาน → Signals BE</text>
-          <text x="15" y="280" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">└ Tab IPO (iframe) → IPO.html</text>
-
-          <!-- Group C: Firebase + PORTFOLIO_DB -->
-          <rect x="8" y="295" width="155" height="12" rx="3" fill="#2a1f0a"/>
-          <text x="12" y="305" font-size="7" fill="#fb923c" font-family="JetBrains Mono,monospace">▸ Firebase + PORTFOLIO_DB</text>
-
-          <!-- MyAssets_Forex.html -->
-          <rect x="8" y="311" width="155" height="30" rx="4" fill="#1e3a5f" stroke="#b45309" stroke-width="1"/>
-          <text x="15" y="325" font-size="8" fill="#fdba74" font-family="Chakra Petch,sans-serif">MyAssets_Forex.html</text>
-          <text x="15" y="336" font-size="7" fill="#9ca3af" font-family="JetBrains Mono,monospace">ตลาดค่าเงิน + Firebase Live</text>
-
-          <!-- MyAssets_EA.html -->
-          <rect x="8" y="345" width="155" height="20" rx="4" fill="#1a1a1a" stroke="#4b5563" stroke-width="1" stroke-dasharray="3,2"/>
-          <text x="15" y="359" font-size="8" fill="#9ca3af" font-family="Chakra Petch,sans-serif">MyAssets_EA.html</text>
-          <text x="130" y="359" font-size="7" fill="#4b5563" font-family="JetBrains Mono,monospace">Static</text>
-
-          <!-- Group D: Static -->
-          <rect x="8" y="378" width="155" height="12" rx="3" fill="#111"/>
-          <text x="12" y="388" font-size="7" fill="#4b5563" font-family="JetBrains Mono,monospace">▸ Static (ไม่มี API)</text>
-
-          <!-- MyAssets_README.html -->
-          <rect x="8" y="394" width="155" height="20" rx="4" fill="#1a1a1a" stroke="#374151" stroke-width="1" stroke-dasharray="3,2"/>
-          <text x="15" y="408" font-size="8" fill="#6b7280" font-family="Chakra Petch,sans-serif">MyAssets_README.html</text>
-          <text x="140" y="408" font-size="7" fill="#4b5563" font-family="JetBrains Mono,monospace">★</text>
-
-          <!-- index.html -->
-          <rect x="8" y="418" width="155" height="20" rx="4" fill="#1a1a1a" stroke="#374151" stroke-width="1" stroke-dasharray="3,2"/>
-          <text x="15" y="432" font-size="8" fill="#6b7280" font-family="Chakra Petch,sans-serif">index.html</text>
-          <text x="80" y="432" font-size="7" fill="#4b5563" font-family="JetBrains Mono,monospace">redirect</text>
-
-          <!-- ═══════════════ ARROWS ═══════════════ -->
-          <!-- Group A → PORTFOLIO_DB AS (cyan) -->
-          <line x1="163" y1="74"  x2="368" y2="120" stroke="#22d3ee" stroke-width="1" marker-end="url(#ac)" opacity="0.7"/>
-          <line x1="163" y1="98"  x2="368" y2="130" stroke="#22d3ee" stroke-width="1" marker-end="url(#ac)" opacity="0.6"/>
-          <line x1="163" y1="122" x2="368" y2="140" stroke="#22d3ee" stroke-width="1" marker-end="url(#ac)" opacity="0.6"/>
-          <line x1="163" y1="146" x2="368" y2="150" stroke="#22d3ee" stroke-width="1" marker-end="url(#ac)" opacity="0.6"/>
-          <line x1="163" y1="170" x2="368" y2="155" stroke="#22d3ee" stroke-width="1" marker-end="url(#ac)" opacity="0.6"/>
-          <line x1="163" y1="194" x2="368" y2="160" stroke="#22d3ee" stroke-width="1" marker-end="url(#ac)" opacity="0.6"/>
-
-          <!-- Analysis → MyAssets_Signals AS (green) -->
-          <line x1="163" y1="257" x2="368" y2="360" stroke="#4ade80" stroke-width="1.5" marker-end="url(#ap)" opacity="0.8"/>
-
-          <!-- Forex → PORTFOLIO_DB AS + Firebase (orange) -->
-          <line x1="163" y1="320" x2="368" y2="200" stroke="#22d3ee" stroke-width="1" marker-end="url(#ac)" opacity="0.5" stroke-dasharray="4,2"/>
-          <line x1="163" y1="330" x2="613" y2="480" stroke="#fb923c" stroke-width="1" marker-end="url(#af)" opacity="0.5" stroke-dasharray="4,2"/>
-
-          <!-- PORTFOLIO_DB AS → PORTFOLIO_DB GS (cyan, solid) -->
-          <line x1="550" y1="163" x2="613" y2="180" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ac)" opacity="0.9"/>
-
-          <!-- MyAssets_Signals AS → PORTFOLIO_DB GS (purple, cron) -->
-          <line x1="550" y1="380" x2="613" y2="220" stroke="#c084fc" stroke-width="1.5" marker-end="url(#ap)" opacity="0.8" stroke-dasharray="5,2"/>
-          <!-- MyAssets_Signals AS → reads PORTFOLIO_DB GS (purple) -->
-          <line x1="550" y1="400" x2="613" y2="110" stroke="#c084fc" stroke-width="1" marker-end="url(#ap)" opacity="0.5" stroke-dasharray="3,2"/>
-
-          <!-- PORTFOLIO_DB AS → Firebase (orange) -->
-          <line x1="550" y1="260" x2="613" y2="480" stroke="#fb923c" stroke-width="1.5" marker-end="url(#af)" opacity="0.7"/>
-
-          <!-- MyAssets_Signals AS → MyAssets_Signals GS (bound) -->
-          <line x1="460" y1="450" x2="613" y2="407" stroke="#4ade80" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.4"/>
-
-          <!-- Version badge -->
-          <rect x="8" y="460" width="155" height="30" rx="4" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-          <text x="85" y="473" text-anchor="middle" font-size="7" fill="#6b7280" font-family="JetBrains Mono,monospace">Updated: 25 Nov 2026</text>
-          <text x="85" y="484" text-anchor="middle" font-size="7" fill="#4ade80" font-family="JetBrains Mono,monospace">BE v9.5.0 — Single Storage</text>
-        </svg>
+        <svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" class="w-full" style="min-width:680px;max-width:100%;background:#0d1117;border-radius:12px">
+<defs>
+  <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#8b949e"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1600" height="900" fill="#0d1117"/>
+<text x="40" y="38" font-size="20" fill="#e6edf3" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">9AU PORTFOLIO — System Architecture</text>
+<text x="40" y="60" font-size="11.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">FE v9.5.9 · BE v9.5.8 · ข้อมูลไหลทิศเดียว: หน้าเว็บ ← API ← ชีต/Firebase</text>
+<rect x="40" y="78" width="430" height="742" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+<text x="54" y="98" font-size="11" fill="#93c5fd" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">FRONTEND (GitHub Pages)</text>
+<rect x="520" y="78" width="470" height="742" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+<text x="534" y="98" font-size="11" fill="#7ee787" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">BACKEND (Google Apps Script)</text>
+<rect x="1060" y="78" width="500" height="742" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+<text x="1074" y="98" font-size="11" fill="#d2a8ff" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">DATA</text>
+<rect x="56" y="116" width="398" height="52" rx="10" fill="#161b22" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="70" y="136" font-size="13" fill="#93c5fd" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">index.html</text>
+<text x="70" y="153" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">entry — รวมลิงก์ทุกหน้า</text>
+<rect x="56" y="176" width="398" height="52" rx="10" fill="#161b22" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="70" y="196" font-size="13" fill="#93c5fd" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">MyAssets.html</text>
+<text x="70" y="213" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">Dashboard · NET WORTH · Allocation · Risk</text>
+<rect x="56" y="236" width="398" height="52" rx="10" fill="#161b22" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="70" y="256" font-size="13" fill="#93c5fd" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">MyAssets_Thai.html</text>
+<text x="70" y="273" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">หุ้นไทย · Trade Log · Alert</text>
+<rect x="56" y="296" width="398" height="52" rx="10" fill="#161b22" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="70" y="316" font-size="13" fill="#93c5fd" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">MyAssets_US.html</text>
+<text x="70" y="333" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">หุ้น US · Trade Log · Alert</text>
+<rect x="56" y="356" width="398" height="52" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<text x="70" y="376" font-size="13" fill="#93c5fd" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">MyAssets_Analysis.html</text>
+<text x="70" y="393" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">วิเคราะห์สัญญาณ → MyAssets_Signals</text>
+<rect x="56" y="416" width="398" height="52" rx="10" fill="#161b22" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="70" y="436" font-size="13" fill="#93c5fd" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">MyAssets_IPO.html</text>
+<text x="70" y="453" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">IPO · กราฟ · แจ้งเตือน</text>
+<rect x="56" y="476" width="398" height="52" rx="10" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+<text x="70" y="496" font-size="13" fill="#93c5fd" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">MyAssets_HolyShit.html</text>
+<text x="70" y="513" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">HolyShit · แผนเทรด · Telegram</text>
+<rect x="56" y="536" width="398" height="52" rx="10" fill="#161b22" stroke="#d29922" stroke-width="1.5"/>
+<text x="70" y="556" font-size="13" fill="#93c5fd" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">MyAssets_Forex.html</text>
+<text x="70" y="573" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">FOREX MT5 · Firebase only</text>
+<rect x="56" y="596" width="398" height="52" rx="10" fill="#161b22" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="70" y="616" font-size="13" fill="#93c5fd" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">MyAssets_Cashflow.html</text>
+<text x="70" y="633" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">กระเป๋ากลาง · Cashflow</text>
+<rect x="56" y="656" width="398" height="52" rx="10" fill="#161b22" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="70" y="676" font-size="13" fill="#93c5fd" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">MyAssets_README.html</text>
+<text x="70" y="693" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">คู่มือ · Task Tracker</text>
+<rect x="536" y="116" width="438" height="250" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<text x="550" y="140" font-size="13.5" fill="#7ee787" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">PORTFOLIO_DB (Code.gs) v9.5.8</text>
+<text x="550" y="158" font-size="10.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">Router + Auth + Compute</text>
+<text x="554" y="184" font-size="10.5" fill="#c9d1d9" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">· login / loginKey (token 72 ชม. · automation 365 วัน)</text>
+<text x="554" y="208" font-size="10.5" fill="#c9d1d9" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">· addTrade · addThaiTrade · updateTrade (fee engine)</text>
+<text x="554" y="232" font-size="10.5" fill="#c9d1d9" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">· summary → คำนวณต้นทุน/P&amp;L จาก netUSD · netTHB</text>
+<text x="554" y="256" font-size="10.5" fill="#c9d1d9" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">· checkPriceAlertsCron → marketOpenAt_ + Telegram</text>
+<text x="554" y="280" font-size="10.5" fill="#c9d1d9" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">· addCashflow (ขาย/ซื้อออโต้) · addTask (Task Tracker)</text>
+<text x="554" y="304" font-size="10.5" fill="#c9d1d9" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">· hsSummary · hsSavePlan · hsSendSummary (HolyShit)</text>
+<text x="554" y="328" font-size="10.5" fill="#c9d1d9" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">· pushToFirebase_ → Firebase RTDB ทุก 5 นาที</text>
+<rect x="536" y="386" width="438" height="92" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<text x="550" y="406" font-size="13" fill="#7ee787" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">MyAssets_Signals (Code.gs) v3.0</text>
+<text x="550" y="423" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">ไม่มี token · compute SIGNALS/FUNDAMENTALS</text>
+<text x="550" y="448" font-size="10.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">อ่าน TRADES → เขียน SIGNALS</text>
+<rect x="536" y="494" width="438" height="92" rx="10" fill="#161b22" stroke="#a371f7" stroke-width="1.5"/>
+<text x="550" y="514" font-size="13" fill="#d2a8ff" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">PriceSync.gs</text>
+<text x="550" y="531" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">Yahoo → REALTIME (US/TH · 52W · FX)</text>
+<text x="550" y="556" font-size="10.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">TH = &lt;TICKER&gt;.BK · US = &lt;TICKER&gt;</text>
+<rect x="536" y="602" width="438" height="92" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="550" y="622" font-size="13" fill="#a5d6ff" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">Triggers (time-driven)</text>
+<text x="550" y="639" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">cron 5 นาที · market hours guard</text>
+<text x="550" y="664" font-size="10.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">pushToFirebase_ · checkPriceAlertsCron</text>
+<rect x="1076" y="116" width="468" height="300" rx="10" fill="#161b22" stroke="#a371f7" stroke-width="1.5"/>
+<text x="1090" y="140" font-size="13.5" fill="#d2a8ff" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">Google Sheet · PORTFOLIO_DB</text>
+<text x="1090" y="158" font-size="10.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">12 แท็บ · Single Source of Truth</text>
+<rect x="1094" y="184" width="206" height="26" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="1104" y="202" font-size="10.5" fill="#e6edf3" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">TASK</text>
+<text x="1178" y="202" font-size="8.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">Task Tracker</text>
+<rect x="1318" y="184" width="206" height="26" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="1328" y="202" font-size="10.5" fill="#e6edf3" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">TRADES</text>
+<text x="1402" y="202" font-size="8.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">US (USD)</text>
+<rect x="1094" y="218" width="206" height="26" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="1104" y="236" font-size="10.5" fill="#e6edf3" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">THAI_TRADES</text>
+<text x="1178" y="236" font-size="8.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">หุ้นไทย (THB)</text>
+<rect x="1318" y="218" width="206" height="26" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="1328" y="236" font-size="10.5" fill="#e6edf3" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">CASHFLOW</text>
+<text x="1402" y="236" font-size="8.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">กระเป๋ากลาง</text>
+<rect x="1094" y="252" width="206" height="26" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="1104" y="270" font-size="10.5" fill="#e6edf3" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">ACCOUNTS</text>
+<text x="1178" y="270" font-size="8.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">บัญชี/สภาพคล่อง</text>
+<rect x="1318" y="252" width="206" height="26" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="1328" y="270" font-size="10.5" fill="#e6edf3" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">SNAPSHOT</text>
+<text x="1402" y="270" font-size="8.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">ประวัติรายวัน</text>
+<rect x="1094" y="286" width="206" height="26" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="1104" y="304" font-size="10.5" fill="#e6edf3" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">CONFIG</text>
+<text x="1178" y="304" font-size="8.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">SETTINGS/GROUPS/CATS</text>
+<rect x="1318" y="286" width="206" height="26" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="1328" y="304" font-size="10.5" fill="#e6edf3" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">ALERTS</text>
+<text x="1402" y="304" font-size="8.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">เงื่อนไขแจ้งเตือน</text>
+<rect x="1094" y="320" width="206" height="26" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="1104" y="338" font-size="10.5" fill="#e6edf3" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">REALTIME</text>
+<text x="1178" y="338" font-size="8.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">ราคา + 52W + FX</text>
+<rect x="1318" y="320" width="206" height="26" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="1328" y="338" font-size="10.5" fill="#e6edf3" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">HOLYSHIT</text>
+<text x="1402" y="338" font-size="8.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">17 คอลัมน์ · แผนเทรด</text>
+<rect x="1094" y="354" width="206" height="26" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="1104" y="372" font-size="10.5" fill="#e6edf3" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">SIGNALS</text>
+<text x="1178" y="372" font-size="8.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">ผลวิเคราะห์</text>
+<rect x="1318" y="354" width="206" height="26" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="1328" y="372" font-size="10.5" fill="#e6edf3" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">FUNDAMENTALS</text>
+<text x="1402" y="372" font-size="8.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">ปัจจัยพื้นฐาน</text>
+<rect x="1076" y="436" width="468" height="110" rx="10" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+<text x="1090" y="456" font-size="13" fill="#fdba74" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">Firebase RTDB (/realtime)</text>
+<text x="1090" y="473" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">priceMap · stats52 · updatedAt</text>
+<text x="1090" y="498" font-size="10.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">เขียน: PORTFOLIO_DB ทุก 5 นาที</text>
+<text x="1090" y="516" font-size="10.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">อ่าน: ทุกหน้าเว็บ (.on() live listener)</text>
+<rect x="1076" y="564" width="468" height="88" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="1090" y="584" font-size="13" fill="#a5d6ff" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">Telegram Bot</text>
+<text x="1090" y="601" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">alert · สรุปแผนเทรด · IPO</text>
+<line x1="470" y1="474" x2="534" y2="474" stroke="#8b949e" stroke-width="1.6" marker-end="url(#arw)"/>
+<text x="474" y="466" font-size="9.5" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">token + payload</text>
+<line x1="454" y1="382" x2="534" y2="416" stroke="#3fb950" stroke-width="1.6" marker-end="url(#arw)"/>
+<text x="478" y="374" font-size="9.5" fill="#7ee787" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">no token</text>
+<path d="M 470 562 C 560 562, 900 820, 1310 826 L 1310 548" fill="none" stroke="#f0883e" stroke-width="1.6" marker-end="url(#arw)" stroke-dasharray="5 4"/>
+<text x="700" y="812" font-size="9.5" fill="#fdba74" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">ทุกหน้าเว็บ: applyLivePrices() อ่าน priceMap ตรง</text>
+<line x1="974" y1="200" x2="1074" y2="200" stroke="#a371f7" stroke-width="1.6" marker-end="url(#arw)"/>
+<text x="1000" y="192" font-size="9.5" fill="#d2a8ff" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">read/write</text>
+<line x1="974" y1="534" x2="1074" y2="366" stroke="#a371f7" stroke-width="1.6" marker-end="url(#arw)"/>
+<line x1="974" y1="300" x2="1074" y2="456" stroke="#f0883e" stroke-width="1.6" marker-end="url(#arw)"/>
+<line x1="974" y1="330" x2="1074" y2="608" stroke="#58a6ff" stroke-width="1.6" marker-end="url(#arw)"/>
+<text x="40" y="854" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="bold" text-anchor="start">LEGEND</text>
+<rect x="110" y="842" width="18" height="12" rx="3" fill="#1f6feb"/>
+<text x="136" y="853" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">หน้าเว็บ</text>
+<rect x="320" y="842" width="18" height="12" rx="3" fill="#3fb950"/>
+<text x="346" y="853" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">Apps Script</text>
+<rect x="530" y="842" width="18" height="12" rx="3" fill="#a371f7"/>
+<text x="556" y="853" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">Google Sheet / Sync</text>
+<rect x="740" y="842" width="18" height="12" rx="3" fill="#f0883e"/>
+<text x="766" y="853" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">Firebase</text>
+<rect x="950" y="842" width="18" height="12" rx="3" fill="#58a6ff"/>
+<text x="976" y="853" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">Trigger / Telegram</text>
+<text x="40" y="884" font-size="9.5" fill="#6e7681" font-family="Chakra Petch,'Segoe UI',sans-serif" font-weight="normal" text-anchor="start">หมายเหตุ: MyAssets_Task.html ถูกยุบรวมกับ MyAssets_README.html แล้ว · MyAssets_EA.html ไม่อยู่ในขอบเขต PORTFOLIO_DB</text>
+</svg>
       </div>
 
       <!-- Summary table -->
@@ -518,6 +449,47 @@
             <div>FUNDAMENTALS ← manual paste</div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Chapter 9: HolyShit Module -->
+    <div class="bg-[#0d1117] p-5 rounded-xl border border-[#30363d] mb-5">
+      <h2 class="text-base font-bold text-orange-400 fb mb-3">9. HolyShit Stock Module (FE + HOLYSHIT Sheet + API)</h2>
+      <p class="text-xs text-gray-400 mb-3">หน้า <span class="fn text-orange-300">MyAssets_HolyShit.html</span> แสดงหุ้นเชิงเทคนิค + แผนเทรด · ฝังในแท็บ "หุ้น HolyShit" ของหน้า Analysis</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+        <div class="p-3 bg-[#161b22] rounded-lg border border-[#30363d]">
+          <p class="font-bold text-blue-400 mb-2 fb">Frontend</p>
+          <div class="fn text-[10px] text-gray-400 space-y-1">
+            <div>MyAssets_HolyShit.html (~1,398 บรรทัด)</div>
+            <div>แท็บย่อย: รายการหุ้น · แผนเทรด · สรุป</div>
+            <div>PIN overlay แบบ inline (ไม่ redirect)</div>
+            <div>ใช้ portfolio_token ร่วมกับ Dashboard</div>
+          </div>
+        </div>
+        <div class="p-3 bg-[#161b22] rounded-lg border border-[#30363d]">
+          <p class="font-bold text-purple-400 mb-2 fb">HOLYSHIT Sheet</p>
+          <div class="fn text-[10px] text-gray-400 space-y-1">
+            <div>17 คอลัมน์ A–Q · Q = วันที่บันทึกแผน</div>
+            <div>gid 1749919303</div>
+            <div>เก็บ: ticker · ราคาเป้า · cut · re-entry · fee%</div>
+            <div>ผูกกับ TRADES เพื่อดึงต้นทุนจริง</div>
+          </div>
+        </div>
+        <div class="p-3 bg-[#161b22] rounded-lg border border-[#30363d]">
+          <p class="font-bold text-green-400 mb-2 fb">API (PORTFOLIO_DB)</p>
+          <div class="fn text-[10px] text-gray-400 space-y-1">
+            <div>hsSummary → คำนวณค่าทางเทคนิค</div>
+            <div>hsSavePlan → บันทึกแผนเทรด</div>
+            <div>hsSendSummary → ส่งสรุปเข้า Telegram</div>
+            <div>ต้องมี token ทุก action</div>
+          </div>
+        </div>
+      </div>
+      <div class="p-3 bg-[#161b22] rounded-lg border border-[#30363d] fn text-[11px] text-gray-300">
+        <span class="text-orange-300 font-bold">hsTechnical_</span>() ใช้ Yahoo ดึงราคา + ค่าเทคนิค (RSI · EMA · MACD · ATR · BB)<br>
+        ├── TH: <span class="text-gray-400">&lt;TICKER&gt;.BK</span> · US: <span class="text-gray-400">&lt;TICKER&gt;</span> (BRK.B → BRK-B)<br>
+        ├── ต้นทุนอ้างอิงจาก TRADES/THAI_TRADES (ปัจจุบันยังไม่รวม fee)<br>
+        └── BE เก่า <span class="text-gray-500">AKfycbzG2N9</span> เลิกใช้แล้ว — รวมเข้า PORTFOLIO_DB ทั้งหมด
       </div>
     </div>
 
