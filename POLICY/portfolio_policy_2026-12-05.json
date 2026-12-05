@@ -1,0 +1,62 @@
+{
+  "schema": "9au-portfolio-policy",
+  "version": "1.0",
+  "date": "2026-12-05",
+  "pairDocument": "POLICY_Portfolio_2026-12-05.md",
+  "snapshot": {
+    "source": "PORTFOLIO_DB action=summary",
+    "capturedAt": "2026-12-05T14:49:00+07:00",
+    "fxRate": 33.96,
+    "totalTHB": 248945.84,
+    "cashTHB": 13704.0,
+    "thaiMarketTHB": 40703.0,
+    "usMarketTHB": 194538.84,
+    "forexTHB": 0.0
+  },
+  "targets": {
+    "assetMix": { "cash": 0.12, "TH": 0.22, "US": 0.66 },
+    "bands": { "cash": [0.10, 0.15], "TH": [0.20, 0.25], "US": [0.60, 0.65] },
+    "groupMix": { "Core": 0.47, "Dividend": 0.27, "Satellite": 0.26 },
+    "groupBands": { "Core": [0.42, 0.52], "Dividend": [0.22, 0.32], "Satellite": [0.20, 0.28] }
+  },
+  "limits": {
+    "maxPositionPct": 0.10,
+    "maxTradeSizePct": 0.10,
+    "maxDrawdownPct": 0.15,
+    "riskPerTradePct": 0.01,
+    "minRewardRisk": 2.0,
+    "thaiHoldingRule": "swing_1_to_3_days",
+    "thaiRoundTripCostPct": 0.337,
+    "thaiMinProfitTargetPct": 1.5
+  },
+  "stage1Actions": [
+    { "ticker": "SPCX", "market": "US", "action": "trim", "targetPct": 0.10,
+      "currentTHB": 48552.63, "targetTHB": 21907.2, "reduceTHB": 26645.43,
+      "currentUSD": 1429.71, "reduceUSD": 784.6, "reason": "position 20.7% > cap 10%" },
+    { "ticker": "TSLA", "market": "US", "action": "trim", "targetPct": 0.10,
+      "currentTHB": 24917.81, "targetTHB": 21907.2, "reduceTHB": 3010.61,
+      "currentUSD": 733.74, "reduceUSD": 88.6, "reason": "position 10.6% > cap 10%" },
+    { "ticker": "BKK:DELTA", "market": "TH", "action": "close",
+      "currentTHB": 3843.0, "reason": "P3 RISK + MOAT 1/5 Weak" },
+    { "ticker": "IREN", "market": "US", "action": "close",
+      "currentTHB": 2512.36, "reason": "P3 RISK + MOAT 2/5 Mixed" }
+  ],
+  "stage1Expected": { "cashTHB": 49715.7, "cashPct": 0.20, "satellitePct": 0.25 },
+  "stage2": {
+    "trigger": "TH stock with priority P1 or P2 AND moatScore >= 3",
+    "budgetTHB": 14065.0,
+    "note": "ปัจจุบันไม่มีตัวที่ผ่าน (BDMS/RCL เป็น P3) -> ถือเงินสดรอ"
+  },
+  "rotationRules": [
+    { "when": "priority = P3 and moatScore < 3", "then": "reduce_or_exit" },
+    { "when": "moatLevel drops 1 level", "then": "cut_position_half" },
+    { "when": "pnlPct <= -15 and moatScore < 3", "then": "exit" },
+    { "when": "priority = P1 and moatScore >= 3 and liquidityPass", "then": "add_new_position_max_10pct" },
+    { "when": "positionPct > 0.10", "then": "trim_to_cap" },
+    { "when": "abs(groupPct - targetGroupPct) > 0.05", "then": "rebalance" }
+  ],
+  "holdLosers": ["IREN", "RKLB", "BKK:RCL"],
+  "measurement": { "weekly": ["weights_vs_target", "rule_violations"], "monthly": ["drawdown", "rebalance_count"], "quarterly": ["review_targets"] },
+  "deferred": ["intraday_5m_data", "position_sizing_ui", "slip_ocr", "backtest_p1_p3"],
+  "status": "awaiting_user_approval"
+}
