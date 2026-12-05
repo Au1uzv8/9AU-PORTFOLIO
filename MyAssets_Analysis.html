@@ -2023,6 +2023,8 @@ function applyFiltersAndRender() {
     `;
 
     tr.onclick = () => selectTicker(item.ticker);
+    tr.ondblclick = e => { e.preventDefault(); openFundamentalTab(item.ticker); };
+    tr.title = "คลิก = ดูกราฟ · ดับเบิลคลิก = เปิดหน้าหุ้นพื้นฐาน";
     tr.querySelector(".go").onclick = e => { e.stopPropagation(); selectTicker(item.ticker); };
 
     tbody.appendChild(tr);
@@ -2047,6 +2049,25 @@ function selectTicker(ticker) {
   window._fpTicker = ticker;
   highlightSelectedRow();
   loadInteractiveChart(ticker);
+}
+
+/* ดับเบิลคลิกแถวในหน้าหุ้นเทคนิค → เปิดแท็บหุ้นพื้นฐานของ ticker นั้นทันที */
+function openFundamentalTab(ticker) {
+  if (!ticker) return;
+  window._fpTicker = ticker;
+  var btn = document.getElementById('tab-btn-fundamental');
+  if (btn && typeof switchPageTab === 'function') switchPageTab('fundamental', btn);
+
+  var trySelect = function(n) {
+    var el = document.getElementById('fi-' + String(ticker).replace(/[:]/g, '_'));
+    if (el && typeof selectFundItem === 'function') { selectFundItem(el, ticker); return; }
+    if (n < 40) setTimeout(function() { trySelect(n + 1); }, 100);
+  };
+
+  if (typeof fundData === 'undefined' || !fundData || !fundData.length) {
+    try { if (typeof loadFundamentals === 'function') loadFundamentals(); } catch (e) {}
+  }
+  setTimeout(function() { trySelect(0); }, 80);
 }
 
 function highlightSelectedRow() {
