@@ -516,6 +516,30 @@ function listFundamentals_() {
 
 
 /**
+ * computeFundMoat_(eps, pe, beta, pb, divYieldPct) v3.3
+ * MOAT สำหรับหุ้น (TH/US) — 5 เกณฑ์เดียวกับฝั่งหน้าเว็บ fpMoat()
+ * หมายเหตุ: divYieldPct ส่งมาเป็น "เปอร์เซ็นต์" เช่น 4.82 (ไม่ใช่ 0.0482)
+ * เกณฑ์: EPS>0 · P/E≤25 · Beta<1 · P/B≤3 · DivYield≥1%
+ */
+function computeFundMoat_(eps, pe, beta, pb, divYieldPct) {
+  var passed = [], missing = [];
+  var chk = function(cond, label) { (cond ? passed : missing).push(label); };
+
+  chk(eps != null && eps > 0,                       'EPS > 0');
+  chk(pe != null && pe > 0 && pe <= 25,             'P/E \u2264 25x');
+  chk(beta != null && beta > 0 && beta < 1.0,       'Beta < 1.0');
+  chk(pb != null && pb > 0 && pb <= 3,              'P/B \u2264 3x');
+  chk(divYieldPct != null && divYieldPct >= 1,      'Div Yield \u2265 1%');
+
+  var score = passed.length;
+  var level = score >= 4 ? 'Wide'
+            : score >= 3 ? 'Narrow'
+            : score >= 2 ? 'Mixed'
+            : 'Weak';
+  return { score: score, level: level, passed: passed, missing: missing };
+}
+
+/**
  * computeETFMoat_(p) v3.2
  * คำนวณ MOAT สำหรับ ETF จาก 5 criteria (performance-based)
  * @param {Object} p — parsed ETF payload (return1y/3y, cat1y/3y)
@@ -609,12 +633,11 @@ function saveFundamental_(payload) {
     moat = computeETFMoat_(payload);
   } else {
     var beta = (payload.beta != null && payload.beta !== '') ? n(payload.beta) : existingBeta;
-    var divDec = (n(payload.div_yield) != null) ? n(payload.div_yield) / 100 : null;
-    moat = computeFundMoat_(n(payload.eps), n(payload.pe), beta, n(payload.pb), divDec);
+    moat = computeFundMoat_(n(payload.eps), n(payload.pe), beta, n(payload.pb), n(payload.div_yield));
   }
 
   /* ── คำนวณ Verdict ──────────────────────────────── */
-  var verdict = computeFundVerdict_(moat.score, finalSig, finalPri);
+  var verdict = combinedVerdict_(finalPri, moat.score);
 
   /* ── Build row (30 columns) ─────────────────────── */
   //  0:Market 1:Group 2:Ticker 3:Type 4:Updated
