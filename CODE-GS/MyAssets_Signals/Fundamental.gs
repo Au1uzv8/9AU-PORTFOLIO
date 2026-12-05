@@ -389,52 +389,50 @@ function formatFundamentalsSheet_(sheet, sorted, n, width) {
  * ============================================================================ */
 
 function getFundamentalsPayload_() {
-  var ss    = getTargetSpreadsheet_();
-  var sheet = ss.getSheetByName(CONFIG_FUND.FUNDAMENTALS_TAB);
-  if (!sheet||sheet.getLastRow()<2) {
-    return {ok:true,version:'V3.0-Fund',items:[],count:0,
-            updatedAt:'',note:'ยังไม่มีข้อมูล กรุณากด "สแกนข้อมูลพื้นฐาน"'};
-  }
-
-  var values  = sheet.getDataRange().getValues();
-  var headers = values[0].map(function(h){return String(h).trim();});
-  var col     = function(name){return headers.indexOf(name);};
-
-  var iMap = {
-    market:col('Market'),group:col('Group'),ticker:col('Ticker'),updatedAt:col('Updated'),
-    pe:col('P/E'),pb:col('P/B'),beta:col('Beta'),eps:col('EPS'),
-    dy:col('Dividend Yield (%)'), mc:col('Market Cap'),
-    ms:col('MOAT Score'),ml:col('MOAT Level'),mp:col('MOAT Passed'),mm:col('MOAT Missing'),
-    sig:col('Signal'),pri:col('Priority'),verdict:col('Combined Verdict')
-  };
-
-  var num=function(v){if(v===''||v==null)return null;var x=Number(v);return isNaN(x)?null:x;};
-  var str=function(v){return String(v||'').trim();};
-  var g  =function(row,key){return iMap[key]>-1?row[iMap[key]]:'';};
-
-  var items=[];
-  for (var r=1;r<values.length;r++) {
-    var row=values[r];
-    if (!row[iMap.ticker]) continue;
-    items.push({
-      market:str(g(row,'market')),group:str(g(row,'group')),
-      ticker:str(g(row,'ticker')),updatedAt:str(g(row,'updatedAt')),
-      pe:num(g(row,'pe')),pb:num(g(row,'pb')),
-      beta:num(g(row,'beta')),eps:num(g(row,'eps')),
-      // dy stored as % in sheet → convert back to decimal for HTML consistency
-      divYield: (num(g(row,'dy'))!=null) ? num(g(row,'dy'))/100 : null,
-      marketCap:str(g(row,'mc')),
-      moatScore:num(g(row,'ms')),moatLevel:str(g(row,'ml')),
-      moatPassed: str(g(row,'mp')).split(', ').filter(Boolean),
-      moatMissing:str(g(row,'mm')).split(', ').filter(Boolean),
-      signal:str(g(row,'sig')),priority:str(g(row,'pri')),verdict:str(g(row,'verdict'))
-    });
-  }
+  /* v3.3 (2026-12-05): เปลี่ยนมาใช้ listFundamentals_() ที่มี KEY_MAP ครบ 30 คอลัมน์
+     ของเดิมแมปแค่ 17 ฟิลด์ และใช้ชื่อคอลัมน์เก่า ('Dividend Yield (%)', 'Combined Verdict')
+     ทำให้ divYield/verdict เป็น null และฟิลด์ ROE/ROA/margin/D-E/Return/Type ไม่ถูกส่งออกไป */
+  var base  = listFundamentals_();
+  var items = (base.items || []).map(function(it) {
+    var num = function(v) {
+      if (v === null || v === undefined || v === '') return null;
+      var x = Number(v); return isNaN(x) ? null : x;
+    };
+    var arr = function(v) {
+      if (Array.isArray(v)) return v;
+      var s = String(v || '').trim();
+      if (!s) return [];
+      if (s.charAt(0) === '[') { try { return JSON.parse(s); } catch (e) {} }
+      return s.split(',').map(function(x) { return x.trim(); }).filter(Boolean);
+    };
+    return {
+      market:    it.market || '',   group: it.group || '',
+      ticker:    it.ticker || '',   type: String(it.type || '').toUpperCase(),
+      updatedAt: it.updatedAt || '',
+      /* Valuation */
+      pe: num(it.pe), peForward: num(it.peForward), pb: num(it.pb),
+      beta: num(it.beta), eps: num(it.eps),
+      divYield: num(it.divYield),
+      marketCap: (it.marketCap === null || it.marketCap === undefined) ? '' : String(it.marketCap),
+      /* Profitability */
+      roe: num(it.roe), roa: num(it.roa),
+      grossMargin: num(it.grossMargin), netMargin: num(it.netMargin),
+      /* Risk */
+      deRatio: num(it.deRatio),
+      /* ETF performance */
+      return1y: num(it.return1y), return3y: num(it.return3y), returnYtd: num(it.returnYtd),
+      cat1y: num(it.cat1y), cat3y: num(it.cat3y), category: it.category || '',
+      /* MOAT + verdict */
+      moatScore: num(it.moatScore), moatLevel: it.moatLevel || '',
+      moatPassed: arr(it.moatPassed), moatMissing: arr(it.moatMissing),
+      verdict: it.verdict || '', signal: it.signal || '', priority: it.priority || ''
+    };
+  });
 
   return {
-    ok:true, version:'V3.0-Fund',
-    updatedAt:PropertiesService.getScriptProperties().getProperty('LAST_FUND_SYNC_AT')||'',
-    count:items.length, items:items
+    ok: true, version: 'V3.1-Fund', tab: CONFIG_FUND.FUNDAMENTALS_TAB,
+    updatedAt: PropertiesService.getScriptProperties().getProperty('LAST_FUND_SYNC_AT') || (base.updatedAt || ''),
+    count: items.length, items: items
   };
 }
 
@@ -471,7 +469,11 @@ function testGoogleFinance() {
 }
 function listFundamentals_() {
   var sh = getTargetSpreadsheet_().getSheetByName(CONFIG_FUND.FUNDAMENTALS_TAB);
-  if (!sh || sh.getLastRow() < 2) return { items: [], count: 0, updatedAt: nowStr_() };
+  /* v3.3: nowStr_() ไม่มีในโปรเจกต์ MyAssets_Signals — ใช้ Utilities.formatDate แทน */
+  var stamp = function() {
+    return Utilities.formatDate(new Date(), 'Asia/Bangkok', 'dd/MM/yyyy HH:mm:ss');
+  };
+  if (!sh || sh.getLastRow() < 2) return { items: [], count: 0, updatedAt: stamp() };
 
   var KEY_MAP = {
     'Market':'market',   'Group':'group',       'Ticker':'ticker',
@@ -509,7 +511,7 @@ function listFundamentals_() {
       return obj;
     });
 
-  return { items: items, count: items.length, updatedAt: nowStr_() };
+  return { items: items, count: items.length, updatedAt: stamp() };
 }
 
 
