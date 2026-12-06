@@ -1,0 +1,7 @@
+/* MyAssets_Cashflow-2.js — extracted from MyAssets_Cashflow.html */
+(function(){let btc=0,gold=0,thai=0;
+function fmt(n){return (Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:0});}
+function render(){const html=`<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0d1117] border border-[#30363d] whitespace-nowrap"><span class="text-gray-400">BTC/USD</span><span class="text-white font-bold">${btc?'$'+fmt(btc):'--'}</span></span><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0d1117] border border-[#30363d] whitespace-nowrap"><span class="text-gray-400">Gold Spot</span><span class="text-white font-bold">${gold?'$'+fmt(gold):'--'}</span></span><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0d1117] border border-[#30363d] whitespace-nowrap"><span class="text-gray-400">Thai Gold</span><span class="text-white font-bold">${thai?'฿'+fmt(thai):'--'}</span></span>`;['tickerTop','tickerStrip'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=html;});}
+fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{btc=Number(j?.bitcoin?.usd)||0;render();}).catch(()=>{});
+if(window.firebase){firebase.database().ref('realtime').on('value',s=>{const r=s.val();if(!r)return;gold=Number(r.goldWorld)||0;thai=Number(r.goldTH)||0;render();});}
+render();})();

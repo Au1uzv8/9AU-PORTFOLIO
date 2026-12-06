@@ -1,0 +1,43 @@
+/* 9AU_Logic_&_System_Memory.css — extracted from 9AU_Logic_&_System_Memory.html */
+
+        :root {
+            --font-sans: 'IBM Plex Sans Thai', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --surface-0: #0f172a;
+            --surface-1: #1e293b;
+            --border: #334155;
+            --border-accent: #475569;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --text-accent: #60a5fa;
+            --bg-accent: #1e3a8a;
+            --bg-success: #064e3b;
+            --text-success: #34d399;
+            --fill-success: #10b981;
+            --bg-warning: #78350f;
+            --text-warning: #fbbf24;
+            --fill-warning: #f59e0b;
+            --bg-danger: #7f1d1d;
+            --text-danger: #fca5a5;
+            --bg-pro: #312e81;
+            --text-pro: #a78bfa;
+            --radius: 8px;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--surface-0);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        button {
+            font-family: var(--font-sans);
+        }
+    
