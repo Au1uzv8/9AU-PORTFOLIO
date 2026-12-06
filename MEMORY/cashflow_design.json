@@ -1,0 +1,192 @@
+{
+  "memory": "CASHFLOW_DESIGN",
+  "version": 1,
+  "recorded": "2026-12-06",
+  "source": "คำอธิบายโดยตรงจากเจ้าของระบบ (พี่อู)",
+  "authority": "สูงสุด — ห้ามตีความขัดกับไฟล์นี้",
+  "layers": {
+    "internal": {
+      "name": "กระเป๋าหมุนเวียน (ภายใน PORTFOLIO_DB)",
+      "structure": "2 กระเป๋า x 2 สกุล = 4 ช่อง แยกตามชื่อ",
+      "purpose": "บังคับวินัย: ซื้อต้องดึงเงินจากช่องนี้ · ขายต้องนำเงินกลับเข้าช่องนี้ · ปันผล rotate ภายในเพื่อซื้อ",
+      "wallets": {
+        "sell_usd": {
+          "family": "sell",
+          "currency": "USD",
+          "used_by": "addTrade SELL in / BUY out",
+          "balance_now": 0.0
+        },
+        "sell_thb": {
+          "family": "sell",
+          "currency": "THB",
+          "used_by": "addThaiTrade SELL in / BUY out",
+          "balance_now": 0.0
+        },
+        "div_usd": {
+          "family": "div",
+          "currency": "USD",
+          "used_by": "ปันผล US เข้า",
+          "balance_now": 35.98
+        },
+        "div_thb": {
+          "family": "div",
+          "currency": "THB",
+          "used_by": "ปันผลไทยเข้า",
+          "balance_now": 0.0,
+          "status": "ยังไม่ถูกใช้"
+        }
+      }
+    },
+    "external": {
+      "name": "Group-1",
+      "purpose": "ภาพรวมเงินสดทุกบัญชีนอกระบบ เพื่อบริหารเงินสดและตัดสินหาแหล่งเงิน / Lower-Price Re-entry / Loss Harvesting",
+      "not_a_trading_wallet": true,
+      "source": "ACCOUNTS.openingBalance",
+      "slots": {
+        "1.1_cash": {
+          "account": "A1",
+          "name": "เงินสด",
+          "now": 1680
+        },
+        "1.2_bank": {
+          "account": "A2",
+          "name": "บัญชีธนาคาร",
+          "now": 12024
+        },
+        "1.3_emergency": {
+          "account": "A3",
+          "name": "เงินสำรองฉุกเฉิน",
+          "now": 0
+        }
+      },
+      "total_now": 13704
+    }
+  },
+  "dime_cash_policy": {
+    "record": false,
+    "reason": "เงินสดในแอป Dime ถูกใช้หมุนในทุกไม้ซื้อขาย และกลับมาเมื่อขาย — รวมอยู่ในยอดซื้อขายแล้ว",
+    "observed_2026_12_06": {
+      "savings_thb": 167.49,
+      "usd": 11.9,
+      "total_thb": 570.78
+    }
+  },
+  "anti_patterns": [
+    {
+      "id": 1,
+      "rule": "ห้ามบันทึกเงินสดในแอป Dime เป็นรายการ CASHFLOW"
+    },
+    {
+      "id": 2,
+      "rule": "ห้ามเทียบเงินสด Dime กับ Group-1 หรือกระเป๋าชั้นใน"
+    },
+    {
+      "id": 3,
+      "rule": "ห้ามเทียบ grandTotalTHB ของระบบกับยอดรวมในแอป Dime"
+    },
+    {
+      "id": 4,
+      "rule": "ห้ามสร้าง rotation ย้อนหลังให้ไม้เก่า"
+    },
+    {
+      "id": 5,
+      "rule": "ห้ามสรุปว่ากระเป๋าชั้นในคือเงินสดคงเหลือ — มันคือเงินที่จัดสรรเพื่อซื้อรอบถัดไป"
+    }
+  ],
+  "comparable_with_dime": [
+    "จำนวนหุ้น",
+    "มูลค่าหลักทรัพย์",
+    "ต้นทุน",
+    "FX"
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "โครงสร้าง 2 กระเป๋า 4 ช่อง หมายถึงอะไร",
+      "decision": "sell_* และ div_* อย่างละ 2 สกุล (USD/THB)",
+      "status": "confirmed",
+      "evidence": "ชื่อ wallet ในโค้ดมี 4 ชื่อตรงตัว · ข้อมูลจริงใช้ 3 ชื่อ"
+    },
+    {
+      "id": "D2",
+      "question": "สร้าง rotation ย้อนหลังให้ 23 ไม้ที่ import ไหม",
+      "decision": "ไม่สร้าง",
+      "status": "decided",
+      "reasons": [
+        "กระเป๋าชั้นในเป็นเครื่องมือวินัยเพื่อการซื้อครั้งถัดไป ไม่ใช่บัญชีประวัติ",
+        "sell_usd/sell_thb net = 0 อยู่แล้ว การเติมย้อนหลังจะทำให้ net ไม่เป็น 0",
+        "เงินไม้ในอดีตไหลผ่านเงินสด Dime ซึ่งไม่ถูกบันทึก → จะเป็นการประดิษฐ์การเคลื่อนไหว",
+        "เสี่ยงนับซ้ำกับรายการที่มีอยู่แล้ว 10 จาก 41 ไม้"
+      ],
+      "alternative": "ใช้ TRADES เป็นแหล่งความจริงสำหรับประวัติ"
+    },
+    {
+      "id": "D3",
+      "question": "ปันผล 35.98 ใน div_usd ควรตัดออกเมื่อใช้ซื้อไหม",
+      "decision": "คงไว้เป็นยอดสะสม",
+      "status": "decided",
+      "reasons": [
+        "ปันผลถูกบันทึกเข้า div_usd ตามดีไซน์ (ขา in)",
+        "ไม่มีหลักฐานว่าซื้อไม้ใดด้วยเงินกองนี้ — ตัดออกต้องมีขา out ที่ผูกกับไม้จริง",
+        "div_usd หมายถึงปันผลที่ยังไม่ถูกจัดสรร"
+      ],
+      "practice": "เมื่อซื้อด้วยปันผล ให้ส่ง useWallet='div_usd'"
+    },
+    {
+      "id": "D4",
+      "question": "บันทึกเงินสด Dime เข้าระบบไหม",
+      "decision": "ยกเลิกงานนี้",
+      "status": "cancelled",
+      "reason": "ขัดกับ anti_patterns ข้อ 1"
+    },
+    {
+      "id": "D5",
+      "question": "วิธีคิดต้นทุนหุ้นสหรัฐ",
+      "decision": "FIFO gross (ไม่รวมค่าธรรมเนียม)",
+      "status": "decided",
+      "implemented_in": "V9.6.0",
+      "evidence": "คำนวณจาก 41 ไม้ได้ 5766.38 ตรงกับ Dime 5766.46 (ต่าง 0.08)"
+    },
+    {
+      "id": "D6",
+      "question": "จะกันบั๊กลำดับแถวใน summary อย่างไร",
+      "decision": "เรียงรายการตามวันที่ก่อนคำนวณทุกครั้ง (date → createdAt → id)",
+      "status": "decided",
+      "implemented_in": "V9.6.0",
+      "evidence": "ลำดับแถวผิดทำให้ต้นทุนคลาด 32.93 USD"
+    }
+  ],
+  "system_status": {
+    "be_active": "V9.6.1",
+    "us_cost": 5766.39,
+    "us_cost_dime": 5766.46,
+    "us_cost_diff": -0.07,
+    "thai_cost": 40359.44,
+    "thai_cost_dime": 40357.99,
+    "thai_cost_diff": 1.45,
+    "verified_at": "2026-12-06 12:2x"
+  },
+  "verification": {
+    "group1": "action=bootstrap → accounts[].openingBalance (A1 เงินสด · A3 สำรองฉุกเฉิน · THB อื่น = ธนาคาร)",
+    "wallets": "action=listCashflow → รวม amountUSD/amountTHB ตาม wallet ± type",
+    "missing_rotation": "ไม้ประวัติศาสตร์ที่ไม่มีแถวคู่ใน CASHFLOW ถือเป็นปกติ (D2)"
+  },
+  "open_items": [
+    {
+      "id": 1,
+      "item": "ตัดสินวิธีคิดต้นทุน US (FIFO vs average) — แยกเรื่องจากกระแสเงินสด",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "item": "แก้บั๊กลำดับแถวใน API_computeSummary_ (ต้นเหตุต้นทุนคลาด 32.93 USD)",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "item": "เพิ่ม pointer ใน AGENTS.md เพื่อโหลดความรู้นี้อัตโนมัติ",
+      "status": "done",
+      "needs": "คำสั่งจากเจ้าของ"
+    }
+  ]
+}
