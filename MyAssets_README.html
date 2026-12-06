@@ -828,19 +828,20 @@ function parseGvizData(json) {
 
     if (status.toUpperCase() === 'DONE' && version) {
       /* v9.5.6: ชื่อไฟล์แบบ "PORTFOLIO_DB (Code.gs)" ต้องนับเป็น BE ด้วย ไม่ใช่เฉพาะที่ลงท้าย .gs */
-      const isGs = /code\.gs/i.test(effected);
-      const parts = version.split('.').map(Number);
+      const isGs = /\.gs\b/i.test(effected) || /code\.gs/i.test(effected);   /* v9.6.2 */
+      const vClean = version.replace(/^V/i, '');      /* v9.6.2: รองรับ V9.5.9 */
+      const parts = vClean.split('.').map(Number);
       if (parts.length >= 3) {
         if (isGs) {
           if (parts[0]>beVerArr[0] || (parts[0]===beVerArr[0]&&parts[1]>beVerArr[1]) || (parts[0]===beVerArr[0]&&parts[1]===beVerArr[1]&&parts[2]>beVerArr[2])) {
             beVerArr = parts;
-            maxBeVer = version;
+            maxBeVer = vClean;
             if (cleanDate) maxBeDate = cleanDate;
           }
         } else {
           if (parts[0]>feVerArr[0] || (parts[0]===feVerArr[0]&&parts[1]>feVerArr[1]) || (parts[0]===feVerArr[0]&&parts[1]===feVerArr[1]&&parts[2]>feVerArr[2])) {
             feVerArr = parts;
-            maxFeVer = version;
+            maxFeVer = vClean;
             if (cleanDate) maxFeDate = cleanDate;  // FE version date
           }
         }

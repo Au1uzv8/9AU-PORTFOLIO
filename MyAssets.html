@@ -372,22 +372,24 @@ function loadDynamicVersion() {
       const rows = json.table.rows;
       if (!rows || rows.length === 0) return;
 
-      const cols = rows[0].c;
-      let idxVer = 4, idxEff = 3, idxFin = 6, idxSta = 7;
-      cols.forEach((cell, i) => {
-        const val = cell && cell.v ? String(cell.v).trim().toUpperCase() : '';
-        if (val.includes('VERSION')) idxVer = i;
-        if (val.includes('EFFECTED')) idxEff = i;
-        if (val.includes('FINISH')) idxFin = i;
-        if (val.includes('STATUS')) idxSta = i;
+      /* v9.6.2: หัวตารางจริงอยู่ใน table.cols[].label — เดิมอ่าน rows[0] ซึ่งเป็นแถวข้อมูล
+         ทำให้หา VERSION/EFFECTED ไม่เจอและป้ายค้างที่ค่า default */
+      const metaLabels = (json.table.cols || []).map(c => (c && c.label) ? String(c.label).trim().toUpperCase() : '');
+      let idxVer = 5, idxEff = 4, idxFin = 7, idxSta = 8;
+      metaLabels.forEach((val, i) => {
+        if (i > 9) return;                        /* กันคอลัมน์ A.I. VERSION (index 15) ทับ */
+        if (val === 'VERSION (FE/BE)' || val === 'VERSION') idxVer = i;
+        else if (val === 'EFFECTED') idxEff = i;
+        else if (val.indexOf('FINISH DATE') === 0) idxFin = i;
+        else if (val === 'STATUS') idxSta = i;
       });
 
-      for (let i = 1; i < rows.length; i++) {
+      for (let i = 0; i < rows.length; i++) {
         const r = rows[i].c;
         if (!r) continue;
         const getV = idx => r[idx] && r[idx].v !== null && r[idx].v !== undefined ? String(r[idx].v).trim() : '';
         
-        const ver = getV(idxVer);
+        const ver = getV(idxVer).replace(/^V/i, '');   /* v9.6.2: รองรับ V9.5.9 */
         const eff = getV(idxEff).toLowerCase();
         const fin = getV(idxFin);
         const sta = getV(idxSta).toUpperCase();
@@ -400,7 +402,7 @@ function loadDynamicVersion() {
         }
 
         if (sta === 'DONE' && ver) {
-          const isGs = eff.endsWith('.gs');
+          const isGs = /\.gs\b/i.test(eff);         /* v9.6.2: PORTFOLIO_DB_Code_V9.6.1.gs ก็นับเป็น BE */
           const parts = ver.split('.').map(Number);
           if (parts.length >= 3) {
             if (isGs) {
