@@ -1,2 +1,10 @@
 ﻿# ข้อมูลสลิป/ภาพหน้าจอส่วนตัว — เก็บในเครื่องเท่านั้น
 Dime_Slip/
+
+# สลิปต้นฉบับ (ข้อมูลส่วนตัว) — ไม่ commit
+SLIP_INBOX/
+SLIP_TOOLS/.slip_state.json
+SLIP_TOOLS/last_scan.json
+SLIP_TOOLS/*.log
+SLIP_TOOLS/*.jsonl
+__pycache__/

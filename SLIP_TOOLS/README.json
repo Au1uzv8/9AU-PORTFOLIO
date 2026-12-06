@@ -1,0 +1,46 @@
+{
+  "tool": "slip-tools",
+  "version": "1.0",
+  "date": "2026-12-06",
+  "works_with": {"be": "PORTFOLIO_DB V9.7.0", "ocr": "OpenThai2.2-OCR-Text-20261127 + OpenVINO"},
+  "folders": {
+    "inbox": "9AU-PORTFOLIO/SLIP_INBOX (flat, no subfolders)",
+    "tools": "9AU-PORTFOLIO/SLIP_TOOLS"
+  },
+  "commands": {
+    "scan_dry": "python slip_scan.py",
+    "scan_apply": "python slip_scan.py --apply",
+    "scan_recheck": "python slip_scan.py --recheck",
+    "review_list": "python slip_review.py",
+    "review_all": "python slip_review.py --approve-all",
+    "review_one": "python slip_review.py --approve <id>",
+    "review_reject": "python slip_review.py --reject <id>"
+  },
+  "review_status": {"\"\"": "manual or approved", "PENDING": "from slip, awaiting review", "OK": "reviewed"},
+  "dedupe": {
+    "file": "sha256 in .slip_state.json",
+    "trade": "date +/-1 day AND shares within 1e-7",
+    "trade_ticker": "known-list + evidence via shares/amount",
+    "dividend": "gross - WHT = net compared to CASHFLOW; date tolerance 62 days with flag",
+    "fees": "log only"
+  },
+  "rotation": {
+    "created_on": "approve",
+    "buy": {"wallet": "sell_usd", "type": "out"},
+    "sell": {"wallet": "sell_usd", "type": "in"},
+    "thai_buy": {"wallet": "sell_thb", "type": "out"},
+    "thai_sell": {"wallet": "sell_thb", "type": "in"},
+    "skip_if_exists": true
+  },
+  "outputs": {
+    "state": ".slip_state.json",
+    "last_scan": "last_scan.json",
+    "scan_log": "slip_scan.log",
+    "audit": "review_log.jsonl"
+  },
+  "known_limits": [
+    "rows cut off at screen edge are reported as unknown, never written",
+    "non-slip images report NO_ROWS",
+    "sell fees are logged, not recorded"
+  ]
+}
