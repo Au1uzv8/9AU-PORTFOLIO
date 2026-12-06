@@ -40,11 +40,11 @@
 
   <!-- CLEAN ALERT BANNER -->
   <div class="signal-banner" id="alert-banner">
-    <div style="display:flex;align-items:center;gap:10px;">
+    <div class="hs-flex10">
       <span class="blink-beacon"></span>
       <div>
-        <strong style="color:var(--mint);font-size:13px;">เข้าเงื่อนไข Re-entry &amp; Loss Harvesting:</strong>
-        <span id="banner-desc" style="color:var(--muted-2);font-size:12px;margin-left:5px;">เรียง MOAT มาก-น้อย → P1–P3 (คลิกเพื่อเปิด Dialog Box จำลอง)</span>
+        <strong class="hs-mint13">เข้าเงื่อนไข Re-entry &amp; Loss Harvesting:</strong>
+        <span id="banner-desc" class="hs-banner-desc">เรียง MOAT มาก-น้อย → P1–P3 (คลิกเพื่อเปิด Dialog Box จำลอง)</span>
       </div>
     </div>
     <div class="banner-tickers" id="banner-tickers"></div>
@@ -65,7 +65,7 @@
         <div class="kpi-label">MOAT 5/5 เข้าเกณฑ์ช้อนคืน</div>
         <div class="icon-wrapper emerald"><i class="fa-solid fa-shield-halved"></i></div>
       </div>
-      <div class="kpi-value" id="kpi-moat5" style="color:var(--mint);">-</div>
+      <div class="kpi-value hs-mint" id="kpi-moat5">-</div>
       <div class="kpi-footer">พื้นฐานแกร่ง 5/5 + คุ้มค่าซื้อคืน</div>
     </div>
     <div class="kpi-card">
@@ -73,7 +73,7 @@
         <div class="kpi-label">สัญญาณ P1 / P2 (BUY &amp; WATCH)</div>
         <div class="icon-wrapper amber"><i class="fa-solid fa-bolt"></i></div>
       </div>
-      <div class="kpi-value" id="kpi-p1p2" style="color:var(--amber);">-</div>
+      <div class="kpi-value hs-amber" id="kpi-p1p2">-</div>
       <div class="kpi-footer">Setup A / Oversold / Reversal</div>
     </div>
     <div class="kpi-card">
@@ -81,7 +81,7 @@
         <div class="kpi-label">สัญญาณ P3 (RISK / SELL)</div>
         <div class="icon-wrapper magenta"><i class="fa-solid fa-triangle-exclamation"></i></div>
       </div>
-      <div class="kpi-value" id="kpi-p3" style="color:var(--magenta);">-</div>
+      <div class="kpi-value hs-magenta" id="kpi-p3">-</div>
       <div class="kpi-footer">พิจารณาขายลดความเสี่ยงก่อน</div>
     </div>
   </div>
@@ -137,16 +137,16 @@
             <tr>
               <th>#</th>
               <th>Ticker / ตลาด</th>
-              <th style="text-align:center;">MOAT</th>
-              <th style="text-align:right;">ต้นทุน / ปัจจุบัน</th>
-              <th style="text-align:center;">สัญญาณ (SIGNAL_META)</th>
-              <th style="text-align:right;">RSI / EMA200</th>
-              <th style="text-align:right;">เป้าซื้อคืน / คุ้มทุนใหม่</th>
-              <th style="text-align:center;">จำลอง</th>
+              <th class="hs-ta-c">MOAT</th>
+              <th class="hs-ta-r">ต้นทุน / ปัจจุบัน</th>
+              <th class="hs-ta-c">สัญญาณ (SIGNAL_META)</th>
+              <th class="hs-ta-r">RSI / EMA200</th>
+              <th class="hs-ta-r">เป้าซื้อคืน / คุ้มทุนใหม่</th>
+              <th class="hs-ta-c">จำลอง</th>
             </tr>
           </thead>
           <tbody id="holdings-tbody">
-            <tr><td colspan="8" style="padding:40px;text-align:center;color:var(--muted);"><div class="spin"></div>กำลังดึงข้อมูลพอร์ต TH &amp; US...</td></tr>
+            <tr><td colspan="8" class="hs-empty-cell"><div class="spin"></div>กำลังดึงข้อมูลพอร์ต TH &amp; US...</td></tr>
           </tbody>
         </table>
       </div>
@@ -165,7 +165,7 @@
           </div>
           <div>
             <div class="chart-info-price" id="chart-current-price">-</div>
-            <div id="chart-current-signal" style="text-align:right;margin-top:4px;"></div>
+            <div id="chart-current-signal" class="hs-ta-r-mt4"></div>
           </div>
         </div>
 
@@ -177,12 +177,12 @@
           </div>
           <div class="risk-box sl">
             <div class="risk-label">Stop Loss (-1.5×ATR)</div>
-            <div class="risk-val" id="tactical-sl" style="color:var(--magenta);">-</div>
+            <div class="risk-val hs-magenta" id="tactical-sl">-</div>
             <div class="risk-sub" id="tactical-atr">ATR(14): -</div>
           </div>
           <div class="risk-box tp">
             <div class="risk-label">Target (+2R)</div>
-            <div class="risk-val" id="tactical-tp" style="color:var(--mint);">-</div>
+            <div class="risk-val hs-mint" id="tactical-tp">-</div>
             <div class="risk-sub" id="tactical-breakeven">คุ้มทุนใหม่: -</div>
           </div>
         </div>
@@ -197,11 +197,11 @@
         </div>
 
         <div class="chart-container">
-          <div id="chart-div" style="min-height:350px;"></div>
+          <div id="chart-div" class="hs-chart-min"></div>
         </div>
 
-        <div style="margin-top:10px;display:flex;justify-content:flex-end;">
-          <button class="btn" type="button" style="width:100%;justify-content:center;" onclick="openDecisionDialog(SELECTED_TICKER)">
+        <div class="hs-row-end">
+          <button class="btn hs-btn-block" type="button" onclick="openDecisionDialog(SELECTED_TICKER)">
             <i class="fa-solid fa-sliders"></i> เปิด Dialog Box คำนวณ % และบันทึกแผน
           </button>
         </div>
@@ -215,7 +215,7 @@
   <div class="dialog-box">
     <div class="dialog-header">
       <div class="dialog-title">
-        <i class="fa-solid fa-scale-balanced" style="color:var(--accent);"></i>
+        <i class="fa-solid fa-scale-balanced hs-accent"></i>
         <span>จำลองการตัดสินใจ Lower-Price Re-entry &amp; Loss Harvesting</span>
       </div>
       <button class="dialog-close" type="button" onclick="closeDecisionDialog()">&times;</button>
@@ -233,11 +233,11 @@
 
     <div class="dialog-body">
       <!-- Auto-triggered Queue Bar -->
-      <div id="dialog-queue-bar" style="display:none;margin-bottom:12px;padding:9px 12px;border-radius:9px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <span style="font-size:11.5px;color:var(--accent);font-weight:600;">
+      <div id="dialog-queue-bar" class="hs-queue-strip">
+        <span class="hs-queue-title">
           <i class="fa-solid fa-bell"></i> รายการเข้าเงื่อนไข (<span id="queue-pos">1/1</span>):
         </span>
-        <div id="queue-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        <div id="queue-pills" class="hs-row-wrap6"></div>
       </div>
 
       <div class="form-grid">
@@ -247,9 +247,9 @@
         </div>
         <div class="field-group">
           <label>คะแนน MOAT (0–5) &amp; สัญญาณ</label>
-          <div style="display:flex;gap:8px;">
-            <input type="number" id="dlg-moat" min="0" max="5" step="1" style="width:85px;" oninput="recalcDialog()">
-            <input type="text" id="dlg-signal" readonly style="flex:1;color:var(--accent);font-size:12px;">
+          <div class="hs-row-gap8">
+            <input type="number" id="dlg-moat" min="0" max="5" step="1" oninput="recalcDialog()" class="hs-w85">
+            <input type="text" id="dlg-signal" readonly class="hs-signal-input">
           </div>
         </div>
 
@@ -263,7 +263,7 @@
         </div>
 
         <div class="field-group">
-          <label style="color:var(--magenta);">% จุดตัดขาดทุนเพื่อพิจารณาขาย (เช่น -10%)</label>
+          <label class="hs-magenta">% จุดตัดขาดทุนเพื่อพิจารณาขาย (เช่น -10%)</label>
           <input type="number" id="dlg-cut-pct" class="highlight-input" value="-10" step="0.5" oninput="onPctInputChange()">
         </div>
         <div class="field-group">
@@ -272,14 +272,14 @@
         </div>
 
         <div class="field-group">
-          <label style="color:var(--mint);">% เป้าราคาซื้อคืนต่ำกว่าราคาขาย (เช่น 10%)</label>
+          <label class="hs-mint">% เป้าราคาซื้อคืนต่ำกว่าราคาขาย (เช่น 10%)</label>
           <input type="number" id="dlg-reentry-pct" class="highlight-input" value="10" step="0.5" oninput="onPctInputChange()">
         </div>
         <div class="field-group">
           <label>ราคาซื้อคืนเป้าหมาย (<span class="dlg-ccy">THB</span>) [ค่าคอมฯ+VAT %]</label>
-          <div style="display:flex;gap:8px;">
-            <input type="number" id="dlg-buyback-price" step="any" style="flex:1;" oninput="recalcDialog()">
-            <input type="number" id="dlg-fee-pct" step="0.0001" style="width:105px;" oninput="recalcDialog()">
+          <div class="hs-row-gap8">
+            <input type="number" id="dlg-buyback-price" step="any" oninput="recalcDialog()" class="hs-flex1">
+            <input type="number" id="dlg-fee-pct" step="0.0001" oninput="recalcDialog()" class="hs-w105">
           </div>
         </div>
       </div>
@@ -293,12 +293,12 @@
         </div>
         <div class="sim-metric">
           <span class="sim-lbl">จำนวนหุ้นใหม่ที่ซื้อคืน / หุ้นงอกเพิ่ม</span>
-          <span class="sim-val" id="sim-new-shares" style="color:var(--mint);">-</span>
+          <span class="sim-val hs-mint" id="sim-new-shares">-</span>
           <span class="sim-sub" id="sim-extra-shares">งอกเพิ่ม: -</span>
         </div>
         <div class="sim-metric">
           <span class="sim-lbl">จุดคุ้มทุนใหม่สุทธิ vs ถือเดิม</span>
-          <span class="sim-val" id="sim-breakeven" style="color:var(--accent);">-</span>
+          <span class="sim-val hs-accent" id="sim-breakeven">-</span>
           <span class="sim-sub" id="sim-max-buyback">ซื้อคืนสูงสุดที่คุ้มค่าคอมฯ: -</span>
         </div>
       </div>
@@ -309,10 +309,10 @@
     </div>
 
     <div class="dialog-footer">
-      <div style="font-size:11px;color:var(--muted);">
+      <div class="hs-muted11">
         * กด <strong>Save</strong> เพื่อแทรกรายการแผนใหม่ลงแท็บ <code>HOLYSHIT</code> และส่งแจ้งเตือน Telegram ทันที
       </div>
-      <div style="display:flex;gap:8px;">
+      <div class="hs-row-gap8">
         <button type="button" class="btn btn-danger" onclick="closeDecisionDialog()">
           <i class="fa-solid fa-xmark"></i> Cancel (หยุดเพียงเท่านี้)
         </button>
@@ -325,31 +325,31 @@
 </div>
 
 <!-- ===================== PIN AUTH OVERLAY ===================== -->
-<div id="hsAuthOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,10,16,.96);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;">
-  <div style="width:100%;max-width:340px;background:#161b22;border:1px solid #30363d;border-radius:16px;padding:24px;text-align:center;font-family:'Sarabun',sans-serif;">
+<div id="hsAuthOverlay" class="hs-pin-overlay">
+  <div class="hs-pin-box">
 
-    <div style="width:52px;height:52px;margin:0 auto 14px;border-radius:14px;background:#0d2035;border:1px solid #1e3a5f;display:flex;align-items:center;justify-content:center;">
-      <i class="fa-solid fa-lock" style="color:#38bdf8;font-size:20px;"></i>
+    <div class="hs-pin-iconbox">
+      <i class="fa-solid fa-lock hs-pin-icon"></i>
     </div>
 
-    <h2 style="margin:0 0 6px;font-size:17px;font-weight:700;color:#e6edf3;">ยืนยันตัวตน</h2>
-    <p style="margin:0 0 18px;font-size:12.5px;line-height:1.6;color:#8b949e;">
+    <h2 class="hs-pin-title">ยืนยันตัวตน</h2>
+    <p class="hs-pin-desc">
       กรอกรหัส PIN 6 หลักเพื่อเข้าใช้งาน<br>ล็อกอินครั้งเดียวใช้ได้ 3 วัน
     </p>
 
     <input id="hsPinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="6"
       placeholder="••••••"
-      style="width:100%;box-sizing:border-box;padding:13px 14px;text-align:center;letter-spacing:9px;font-size:20px;font-weight:700;background:#0d1117;border:1px solid #30363d;border-radius:10px;color:#e6edf3;outline:none;">
+      class="hs-pin-input">
 
-    <div id="hsPinError" style="min-height:18px;margin:9px 0 4px;font-size:11.5px;color:#f87171;"></div>
+    <div id="hsPinError" class="hs-pin-error"></div>
 
     <button id="hsPinSubmit" type="button"
-      style="width:100%;padding:12px;border:none;border-radius:10px;background:#38bdf8;color:#04121c;font-size:13.5px;font-weight:700;cursor:pointer;">
+      class="hs-pin-btn">
       เข้าสู่ระบบ
     </button>
 
     <button id="hsPinCancel" type="button"
-      style="width:100%;margin-top:8px;padding:9px;border:none;border-radius:10px;background:transparent;color:#6e7681;font-size:11.5px;cursor:pointer;">
+      class="hs-pin-cancel">
       กลับหน้าหลัก
     </button>
   </div>

@@ -501,9 +501,9 @@ function applyFiltersAndRender() {
     tr.className = rowClasses.join(" ");
 
     let sigChipClass = item.isBuyAlert ? "buy" : (item.isSellAlert ? "sell" : (item.isWatchAlert ? "watch" : "normal"));
-    const rsiColor = item.rsi !== null ? (item.rsi >= 70 ? "var(--red)" : (item.rsi <= 35 ? "var(--green)" : "var(--text-strong)")) : "var(--muted)";
-    const histColor = item.macdHist !== null ? (item.macdHist > 0 ? "var(--green)" : (item.macdHist < 0 ? "var(--red)" : "var(--muted-2)")) : "var(--muted)";
-    const volBadge = item.volRatio !== null ? `<span style="color:${item.volRatio >= 1.3 ? 'var(--cyan)' : 'var(--muted-2)'};font-weight:${item.volRatio >= 1.3 ? '700' : '400'};">${item.volRatio.toFixed(2)}x</span>` : "-";
+    const rsiClass = item.rsi !== null ? (item.rsi >= 70 ? "hot" : (item.rsi <= 35 ? "oversold" : "normal")) : "none";
+    const histClass = item.macdHist !== null ? (item.macdHist > 0 ? "up" : (item.macdHist < 0 ? "down" : "flat")) : "none";
+    const volBadge = item.volRatio !== null ? `<span class="${item.volRatio >= 1.3 ? 'an-vol-strong' : 'an-vol-weak'}">${item.volRatio.toFixed(2)}x</span>` : "-";
 
     tr.innerHTML = `
       <td class="c-no"><span class="fx">${index + 1}</span></td>
@@ -518,18 +518,18 @@ function applyFiltersAndRender() {
         <span class="c-price">${formatCurrency(item.price, item.market)}</span>
         <span class="c-sub ${getTrendClass(item.trend)}">${escapeHtml(item.trend)}</span>
       </td>
-      <td style="text-align:center;"><span class="chip ${sigChipClass}">${escapeHtml(item.signal)}</span></td>
+      <td class="an-ta-c"><span class="chip ${sigChipClass}">${escapeHtml(item.signal)}</span></td>
       <td class="c-num">
-        <span style="font-weight:700;color:${rsiColor};">${item.rsi !== null ? item.rsi.toFixed(2) : "-"}</span>
-        <span class="c-sub">Hist: <strong style="color:${histColor};">${formatSigned(item.macdHist, 3)}</strong></span>
+        <span class="an-rsi-${rsiClass}">${item.rsi !== null ? item.rsi.toFixed(2) : "-"}</span>
+        <span class="c-sub">Hist: <strong class="an-hist-${histClass}">${formatSigned(item.macdHist, 3)}</strong></span>
       </td>
-      <td class="hide-sm" style="text-align:center;">
-        <span style="font-size:12px;color:var(--text);white-space:nowrap;">${escapeHtml(item.bbState)}</span>
+      <td class="hide-sm an-ta-c">
+        <span class="an-cell-num">${escapeHtml(item.bbState)}</span>
         <span class="c-sub">Vol: ${volBadge}</span>
       </td>
       <td class="hide-sm c-num">
-        <span style="color:var(--red);font-weight:600;font-size:12.5px;">${formatCurrency(item.stopLoss, item.market)}</span>
-        <span class="c-sub" style="color:var(--green);font-weight:600;">TP: ${formatCurrency(item.target2R, item.market)}</span>
+        <span class="an-val-red">${formatCurrency(item.stopLoss, item.market)}</span>
+        <span class="c-sub an-val-green">TP: ${formatCurrency(item.target2R, item.market)}</span>
       </td>
       <td class="hide-sm"><canvas class="sparkline-canvas" id="spark-${domId}"></canvas></td>
       <td class="c-act">
@@ -638,7 +638,7 @@ async function loadInteractiveChart(ticker) {
   updateRightPanelSummary(item);
 
   const chartContainer = document.getElementById("chart-div");
-  chartContainer.innerHTML = '<div class="state" style="padding-top: 130px;"><div class="spin"></div>กำลังดึงกราฟแท่งเทียน 150 วัน + EMA + BB + RSI + MACD...</div>';
+  chartContainer.innerHTML = '<div class="state an-pt130"><div class="spin"></div>กำลังดึงกราฟแท่งเทียน 150 วัน + EMA + BB + RSI + MACD...</div>';
 
   let chartData = null;
   try {
@@ -812,7 +812,7 @@ function addRsiReferenceLines(rsiChart, times) {
 }
 
 function drawHTMLCanvasFallback(container, item) {
-  container.innerHTML = `<div style="height:360px;"><canvas id="fallback-canvas" width="420" height="360" style="width:100%;height:100%;"></canvas></div>`;
+  container.innerHTML = `<div class="an-h360"><canvas id="fallback-canvas" width="420" height="360" class="an-full"></canvas></div>`;
   const canvas = document.getElementById("fallback-canvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
@@ -966,7 +966,7 @@ function loadFundamentals() {
     if (d && d.updatedAt) meta.textContent = 'อัปเดต: ' + d.updatedAt + '  (' + (d.count||0) + ' รายการ)';
     else meta.textContent = fundData.length + ' รายการ';
   }).catch(function(err) {
-    list.innerHTML = '<div class="fund-loading" style="color:#f87171"><i class="fa-solid fa-triangle-exclamation" style="font-size:28px"></i><span>โหลดข้อมูลไม่สำเร็จ: ' + (err.message || err) + '</span></div>';
+    list.innerHTML = '<div class="fund-loading an-error"><i class="fa-solid fa-triangle-exclamation an-error-icon"></i><span>โหลดข้อมูลไม่สำเร็จ: ' + (err.message || err) + '</span></div>';
   }).finally(function() {
     btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> สแกนข้อมูลพื้นฐาน';
   });
@@ -1007,7 +1007,7 @@ function renderFundList(items) {
     var vc = verdictClass(item.verdict);
     var shortVerdict = (item.verdict || 'Hold').replace('High Priority ', 'HP ').replace('Speculative ', 'Spec. ');
     html += '<div class="fund-item ' + priCls + '" id="fi-' + item.ticker.replace(/[:]/g,'_') + '" onclick="selectFundItem(this,\'' + item.ticker + '\')">';
-    html += '<div class="fi-row1"><span class="fi-market">' + (item.market||'') + '</span><span class="fi-ticker">' + item.ticker + (item.type==='ETF'?' <span style="font-size:9px;background:#1e3a5f;color:#93c5fd;padding:1px 5px;border-radius:4px">ETF</span>':'')+'</span><span class="fi-pbadge ' + pri + '">' + pri + '</span><span class="fi-group">' + (item.group||'') + '</span></div>';
+    html += '<div class="fi-row1"><span class="fi-market">' + (item.market||'') + '</span><span class="fi-ticker">' + item.ticker + (item.type==='ETF'?' <span class="an-mini-badge">ETF</span>':'')+'</span><span class="fi-pbadge ' + pri + '">' + pri + '</span><span class="fi-group">' + (item.group||'') + '</span></div>';
     html += '<div class="fi-row2"><span class="fi-moat-label">MOAT</span><span class="fi-moat-dots">' + moatDots(item.moatScore != null ? item.moatScore : 0, false) + '</span><span class="fi-moat-num">' + (item.moatScore != null ? item.moatScore : '—') + '/5</span><span class="fi-verdict ' + vc + '">' + shortVerdict + '</span></div></div>';
   });
   html += '</div>';
@@ -1030,8 +1030,8 @@ function renderFundDetail(d) {
 
   var sigHtml = '';
   if (d.signal) {
-    var sigColor = d.priority === 'P1' ? '#34d399' : (d.priority === 'P2' ? '#38bdf8' : 'var(--muted-2)');
-    sigHtml = '<div class="fd-tech-row"><span class="fd-tech-label">สัญญาณเทคนิค</span><span style="font-size:13px;font-weight:700;color:' + sigColor + '">' + d.signal + '</span>' + (d.priority ? '<span class="fi-pbadge ' + d.priority + '" style="margin-left:6px">' + d.priority + '</span>' : '') + '</div>';
+    var sigClass = d.priority === 'P1' ? 'p1' : (d.priority === 'P2' ? 'p2' : 'p3');
+    sigHtml = '<div class="fd-tech-row"><span class="fd-tech-label">สัญญาณเทคนิค</span><span class="an-sig an-sig-' + sigClass + '">' + d.signal + '</span>' + (d.priority ? '<span class="fi-pbadge ' + d.priority + ' an-ml6">' + d.priority + '</span>' : '') + '</div>';
   }
 
   var passed  = (d.moatPassed  || []).map(function(t){ return '<span class="fd-moat-tag pass">' + t + '</span>'; }).join('');
@@ -1046,16 +1046,16 @@ function renderFundDetail(d) {
   var etfYtd = pick('returnYtd', 'return_ytd');
 
   box.innerHTML =
-    '<div class="fd-header"><div class="fd-ticker">' + d.ticker + '<span style="font-size:14px;font-weight:400;color:var(--muted);margin-left:10px">' + (d.market||'') + ' · ' + (d.group||'') + '</span></div><div class="fd-badges"><span class="fd-verdict-badge ' + vc + '">' + (d.verdict || 'Hold') + '</span></div><div class="fd-updated">อัปเดต: ' + (d.updatedAt || '—') + '</div></div>' +
-    '<div class="fd-moat-block"><div class="fd-moat-top"><span class="fd-moat-score-big ' + mcls + '">' + (ms != null ? ms : '—') + '</span><div><div style="font-size:11px;color:var(--muted)">MOAT Score</div><div class="fd-moat-level">' + (d.moatLevel || 'N/A') + '</div></div><div class="fd-moat-dots-big">' + moatDots(ms != null ? ms : 0, true) + '</div></div><div class="fd-moat-tags">' + passed + missing + '</div></div>' +
+    '<div class="fd-header"><div class="fd-ticker">' + d.ticker + '<span class="an-muted14-ml10">' + (d.market||'') + ' · ' + (d.group||'') + '</span></div><div class="fd-badges"><span class="fd-verdict-badge ' + vc + '">' + (d.verdict || 'Hold') + '</span></div><div class="fd-updated">อัปเดต: ' + (d.updatedAt || '—') + '</div></div>' +
+    '<div class="fd-moat-block"><div class="fd-moat-top"><span class="fd-moat-score-big ' + mcls + '">' + (ms != null ? ms : '—') + '</span><div><div class="an-muted11">MOAT Score</div><div class="fd-moat-level">' + (d.moatLevel || 'N/A') + '</div></div><div class="fd-moat-dots-big">' + moatDots(ms != null ? ms : 0, true) + '</div></div><div class="fd-moat-tags">' + passed + missing + '</div></div>' +
     (d.type==='ETF' ?
       '<div class="fd-section"><div class="fd-section-title">PERFORMANCE</div><div class="fd-metrics">' +
-        '<div class="fd-metric"><div class="fd-metric-label">1Y Return</div><div class="fd-metric-value" style="color:' + (etfR1>0?'#4ade80':'#f87171') + '">' + fmt(etfR1,'%',1) + '</div></div>' +
+        '<div class="fd-metric"><div class="fd-metric-label">1Y Return</div><div class="fd-metric-value ' + (etfR1>0?'an-up':'an-down') + '">' + fmt(etfR1,'%',1) + '</div></div>' +
         '<div class="fd-metric"><div class="fd-metric-label">vs Cat 1Y</div><div class="fd-metric-value">' + fmt(etfC1,'%',1) + '</div></div>' +
-        '<div class="fd-metric"><div class="fd-metric-label">3Y Return</div><div class="fd-metric-value" style="color:' + (etfR3>0?'#4ade80':'#f87171') + '">' + fmt(etfR3,'%',1) + '</div></div>' +
+        '<div class="fd-metric"><div class="fd-metric-label">3Y Return</div><div class="fd-metric-value ' + (etfR3>0?'an-up':'an-down') + '">' + fmt(etfR3,'%',1) + '</div></div>' +
         '<div class="fd-metric"><div class="fd-metric-label">vs Cat 3Y</div><div class="fd-metric-value">' + fmt(etfC3,'%',1) + '</div></div>' +
         '<div class="fd-metric"><div class="fd-metric-label">YTD</div><div class="fd-metric-value">' + fmt(etfYtd,'%',1) + '</div></div>' +
-      '</div><div style="font-size:11px;color:var(--dim);padding:4px 0">Category: ' + (d.category||'—') + '</div></div>'
+      '</div><div class="an-dim11-pad">Category: ' + (d.category||'—') + '</div></div>'
     :
       '<div class="fd-section"><div class="fd-section-title">Valuation</div><div class="fd-metrics"><div class="fd-metric"><div class="fd-metric-label">P/E</div><div class="fd-metric-value">' + fmt(d.pe,'x',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">P/E Forward</div><div class="fd-metric-value">' + fmt(d.peForward,'x',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">P/B</div><div class="fd-metric-value">' + fmt(d.pb,'x',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">EV/EBITDA</div><div class="fd-metric-value">' + fmt(d.evEbitda,'x',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">Beta</div><div class="fd-metric-value">' + fmt(d.beta,'',2) + '</div></div></div></div>' +
     '<div class="fd-section"><div class="fd-section-title">Profitability</div><div class="fd-metrics"><div class="fd-metric"><div class="fd-metric-label">ROE</div><div class="fd-metric-value">' + fmt(d.roe,'%',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">ROA</div><div class="fd-metric-value">' + fmt(d.roa,'%',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">Gross Margin</div><div class="fd-metric-value">' + fmt(d.grossMargin,'%',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">Op. Margin</div><div class="fd-metric-value">' + fmt(d.opMargin,'%',1) + '</div></div><div class="fd-metric"><div class="fd-metric-label">Net Margin</div><div class="fd-metric-value">' + fmt(d.netMargin,'%',1) + '</div></div></div></div>' +
@@ -1093,9 +1093,9 @@ function fpOpen(ticker) {
     badge.textContent = ticker + (item ? ' (' + (item.market||'') + ')' : '');
   }
   window._fpParsed = null;
-  var sb = document.getElementById('fpsave'); if (sb) { sb.style.display = 'none'; sb.disabled = false; sb.textContent = 'บันทึก'; }
-  var dd = document.getElementById('fpdiff'); if (dd) { dd.style.display='none'; dd.innerHTML=''; }
-  var ff = document.getElementById('fpfantong'); if (ff) { ff.style.display='none'; ff.innerHTML=''; }
+  var sb = document.getElementById('fpsave'); if (sb) { sb.classList.add('an-hidden'); sb.disabled = false; sb.textContent = 'บันทึก'; }
+  var dd = document.getElementById('fpdiff'); if (dd) { dd.classList.add('an-hidden'); dd.innerHTML=''; }
+  var ff = document.getElementById('fpfantong'); if (ff) { ff.classList.add('an-hidden'); ff.innerHTML=''; }
   var ta = document.getElementById('fparea'); if (ta) { ta.value=''; ta.focus(); }
 }
 
@@ -1158,7 +1158,7 @@ function fpProcess() {
   window._fpParsed=parsed;
   fpShowDiff(existing,parsed,moat);
   var sb=document.getElementById('fpsave');
-  if(sb){sb.style.display='';sb.disabled=false;sb.textContent='บันทึก';}
+  if(sb){sb.classList.remove('an-hidden');sb.disabled=false;sb.textContent='บันทึก';}
 }
 
 function fpShowDiff(existing,parsed,moat){
@@ -1168,11 +1168,11 @@ function fpShowDiff(existing,parsed,moat){
     :{pe:'P/E',pe_forward:'P/E Fwd',pb:'P/B',beta:'Beta',roe:'ROE %',roa:'ROA %',net_margin:'Net Margin %',gross_margin:'Gross Margin %',de_ratio:'D/E',eps:'EPS',div_yield:'Div Yield %',as_of_date:'As of'};
   var fv=function(v){return(v==null||v==='')?'—':v;};
   var rows='';
-  Object.keys(LABELS).forEach(function(k){var ov=fv(existing[k]),nv=fv(parsed[k]),same=String(ov)===String(nv);rows+='<div class="fdiff-row"><span class="fdiff-label">'+LABELS[k]+'<\/span>'+(same?'<span class="fdiff-same">'+ov+'<\/span>':'<span class="fdiff-old">'+ov+'<\/span><span style="color:var(--muted);margin:0 4px">→<\/span><span class="fdiff-new">'+nv+'<\/span>')+'<\/div>';});
+  Object.keys(LABELS).forEach(function(k){var ov=fv(existing[k]),nv=fv(parsed[k]),same=String(ov)===String(nv);rows+='<div class="fdiff-row"><span class="fdiff-label">'+LABELS[k]+'<\/span>'+(same?'<span class="fdiff-same">'+ov+'<\/span>':'<span class="fdiff-old">'+ov+'<\/span><span class="an-muted-mx4">→<\/span><span class="fdiff-new">'+nv+'<\/span>')+'<\/div>';});
   var bar='';for(var i=1;i<=5;i++)bar+=(i<=moat.score?'█':'░');
   var area=document.getElementById('fpdiff');
-  area.innerHTML='<div class="fdiff-wrap"><div style="font-size:11px;color:var(--muted);margin-bottom:6px">ตรวจสอบ — '+parsed.market+' · '+parsed.ticker+' · As of '+(parsed.as_of_date||'?')+'<\/div>'+rows+'<div style="margin-top:8px;font-size:12px;color:var(--muted)">MOAT: <strong style="color:var(--accent)">'+moat.score+'/5<\/strong> '+bar+' '+moat.level+' — '+moat.passed.join(', ')+'<\/div><\/div>';
-  area.style.display='';
+  area.innerHTML='<div class="fdiff-wrap"><div class="an-muted11-mb6">ตรวจสอบ — '+parsed.market+' · '+parsed.ticker+' · As of '+(parsed.as_of_date||'?')+'<\/div>'+rows+'<div class="an-muted12-mt8">MOAT: <strong class="an-accent">'+moat.score+'/5<\/strong> '+bar+' '+moat.level+' — '+moat.passed.join(', ')+'<\/div><\/div>';
+  area.classList.remove('an-hidden');
 }
 
 function fpSave() {
@@ -1200,14 +1200,14 @@ function fpFanTong(moat,ticker){
   var ti=DATA.find(function(d){return String(d.ticker||'').toUpperCase()===String(ticker||'').toUpperCase();});
   var techOk=ti&&(ti.isBuyAlert||(ti.buySig||0)>=3);
   var moatOk=moat&&moat.score>=3;
-  if(!moatOk||!techOk){var r=[];if(!moatOk)r.push('MOAT '+(moat?moat.score:0)+'/5 < 3');if(!techOk)r.push('Technical ยังไม่ถึง Pending');fa.innerHTML='<div style="font-size:11px;color:var(--muted);padding:4px 0">ฟันธงยังไม่ครบ: '+r.join(' · ')+'<\/div>';fa.style.display='';return;}
+  if(!moatOk||!techOk){var r=[];if(!moatOk)r.push('MOAT '+(moat?moat.score:0)+'/5 < 3');if(!techOk)r.push('Technical ยังไม่ถึง Pending');fa.innerHTML='<div class="an-muted11-pad">ฟันธงยังไม่ครบ: '+r.join(' · ')+'<\/div>';fa.classList.remove('an-hidden');return;}
   var old=(window._fundData||[]).find(function(x){return String(x.ticker||'').toUpperCase()===String(ticker||'').toUpperCase();});
   var oldS=old?(Number(old.moatScore)||0):moat.score;
   var trend=moat.score>oldS?'Recovering':moat.score<oldS?'Declining':'Stable';
   var isW=trend==='Declining';
   window._fpPayload={ticker:ticker,market:(ti||{}).market||'',moatScore:moat.score,moatLevel:moat.level,moatPassed:moat.passed,signal:(ti||{}).signal||'',priority:(ti||{}).priority||'',entry:(ti||{}).price||'',sl:(ti||{}).stopLoss||'',tp:(ti||{}).target2R||''};
-  fa.innerHTML='<button class="ffantong '+(isW?'warn':'ok')+'" onclick="fpSendAlert(this)">ฟันธง — '+ticker+' | MOAT '+moat.score+'/5 '+moat.level+(isW?' ⚠ Declining':'')+' | '+((ti||{}).signal||'')+'<\/button><div style="font-size:11px;color:var(--muted);margin-top:4px">Trend: '+trend+' ('+oldS+'→'+moat.score+')<\/div>';
-  fa.style.display='';
+  fa.innerHTML='<button class="ffantong '+(isW?'warn':'ok')+'" onclick="fpSendAlert(this)">ฟันธง — '+ticker+' | MOAT '+moat.score+'/5 '+moat.level+(isW?' ⚠ Declining':'')+' | '+((ti||{}).signal||'')+'<\/button><div class="an-muted11-mt4">Trend: '+trend+' ('+oldS+'→'+moat.score+')<\/div>';
+  fa.classList.remove('an-hidden');
 }
 
 function fpSendAlert(btn){

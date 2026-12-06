@@ -329,7 +329,7 @@ function renderTable() {
   document.getElementById("table-total-count").textContent = `${filtered.length} รายการ`;
 
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="8" style="padding:32px;text-align:center;color:var(--muted);">ไม่พบรายการที่ตรงกับเงื่อนไข</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="hs-empty-cell-sm">ไม่พบรายการที่ตรงกับเงื่อนไข</td></tr>`;
     return;
   }
 
@@ -340,37 +340,36 @@ function renderTable() {
 
     const moatCls = item.moat === 5 ? "moat5" : (item.moat >= 3 ? "moat-mid" : "moat-low");
     const prioCls = item.meta.priority ? item.meta.priority.toLowerCase() : "none";
-    const ddColor = item.ddPct < 0 ? "var(--magenta)" : "var(--mint)";
 
     tr.innerHTML = `
-      <td style="color:var(--dim);">${idx + 1}</td>
+      <td class="hs-dim">${idx + 1}</td>
       <td>
-        <div style="font-weight:700;color:var(--text-strong);display:flex;align-items:center;gap:6px;">
+        <div class="hs-name-row">
           ${item.ticker}
           <span class="chip ${item.market === 'TH' ? 'th' : 'us'}">${item.market}</span>
         </div>
-        <div style="font-size:11px;color:var(--muted);">ถือ ${item.shares.toLocaleString("en-US", { maximumFractionDigits: 4 })} หุ้น</div>
+        <div class="hs-muted11">ถือ ${item.shares.toLocaleString("en-US", { maximumFractionDigits: 4 })} หุ้น</div>
       </td>
-      <td style="text-align:center;">
+      <td class="hs-ta-c">
         <span class="chip ${moatCls}">${item.moat}/5</span>
       </td>
-      <td style="text-align:right;">
-        <div style="font-weight:600;color:var(--text-strong);">${fmtCcy(item.price, item.market)}</div>
-        <div style="font-size:11px;color:${ddColor};">ทุน ${fmtCcy(item.avgCost, item.market)} (${item.ddPct >= 0 ? '+' : ''}${item.ddPct.toFixed(1)}%)</div>
+      <td class="hs-ta-r">
+        <div class="hs-val-strong">${fmtCcy(item.price, item.market)}</div>
+        <div class="hs-muted11 ${item.ddPct < 0 ? 'hs-magenta' : 'hs-mint'}">ทุน ${fmtCcy(item.avgCost, item.market)} (${item.ddPct >= 0 ? '+' : ''}${item.ddPct.toFixed(1)}%)</div>
       </td>
-      <td style="text-align:center;">
+      <td class="hs-ta-c">
         <span class="chip ${prioCls}">${item.meta.emoji} ${item.meta.priority ? '['+item.meta.priority+'] ' : ''}${item.meta.label}</span>
       </td>
-      <td style="text-align:right;">
-        <div style="font-weight:700;color:${item.rsi <= 35 ? 'var(--mint)' : 'var(--text)'};">RSI: ${item.rsi != null ? item.rsi.toFixed(1) : '-'}</div>
-        <div style="font-size:11px;color:var(--muted-2);">EMA200: ${item.ema200 != null ? item.ema200.toFixed(2) : '-'}</div>
+      <td class="hs-ta-r">
+        <div class="hs-rsi ${item.rsi <= 35 ? 'hs-rsi-low' : 'hs-rsi-mid'}">RSI: ${item.rsi != null ? item.rsi.toFixed(1) : '-'}</div>
+        <div class="hs-muted2-11">EMA200: ${item.ema200 != null ? item.ema200.toFixed(2) : '-'}</div>
       </td>
-      <td style="text-align:right;">
-        <div style="color:var(--accent);font-weight:600;">ช้อน: ${fmtCcy(item.simBuybackPrice, item.market)}</div>
-        <div style="font-size:11px;color:var(--mint);">คุ้มทุน: ${fmtCcy(item.newBreakeven, item.market)} (+${item.extraShares.toFixed(item.market==='TH'?0:2)} หุ้น)</div>
+      <td class="hs-ta-r">
+        <div class="hs-accent-bold">ช้อน: ${fmtCcy(item.simBuybackPrice, item.market)}</div>
+        <div class="hs-mint11">คุ้มทุน: ${fmtCcy(item.newBreakeven, item.market)} (+${item.extraShares.toFixed(item.market==='TH'?0:2)} หุ้น)</div>
       </td>
-      <td style="text-align:center;">
-        <button type="button" class="btn btn-ghost" style="padding:4px 9px;font-size:11px;" onclick="event.stopPropagation();openDecisionDialog('${item.ticker}')">
+      <td class="hs-ta-c">
+        <button type="button" class="btn btn-ghost hs-btn-xs" onclick="event.stopPropagation();openDecisionDialog('${item.ticker}')">
           <i class="fa-solid fa-sliders"></i> จำลอง
         </button>
       </td>
@@ -573,13 +572,13 @@ function recalcDialog() {
   const vBox = document.getElementById("dlg-verdict-box");
   if (extraShares > 0 && buybackPrice < maxBuybackWorthFee && moat === 5) {
     vBox.className = "logic-verdict-box";
-    vBox.innerHTML = `<strong style="color:var(--mint);">✅ คุ้มค่าตามตรรกะ (MOAT 5/5):</strong> ขายลดความเสี่ยงที่ ${fmtCcy(sellPrice, DIALOG_MARKET)} แล้วรอช้อนคืนที่ ${fmtCcy(buybackPrice, DIALOG_MARKET)} จะได้หุ้นเพิ่ม <strong>+${extraShares.toFixed(DIALOG_MARKET === "TH" ? 0 : 2)} หุ้น</strong> และลดจุดคุ้มทุนจาก ${fmtCcy(cost, DIALOG_MARKET)} ลงเหลือ <strong>${fmtCcy(newBreakeven, DIALOG_MARKET)}</strong>`;
+    vBox.innerHTML = `<strong class="hs-mint">✅ คุ้มค่าตามตรรกะ (MOAT 5/5):</strong> ขายลดความเสี่ยงที่ ${fmtCcy(sellPrice, DIALOG_MARKET)} แล้วรอช้อนคืนที่ ${fmtCcy(buybackPrice, DIALOG_MARKET)} จะได้หุ้นเพิ่ม <strong>+${extraShares.toFixed(DIALOG_MARKET === "TH" ? 0 : 2)} หุ้น</strong> และลดจุดคุ้มทุนจาก ${fmtCcy(cost, DIALOG_MARKET)} ลงเหลือ <strong>${fmtCcy(newBreakeven, DIALOG_MARKET)}</strong>`;
   } else if (extraShares > 0 && buybackPrice < maxBuybackWorthFee) {
     vBox.className = "logic-verdict-box";
-    vBox.innerHTML = `<strong style="color:var(--amber);">⚠️ คุ้มค่าคอมฯ แต่ MOAT ${moat}/5 (ต่ำกว่า 5/5):</strong> ได้หุ้นเพิ่ม +${extraShares.toFixed(DIALOG_MARKET === "TH" ? 0 : 2)} หุ้น จุดคุ้มทุนใหม่ ${fmtCcy(newBreakeven, DIALOG_MARKET)} — ควรทบทวนพื้นฐานก่อนตัดสินใจ`;
+    vBox.innerHTML = `<strong class="hs-amber">⚠️ คุ้มค่าคอมฯ แต่ MOAT ${moat}/5 (ต่ำกว่า 5/5):</strong> ได้หุ้นเพิ่ม +${extraShares.toFixed(DIALOG_MARKET === "TH" ? 0 : 2)} หุ้น จุดคุ้มทุนใหม่ ${fmtCcy(newBreakeven, DIALOG_MARKET)} — ควรทบทวนพื้นฐานก่อนตัดสินใจ`;
   } else {
     vBox.className = "logic-verdict-box warn";
-    vBox.innerHTML = `<strong style="color:var(--magenta);">❌ ไม่คุ้มค่าธรรมเนียม / เสี่ยงเสียเปรียบ:</strong> ราคาซื้อคืน ${fmtCcy(buybackPrice, DIALOG_MARKET)} สูงเกินจุดคุ้มค่าคอมฯ (${fmtCcy(maxBuybackWorthFee, DIALOG_MARKET)}) จำนวนหุ้นไม่งอกเพิ่ม แนะนำกด Cancel เพื่อถือรอดูสถานการณ์`;
+    vBox.innerHTML = `<strong class="hs-magenta">❌ ไม่คุ้มค่าธรรมเนียม / เสี่ยงเสียเปรียบ:</strong> ราคาซื้อคืน ${fmtCcy(buybackPrice, DIALOG_MARKET)} สูงเกินจุดคุ้มค่าคอมฯ (${fmtCcy(maxBuybackWorthFee, DIALOG_MARKET)}) จำนวนหุ้นไม่งอกเพิ่ม แนะนำกด Cancel เพื่อถือรอดูสถานการณ์`;
   }
 }
 
