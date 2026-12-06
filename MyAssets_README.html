@@ -182,6 +182,7 @@
           <tr><td class="py-2 px-3 font-semibold text-white">9.5.1 / BE 9.5.1</td><td class="py-2 px-3">PriceSync.gs (Yahoo → REALTIME)</td><td class="py-2 px-3 text-gray-400">refreshRealtimePrices_ ก่อน push ลดปัญหาราคาค้าง</td></tr>
           <tr><td class="py-2 px-3 font-semibold text-white">9.5.2-9.5.5 / BE 9.5.2-9.5.5</td><td class="py-2 px-3">Dime Fee Engine + Free Trade</td><td class="py-2 px-3 text-gray-400">อัตราตามประกาศ Dime, เทรดฟรี 1 ไม้/เดือน, freeTradePicks, ต้นทุนไทยใช้ netTHB</td></tr>
           <tr><td class="py-2 px-3 font-semibold text-emerald-400">9.5.6-9.5.9 / BE 9.5.6-9.5.8</td><td class="py-2 px-3">Task Tracker + Automation Key + Market Window</td><td class="py-2 px-3 text-gray-400">addTask, loginKey 365 วัน, เวลา alert ไทย 09:30-16:30 / US 20:00-22:00 จาก CONFIG</td></tr>
+          <tr><td class="py-2 px-3 font-semibold text-emerald-400">9.6.1 / BE 9.6.1</td><td class="py-2 px-3">Fee + ต้นทุน ให้ตรง Dime</td><td class="py-2 px-3 text-gray-400">ขายไม่มีค่าคอม (usSellCommissionRate) + TAF/ตลาด · ต้นทุน US FIFO gross · ไทย FIFO netTHB · เรียงตามวันที่ · API setConfig / feeRulesInfo</td></tr>
         </tbody>
       </table>
     </div>
@@ -219,7 +220,7 @@
 
     <!-- Chapter 6: Alert Engine & Market Hours -->
     <div class="bg-[#0d1117] p-5 rounded-xl border border-[#30363d] mb-5">
-      <h2 class="text-base font-bold text-rose-400 fb mb-3">6. Alert Engine & Market Hours Guard (BE v9.5.8)</h2>
+      <h2 class="text-base font-bold text-rose-400 fb mb-3">6. Alert Engine & Market Hours Guard (BE v9.6.1)</h2>
       <p class="text-xs text-gray-400 mb-3">Telegram Bot ส่ง alert เฉพาะช่วงเวลาซื้อ-ขาย · อ่านเวลาจาก <span class="fn text-rose-300">CONFIG</span> ไม่ต้องแก้โค้ด</p>
       <table class="w-full text-xs mb-4">
         <thead class="bg-[#21262d] text-gray-400 border-b border-[#30363d]">
@@ -275,8 +276,9 @@
     <!-- Chapter 8: Architecture Diagram -->
     <div class="bg-[#0d1117] p-5 rounded-xl border border-[#30363d] mb-5">
       <h2 class="text-base font-bold text-cyan-400 fb mb-1">8. สถาปัตยกรรมระบบ (System Architecture)</h2>
-      <p class="text-xs text-gray-500 mb-4 fn">FE v9.5.9 &nbsp;/&nbsp; BE v9.5.8 &nbsp;/&nbsp; อัปเดต: 5 ธ.ค. 2569 &nbsp;—&nbsp; แสดงหน้า HTML ทุกแผ่นที่ใช้งานจริง</p>
-      <p class="text-[10px] text-gray-600 mb-4 fn">ไฟล์ความละเอียดสูง 1600x900: <span class="text-cyan-400">D:\#DEV_BOT\DSH\SVG\2026-12-05_Sys_Architecture_FE_V9.5.9.svg</span></p>
+      <p class="text-xs text-gray-500 mb-4 fn">FE v9.6.1 &nbsp;/&nbsp; BE v9.6.1 &nbsp;/&nbsp; อัปเดต: 6 ธ.ค. 2569 &nbsp;—&nbsp; แสดงหน้า HTML ทุกแผ่นที่ใช้งานจริง</p>
+      <p class="text-[10px] text-gray-600 mb-4 fn">ไฟล์ความละเอียดสูง 1600x900: <span class="text-cyan-400">D:\#DEV_BOT\DSH\SVG\2026-12-06_Sys_Architecture_FE_V9.6.1.svg</span></p>
+      <p class="text-[10px] text-cyan-400/80 mb-4 fn">v9.6.1: ต้นทุนหุ้นสหรัฐ = FIFO gross &nbsp;·&nbsp; หุ้นไทย = FIFO netTHB &nbsp;·&nbsp; ค่าคอมขายอ่านจาก <span class="text-cyan-400">usSellCommissionRate</span> &nbsp;·&nbsp; API ใหม่ <span class="text-cyan-400">setConfig</span> / <span class="text-cyan-400">feeRulesInfo</span></p>
 
       <!-- Diagram -->
       <div class="overflow-x-auto">
@@ -284,7 +286,7 @@
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8b949e"/></marker></defs>
 <rect x="0" y="0" width="1600" height="900" fill="#0d1117"/>
 <text x="40" y="40" font-size="21" fill="#e6edf3" font-family="Chakra Petch,'Leelawadee UI','Segoe UI',sans-serif" font-weight="bold">9AU PORTFOLIO — System Architecture</text>
-<text x="40" y="62" font-size="12" fill="#8b949e" font-family="Chakra Petch,'Leelawadee UI','Segoe UI',sans-serif">FE v9.5.9 · BE v9.5.8 · ข้อมูลไหลทิศเดียว: หน้าเว็บ ← API ← ชีต/Firebase</text>
+<text x="40" y="62" font-size="12" fill="#8b949e" font-family="Chakra Petch,'Leelawadee UI','Segoe UI',sans-serif">FE v9.6.1 · BE v9.6.1 · ข้อมูลไหลทิศเดียว: หน้าเว็บ ← API ← ชีต/Firebase</text>
 <rect x="40" y="78" width="430" height="742" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
 <text x="54" y="100" font-size="12" fill="#93c5fd" font-family="Chakra Petch,'Leelawadee UI','Segoe UI',sans-serif" font-weight="bold">FRONTEND (GitHub Pages)</text>
 <rect x="520" y="78" width="470" height="742" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
@@ -324,7 +326,7 @@
 <text x="56" y="770" font-size="10" fill="#fdba74" font-family="Chakra Petch,'Leelawadee UI','Segoe UI',sans-serif">ทุกหน้าเว็บอ่าน Firebase priceMap ผ่าน applyLivePrices()</text>
 <text x="56" y="790" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Leelawadee UI','Segoe UI',sans-serif">Firebase update: ทุก 5 นาที (cron) · หน้าเว็บรับผ่าน .on()</text>
 <rect x="536" y="116" width="438" height="250" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
-<text x="550" y="140" font-size="13" fill="#7ee787" font-family="Chakra Petch,'Leelawadee UI','Segoe UI',sans-serif" font-weight="bold">PORTFOLIO_DB (Code.gs) v9.5.8</text>
+<text x="550" y="140" font-size="13" fill="#7ee787" font-family="Chakra Petch,'Leelawadee UI','Segoe UI',sans-serif" font-weight="bold">PORTFOLIO_DB (Code.gs) v9.6.1</text>
 <text x="550" y="160" font-size="10" fill="#8b949e" font-family="Chakra Petch,'Leelawadee UI','Segoe UI',sans-serif">Router + Auth + Compute</text>
 <text x="554" y="184" font-size="10.5" fill="#c9d1d9" font-family="Chakra Petch,'Leelawadee UI','Segoe UI',sans-serif">· login / loginKey (token 72 ชม. · automation 365 วัน)</text>
 <text x="554" y="210" font-size="10.5" fill="#c9d1d9" font-family="Chakra Petch,'Leelawadee UI','Segoe UI',sans-serif">· addTrade · addThaiTrade · updateTrade (fee engine)</text>
