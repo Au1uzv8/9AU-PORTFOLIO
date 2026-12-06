@@ -2,7 +2,7 @@
 
 > ตรวจจากโค้ดจริงเมื่อ 2026-12-06 · FE v9.6.1 · BE v9.7.1
 > วิธีตรวจ: สแกน `href`, `<iframe>`, `class="nav-tab"`, `class="page-tab"` และ `action=` ในทุกไฟล์ HTML
-> สคริปต์ที่ใช้ตรวจ: `SLIP_TOOLS\scan_site.py` · `scan_tabs.py` · `scan_api.py`
+> สคริปต์ที่ใช้ตรวจ: `D:\#DEV_BOT\DSH\DSH-Tools\site-scan\scan_site.py` · `scan_tabs.py` · `scan_api.py`
 
 ---
 
@@ -131,7 +131,7 @@ ALERTS · REALTIME · SIGNALS · FUNDAMENTALS · HOLYSHIT · FEE_CHECK · Memory
 |---|---|
 | จำนวนหน้า HTML ในระบบ | 10 (ไม่นับ `index.html` รวมเป็น 11) |
 | หน้าอิสระนอกระบบ (ไม่ลิงก์จาก index) | `Future.html` · `M1M_Saving.html` · `CKD_Lab_Tracker.html` · `9AU_*.html` — **ไม่รวมในแผนผังนี้** ตามที่ตกลง |
-| วิธีตรวจซ้ำ | รัน `python SLIP_TOOLS\scan_site.py` แล้วเทียบกับไฟล์นี้ |
+| วิธีตรวจซ้ำ | รัน `python D:\#DEV_BOT\DSH\DSH-Tools\site-scan\scan_site.py` แล้วเทียบกับไฟล์นี้ |
 | วันที่ตรวจ | 2026-12-06 |
 
 *จัดทำโดย DSH · 2026-12-06 · ไฟล์คู่เครื่องอ่าน: `SITE_MAP.json`*
