@@ -1,0 +1,204 @@
+/* 9AU_Analysis_Introvert_Type.css — extracted from 9AU_Analysis_Introvert_Type.html */
+
+    :root {
+      --gap: 16px;
+      --border-radius-sm: 4px;
+      --border-radius-md: 6px;
+      --border-radius-lg: 10px;
+
+      /* Dark Theme Color Palette */
+      --color-background-body: #0d1117;
+      --color-background-primary: #161b22;
+      --color-background-secondary: #21262d;
+      --color-background-tertiary: #30363d;
+
+      --color-border-primary: #30363d;
+      --color-border-secondary: #3b434d;
+      --color-border-tertiary: #252c35;
+
+      --color-text-primary: #f0f6fc;
+      --color-text-secondary: #8b949e;
+      --color-text-tertiary: #6e7681;
+
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background-color: var(--color-background-body);
+      color: var(--color-text-primary);
+      font-family: var(--font-family);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--gap);
+      margin-bottom: var(--gap);
+    }
+
+    .card {
+      background: var(--color-background-primary);
+      border: 1px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 1.15rem 1.25rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--color-border-primary);
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7ee787;
+      margin: 0 0 6px;
+    }
+
+    .card .section-label {
+      color: var(--color-text-tertiary);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin: 0 0 10px;
+    }
+
+    .body {
+      font-size: 13.5px;
+      color: var(--color-text-secondary);
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: var(--border-radius-md);
+      margin: 0 4px 6px 0;
+      border: 1px solid transparent;
+    }
+
+    /* Dark Mode Tag Styles */
+    .tag-b { 
+      background: rgba(56, 139, 253, 0.15); 
+      color: #79c0ff; 
+      border-color: rgba(56, 139, 253, 0.3);
+    }
+    .tag-t { 
+      background: rgba(46, 160, 67, 0.15); 
+      color: #56d364; 
+      border-color: rgba(46, 160, 67, 0.3);
+    }
+    .tag-a { 
+      background: rgba(210, 153, 34, 0.15); 
+      color: #e3b341; 
+      border-color: rgba(210, 153, 34, 0.3);
+    }
+    .tag-r { 
+      background: rgba(248, 81, 73, 0.15); 
+      color: #ff7b72; 
+      border-color: rgba(248, 81, 73, 0.3);
+    }
+    .tag-p { 
+      background: rgba(163, 113, 247, 0.15); 
+      color: #d2a8ff; 
+      border-color: rgba(163, 113, 247, 0.3);
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--color-border-primary);
+      margin: 1.5rem 0;
+    }
+
+    .ref-row {
+      font-size: 12.5px;
+      color: var(--color-text-secondary);
+      border-left: 2px solid var(--color-border-secondary);
+      padding-left: 12px;
+      margin: 10px 0;
+      line-height: 1.6;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0;
+    }
+
+    .score-label {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      min-width: 170px;
+    }
+
+    .score-value {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      min-width: 35px;
+      text-align: right;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 6px;
+      background: var(--color-background-tertiary);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @media (max-width: 540px) {
+      .score-row {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .score-label {
+        min-width: auto;
+        flex: 1;
+      }
+      .bar-track {
+        order: 3;
+        flex-basis: 100%;
+      }
+    }
+  
