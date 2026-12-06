@@ -32,7 +32,7 @@
 | FE (GitHub Pages) | assets แยกไฟล์แล้ว | เปิดหน้าได้ 200 ทุกหน้า |
 | TRADES | 41 แถว | `?action=listTrades` |
 | CASHFLOW | 34 แถว | `?action=listCashflow` |
-| Memory sheet | 14 คำสั่ง | `?action=memoryList` |
+| Memory sheet | 15 คำสั่ง | `?action=memoryList` |
 | commit merge ของงาน cleanup | `32ba00b` | `git log` |
 | token automation | หมดอายุ 2027-12-04 | ไฟล์ `portfolio_token.txt` |
 | ไฟล์ HTML รวม | 4,296 บรรทัด (เดิม 16,572) | `audit_html.py` |
