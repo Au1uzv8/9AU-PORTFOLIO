@@ -1,0 +1,66 @@
+{
+  "map": "9AU PORTFOLIO site map",
+  "version": 1,
+  "checked": "2026-12-06",
+  "fe": "9.6.1",
+  "be": "9.7.1",
+  "root": "index.html",
+  "pages": [
+    {"file": "index.html", "role": "landing", "nav": false, "links": ["MyAssets.html"], "api": [], "firebase": false, "gviz": false},
+    {"file": "MyAssets.html", "role": "dashboard", "nav": true,
+     "api": ["bootstrap", "summary", "addTrade", "addThaiTrade", "addCashflow"], "firebase": true, "gviz": "TASK"},
+    {"file": "MyAssets_Analysis.html", "role": "analysis", "nav": true,
+     "api": ["candles", "fundamentals", "savefundamental", "sendfantong", "summary", "refresh"],
+     "be": "MyAssets_Signals", "firebase": true, "gviz": "TASK"},
+    {"file": "MyAssets_Cashflow.html", "role": "cashflow", "nav": true,
+     "api": ["listCashflow", "addCashflow", "updateCashflow", "listAccounts"], "firebase": true, "gviz": false},
+    {"file": "MyAssets_Thai.html", "role": "thai", "nav": true,
+     "api": ["bootstrap", "addThaiTrade", "summary"], "firebase": true, "gviz": false},
+    {"file": "MyAssets_US.html", "role": "us", "nav": true,
+     "api": ["bootstrap", "addTrade", "summary"], "firebase": true, "gviz": false},
+    {"file": "MyAssets_Forex.html", "role": "forex", "nav": true, "api": ["summary"], "firebase": true, "gviz": false},
+    {"file": "MyAssets_IPO.html", "role": "ipo", "nav": false,
+     "api": ["getIPOList", "getIPOChart", "sendIPOAlert"], "firebase": false, "gviz": false},
+    {"file": "MyAssets_HolyShit.html", "role": "holyshit", "nav": false,
+     "api": ["hsSummary", "hsSavePlan", "hsSendSummary", "login", "renewToken"], "firebase": true, "gviz": false},
+    {"file": "MyAssets_README.html", "role": "readme", "nav": true, "api": [], "firebase": true, "gviz": "TASK"},
+    {"file": "MyAssets_EA.html", "role": "ea", "nav": false, "api": [], "firebase": false, "gviz": false}
+  ],
+  "nav_bar": [
+    {"label": "Dashboard", "file": "MyAssets.html"},
+    {"label": "วิเคราะห์", "file": "MyAssets_Analysis.html"},
+    {"label": "สภาพคล่อง", "file": "MyAssets_Cashflow.html"},
+    {"label": "หุ้นไทย", "file": "MyAssets_Thai.html"},
+    {"label": "หุ้นสหรัฐ", "file": "MyAssets_US.html"},
+    {"label": "ตลาดค่าเงิน", "file": "MyAssets_Forex.html"},
+    {"label": "คู่มือใช้งาน", "file": "MyAssets_README.html"}
+  ],
+  "tabs": [
+    {"page": "MyAssets_Analysis.html", "label": "หุ้นเทคนิค", "type": "inline", "badge": "V2.0"},
+    {"page": "MyAssets_Analysis.html", "label": "หุ้นพื้นฐาน", "type": "inline", "badge": "Coming Soon"},
+    {"page": "MyAssets_Analysis.html", "label": "หุ้น IPO", "type": "iframe", "target": "MyAssets_IPO.html", "element_id": "ipo-frame"},
+    {"page": "MyAssets_Analysis.html", "label": "หุ้น HolyShit", "type": "iframe", "target": "MyAssets_HolyShit.html", "element_id": "holyshit-frame"},
+    {"page": "MyAssets_Forex.html", "label": "ตลาดค่าเงิน", "type": "inline"},
+    {"page": "MyAssets_Forex.html", "label": "ประสิทธิภาพ EA", "type": "iframe", "target": "MyAssets_EA.html", "element_id": "ea-frame"},
+    {"page": "MyAssets_README.html", "label": "คู่มือการใช้งาน", "type": "inline", "element_id": "ptab-readme"},
+    {"page": "MyAssets_README.html", "label": "รายการแก้ไข (Task Tracker)", "type": "inline", "element_id": "ptab-tasks"}
+  ],
+  "iframes": [
+    {"from": "MyAssets_Analysis.html", "to": "MyAssets_IPO.html", "element_id": "ipo-frame"},
+    {"from": "MyAssets_Analysis.html", "to": "MyAssets_HolyShit.html", "element_id": "holyshit-frame"},
+    {"from": "MyAssets_Forex.html", "to": "MyAssets_EA.html", "element_id": "ea-frame"}
+  ],
+  "back_links": [
+    {"from": "MyAssets_HolyShit.html", "to": "MyAssets.html"},
+    {"from": "MyAssets_EA.html", "to": "MyAssets_Forex.html"}
+  ],
+  "sheets": ["TASK", "TRADES", "THAI_TRADES", "CASHFLOW", "ACCOUNTS", "SNAPSHOT", "CONFIG",
+             "ALERTS", "REALTIME", "SIGNALS", "FUNDAMENTALS", "HOLYSHIT", "FEE_CHECK", "Memory"],
+  "firebase": {"path": "/realtime", "keys": ["priceMap", "stats52", "fxRate", "updatedAt", "terminals"]},
+  "excluded_pages": ["Future.html", "M1M_Saving.html", "CKD_Lab_Tracker.html", "9AU_*.html"],
+  "notes": [
+    "MyAssets_Task.html ถูกยุบรวมกับ MyAssets_README.html — ใน README เป็นข้อความ ไม่ใช่ hyperlink",
+    "หน้าในกลุ่ม MyAssets ใช้ nav 7 ปุ่มร่วมกัน จึงเชื่อมกันแบบ fully-connected",
+    "Memory sheet ไม่ผูก gviz จึงไม่แสดงบนเว็บ"
+  ]
+}
