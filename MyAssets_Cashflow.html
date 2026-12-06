@@ -14,6 +14,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/nav.css">
   <link rel="stylesheet" href="assets/css/MyAssets_Cashflow.css">
 </head>
 <body class="min-h-screen antialiased pb-16">
@@ -46,15 +47,8 @@
     </div>
   </div>
   <div id="tickerStrip" class="md:hidden max-w-7xl mx-auto px-4 pb-2 flex gap-2 overflow-x-auto fn text-[11px]"></div>
-  <div class="max-w-7xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
-    <a href="MyAssets.html"          class="nav-tab">Dashboard</a>
-    <a href="MyAssets_Analysis.html" class="nav-tab" style="color:#00ff9d;border-color:#00ff9d33">วิเคราะห์</a>
-    <a href="MyAssets_Cashflow.html" class="nav-tab active">สภาพคล่อง</a>
-    <a href="MyAssets_Thai.html"     class="nav-tab">หุ้นไทย</a>
-    <a href="MyAssets_US.html"       class="nav-tab">หุ้นสหรัฐ</a>
-    <a href="MyAssets_Forex.html"    class="nav-tab">ตลาดค่าเงิน</a>
-    <a href="MyAssets_README.html"   class="nav-tab" style="color:#d97706">คู่มือใช้งาน</a>
-  </div>
+  <div id="siteNav" class="nav-bar" aria-label="แถบนำทางหลัก"></div>
+  <script src="assets/js/nav.js"></script>
 </header>
 
 <!-- ── MAIN ───────────────────────────────────────────────── -->

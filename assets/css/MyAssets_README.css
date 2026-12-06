@@ -1,13 +1,11 @@
 /* MyAssets_README.css — extracted from MyAssets_README.html */
 
+:root { --nav-accent: #b45309; }
+
     body{font-family:'Sarabun',sans-serif;background:#0d1117;color:#c9d1d9;}
     .fn{font-family:'JetBrains Mono',monospace;font-feature-settings:"tnum";}
     .fb{font-family:'Chakra Petch',sans-serif;}
     .cd{background:#161b22;border:1px solid #30363d;}
-    .nav-tab{padding:8px 16px;border-radius:10px;font-size:12px;font-weight:600;transition:.15s;white-space:nowrap;border:1px solid #30363d;text-decoration:none;display:inline-block;}
-    .nav-tab.active{background:#b45309;color:#fff;border-color:#b45309;}
-    .nav-tab:not(.active){background:#161b22;color:#64748b;}
-    .nav-tab:not(.active):hover{color:#fff;border-color:#475569;}
     .no-scrollbar::-webkit-scrollbar{display:none;}
     .ticker-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid #30363d;border-radius:9999px;background:#0d1117;white-space:nowrap;}
     

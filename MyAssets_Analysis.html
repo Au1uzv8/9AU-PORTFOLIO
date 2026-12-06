@@ -15,6 +15,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 
+<link rel="stylesheet" href="assets/css/nav.css">
 <link rel="stylesheet" href="assets/css/MyAssets_Analysis.css">
 </head>
 <body>
@@ -74,29 +75,8 @@
     </div>
   </div>
 
-  <!-- Nav tabs row -->
-  <div class="max-w-screen-xl mx-auto px-4 pb-2.5 flex gap-0.5 overflow-x-auto no-scrollbar">
-    <a href="MyAssets.html"
-       class="shrink-0 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold
-              text-gray-400 hover:text-white hover:bg-[#21262d] transition fb">Dashboard</a>
-    <span class="shrink-0 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold
-                 bg-sky-500/20 text-sky-300 border border-sky-500/30 fb">วิเคราะห์</span>
-    <a href="MyAssets_Cashflow.html"
-       class="shrink-0 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold
-              text-gray-400 hover:text-white hover:bg-[#21262d] transition fb">สภาพคล่อง</a>
-    <a href="MyAssets_Thai.html"
-       class="shrink-0 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold
-              text-gray-400 hover:text-white hover:bg-[#21262d] transition fb">หุ้นไทย</a>
-    <a href="MyAssets_US.html"
-       class="shrink-0 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold
-              text-gray-400 hover:text-white hover:bg-[#21262d] transition fb">หุ้นสหรัฐ</a>
-    <a href="MyAssets_Forex.html"
-       class="shrink-0 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold
-              text-gray-400 hover:text-white hover:bg-[#21262d] transition fb">ตลาดค่าเงิน</a>
-    <a href="MyAssets_README.html"
-       class="shrink-0 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold
-              text-gray-400 hover:text-white hover:bg-[#21262d] transition fb">คู่มือใช้งาน</a>
-  </div>
+  <div id="siteNav" class="nav-bar" aria-label="แถบนำทางหลัก"></div>
+  <script src="assets/js/nav.js"></script>
 </header>
 
 <!-- ===================== PAGE TAB BAR ===================== -->

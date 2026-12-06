@@ -1,5 +1,7 @@
 /* MyAssets.css — extracted from MyAssets.html */
 
+:root { --nav-accent: #2563eb; }
+
     body{font-family:'Sarabun',sans-serif;background:#0d1117;color:#c9d1d9;}
     .fn{font-family:'JetBrains Mono',monospace;font-feature-settings:"tnum";}
     .fb{font-family:'Chakra Petch',sans-serif;}
@@ -7,10 +9,6 @@
     .pulse-dot{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite;}
     @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
     .fb-badge{display:inline-flex;align-items:center;gap=5px;font-size:11px;padding:2px 8px;border-radius:9999px;}
-    .nav-tab{padding:8px 16px;border-radius:10px;font-size:12px;font-weight:600;transition:.15s;white-space:nowrap;border:1px solid #30363d;}
-    .nav-tab.active{background:#2563eb;color:#fff;border-color:#2563eb;}
-    .nav-tab:not(.active){background:#161b22;color:#64748b;}
-    .nav-tab:not(.active):hover{color:#fff;border-color:#475569;}
     .rm-badge{display:inline-flex;align-items:center;gap=4px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:9999px;white-space:nowrap;}
     .rm-watch{background:rgba(234,179,8,.15);color:#eab308;border:1px solid rgba(234,179,8,.35);}
     .rm-sl12{background:rgba(249,115,22,.15);color:#f97316;border:1px solid rgba(249,115,22,.4);}

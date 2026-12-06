@@ -1,7 +1,7 @@
 {
   "map": "9AU PORTFOLIO site map",
   "version": 1,
-  "checked": "2026-12-06",
+  "checked": "2026-12-07",
   "fe": "9.6.1",
   "be": "9.7.1",
   "root": "index.html",
@@ -26,6 +26,7 @@
     {"file": "MyAssets_README.html", "role": "readme", "nav": true, "api": [], "firebase": true, "gviz": "TASK"},
     {"file": "MyAssets_EA.html", "role": "ea", "nav": false, "api": [], "firebase": false, "gviz": false}
   ],
+  "nav_source": {"js": "assets/js/nav.js", "css": "assets/css/nav.css", "accent_var": "--nav-accent"},
   "nav_bar": [
     {"label": "Dashboard", "file": "MyAssets.html"},
     {"label": "วิเคราะห์", "file": "MyAssets_Analysis.html"},
@@ -61,6 +62,7 @@
   "notes": [
     "MyAssets_Task.html ถูกยุบรวมกับ MyAssets_README.html — ใน README เป็นข้อความ ไม่ใช่ hyperlink",
     "หน้าในกลุ่ม MyAssets ใช้ nav 7 ปุ่มร่วมกัน จึงเชื่อมกันแบบ fully-connected",
+    "nav สร้างจาก assets/js/nav.js + assets/css/nav.css ที่เดียว — หน้า main 7 หน้าแสดง · หน้า iframe 3 หน้าไม่แสดง",
     "Memory sheet ไม่ผูก gviz จึงไม่แสดงบนเว็บ"
   ]
 }

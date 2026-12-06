@@ -7,6 +7,7 @@
 @media print { .no-print { display: none !important; } }
 
 :root {
+  --nav-accent: #0ea5e9;
   --bg: #0d1117;
   --card: #161b22;
   --card-2: #1c2128;

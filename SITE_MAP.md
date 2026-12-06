@@ -51,9 +51,10 @@ index.html
 | MyAssets_HolyShit.html | แท็บใน dialog (`d-tab`) | inline | — |
 | MyAssets_EA.html | 5 ส่วนตัวชี้วัด EA | inline | — |
 
-## 3) แถบนำทางที่ใช้ร่วมกัน (nav-tab 7 ปุ่ม)
+## 3) แถบนำทางที่ใช้ร่วมกัน (nav 7 ปุ่ม · แหล่งเดียว)
 
-ทุกหน้าในกลุ่ม MyAssets ใช้แถบเดียวกัน
+ตั้งแต่ 2026-12-07 แถบนี้สร้างจากที่เดียว: `assets/js/nav.js` (รายการปุ่ม) + `assets/css/nav.css` (หน้าตา)
+แต่ละหน้าเหลือเพียง `<div id="siteNav" class="nav-bar"></div>` แล้วโหลดสคริปต์ต่อท้าย
 
 | ปุ่ม | ไฟล์ปลายทาง |
 |---|---|
@@ -65,7 +66,10 @@ index.html
 | ตลาดค่าเงิน | MyAssets_Forex.html |
 | คู่มือใช้งาน | MyAssets_README.html |
 
-ผลคือหน้ากลุ่มนี้เชื่อมถึงกันแบบ fully-connected ไม่ใช่เส้นตรงจาก Dashboard
+- หน้าแสดงแถบนี้: 7 หน้า (6 หน้าเดิม + `MyAssets_Analysis.html`)
+- หน้าไม่แสดง: `MyAssets_IPO.html` · `MyAssets_HolyShit.html` · `MyAssets_EA.html` เพราะถูกฝังใน iframe (EA มี topbar ของตัวเองและซ่อนใน iframe อยู่แล้ว)
+- ปุ่ม active เลือกจากชื่อไฟล์ปัจจุบัน · สีปุ่ม active กำหนดด้วย `--nav-accent` ใน CSS ของแต่ละหน้า
+- ผลคือหน้ากลุ่มนี้เชื่อมถึงกันแบบ fully-connected ไม่ใช่เส้นตรงจาก Dashboard
 
 ## 4) ชั้นข้อมูล (หน้า → BE → ชีต/Firebase)
 
@@ -122,7 +126,7 @@ ALERTS · REALTIME · SIGNALS · FUNDAMENTALS · HOLYSHIT · FEE_CHECK · Memory
 | 1 | iframe 3 จุด | IPO · HolyShit · EA — โหลดหน้าแยกภายในแท็บ |
 | 2 | ปุ่มกลับ | HolyShit → Dashboard · EA → Forex |
 | 3 | หน้าไม่มีขาออก | MyAssets_IPO.html (ใช้ภายใน iframe เท่านั้น) |
-| 4 | หน้าไม่มีขาเข้า | ไม่มี — ทุกหน้าอยู่ใน nav 7 ปุ่ม |
+| 4 | หน้าไม่มีขาเข้า | ไม่มี — หน้า main ทั้ง 7 อยู่ใน nav 7 ปุ่ม · หน้า iframe เข้าทางแท็บของหน้าแม่ |
 | 5 | อ้างถึงไฟล์ที่ถูกยุบรวม | `MyAssets_Task.html` ปรากฏเป็น **ข้อความอธิบาย** ใน README (ตาราง + หมายเหตุใน SVG) ไม่ใช่ hyperlink — ไม่เป็น 404 |
 
 ## 6) หมายเหตุการตรวจสอบ
@@ -132,6 +136,6 @@ ALERTS · REALTIME · SIGNALS · FUNDAMENTALS · HOLYSHIT · FEE_CHECK · Memory
 | จำนวนหน้า HTML ในระบบ | 10 (ไม่นับ `index.html` รวมเป็น 11) |
 | หน้าอิสระนอกระบบ (ไม่ลิงก์จาก index) | `Future.html` · `M1M_Saving.html` · `CKD_Lab_Tracker.html` · `9AU_*.html` — **ไม่รวมในแผนผังนี้** ตามที่ตกลง |
 | วิธีตรวจซ้ำ | รัน `python D:\#DEV_BOT\DSH\DSH-Tools\site-scan\scan_site.py` แล้วเทียบกับไฟล์นี้ |
-| วันที่ตรวจ | 2026-12-06 |
+| วันที่ตรวจ | 2026-12-07 |
 
 *จัดทำโดย DSH · 2026-12-06 · ไฟล์คู่เครื่องอ่าน: `SITE_MAP.json`*
