@@ -202,3 +202,18 @@
       }
     }
   
+
+/* ── inline-style → class (2026-12-07) ─────────────────────── */
+.it-pad-y{padding:0.5rem 0;}
+.it-title{font-size:24px;font-weight:600;color:var(--color-text-primary);margin:0 0 4px;letter-spacing:-0.02em;}
+.it-sub{font-size:13.5px;color:var(--color-text-secondary);margin:0 0 1.5rem;}
+.it-bar-1{width:82%;background:#818cf8;}
+.it-bar-2{width:71%;background:#34d399;}
+.it-bar-3{width:88%;background:#38bdf8;}
+.it-bar-4{width:55%;background:#fbbf24;}
+.it-score-mb{margin-bottom:1.5rem;}
+.it-mt12{margin-top:12px;}
+.it-note{margin-top:10px;font-size:12.5px;opacity:0.85;}
+.it-mb8{margin-bottom:8px;}
+.it-strong{font-weight:600;color:var(--color-text-primary);}
+.it-strong-plain{color:var(--color-text-primary);}
