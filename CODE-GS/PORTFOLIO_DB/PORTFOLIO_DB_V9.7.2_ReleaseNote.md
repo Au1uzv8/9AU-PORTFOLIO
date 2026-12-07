@@ -1,7 +1,7 @@
 # PORTFOLIO_DB V9.7.2 — Release Note
 
 วันที่: 2026-12-07
-สถานะ: โค้ดพร้อมใน repo · **ยังไม่ deploy** (ผู้ใช้ต้อง deploy เอง)
+สถานะ: **deploy แล้ว** (Apps Script deployment version 56 · `?action=version` = 9.7.2)
 
 ## สิ่งที่เปลี่ยน
 

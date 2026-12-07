@@ -39,6 +39,7 @@
 | D16 | ลบชีตเก่า `MyAssets_HolyShit` | ผู้ใช้ลบแล้ว 2026-12-07 |
 | D17 | สำเนาสคริปต์ OCR ขึ้น git | `9AU-PORTFOLIO/tools/ocr` 13 ไฟล์ · ไม่มีข้อมูลสลิป |
 | D18 | SNAPSHOT backfill หลักทรัพย์ US 66 แถว | 2026-12-07 · TH คงเดิม · backup ก่อนแก้ |
+| D19 | BE 9.7.2 deploy (action updateSnapshot) | deployment 56 · `?action=version` = 9.7.2 |
 
 ## 2) OPEN
 

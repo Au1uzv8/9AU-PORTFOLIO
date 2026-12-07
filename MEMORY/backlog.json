@@ -210,6 +210,12 @@
       "title": "สอบประวัติ TH ใน SNAPSHOT",
       "need_confirm": true,
       "note": "thaiMarket/ต้นทุน ต.ค. ไม่ตรง THAI_TRADES"
+    },
+    {
+      "id": "D19",
+      "status": "DONE",
+      "title": "BE 9.7.2 deploy (updateSnapshot)",
+      "evidence": "deployment 56 · version 9.7.2"
     }
   ]
 }
