@@ -80,7 +80,7 @@
         <option value="date_desc">วันที่ล่าสุดก่อน</option>
       </select>
     </div>
-    <div id="histCount" style="font-size:12.5px;color:var(--muted);margin-bottom:10px;"></div>
+    <div id="histCount" class="fm-hist-count"></div>
     <div id="histContent"></div>
   </section>
 
@@ -106,7 +106,7 @@
           <label>หมวดหมู่ (CATEGORY)</label>
           <select id="upCat"></select>
         </div>
-        <div id="upCustomCatRow" class="form-row" style="display:none;">
+        <div id="upCustomCatRow" class="form-row fm-hidden">
           <label>ชื่อหมวดหมู่ใหม่</label>
           <input type="text" id="upCustomCat" placeholder="เช่น 12 EA HYBRID">
         </div>
@@ -119,7 +119,7 @@
           <input type="text" id="upManual" placeholder="9AU_GOLD_COMBINE_M5_CAP450_V19_12.mq5">
         </div>
         <button class="btn btn-primary" id="analyzeBtn">วิเคราะห์</button>
-        <div id="analyzeResult" style="margin-top:16px;"></div>
+        <div id="analyzeResult" class="fm-mt16"></div>
       </div>
       <div class="card">
         <div class="card-title">2. ขั้นตอนถัดไป (GitHub Desktop)</div>
@@ -132,8 +132,8 @@
           <li>กลับมาที่หน้านี้แล้วกด <strong>"รีเฟรช"</strong></li>
         </ol>
         <hr class="divider">
-        <div class="card-title" style="font-size:14px;margin-bottom:10px;">3. Export files.json</div>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+        <div class="card-title fm-card-title">3. Export files.json</div>
+        <p class="fm-note13">
           หลัง Push เสร็จแล้ว กด Export เพื่อดาวน์โหลด <code>files.json</code>
           &#8594; วางไว้ที่ <code>ForexDoc/files.json</code> &#8594; Commit + Push
         </p>

@@ -256,3 +256,22 @@ td.actions{white-space:nowrap;}
 }
 footer{text-align:center;color:var(--muted-2);font-size:12px;padding:20px;border-top:1px solid var(--border);}
 
+
+/* ── inline-style → class (2026-12-07) ─────────────────────── */
+.fm-hist-count{font-size:12.5px;color:var(--muted);margin-bottom:10px;}
+.fm-hidden{display:none;}
+.fm-mt16{margin-top:16px;}
+.fm-card-title{font-size:14px;margin-bottom:10px;}
+.fm-note13{font-size:13px;color:var(--muted);margin-bottom:10px;}
+.fm-muted{color:var(--muted);}
+.fm-mb6{margin-bottom:6px;color:var(--muted);font-size:12.5px;}
+.fm-mt8{margin-top:8px;}
+.fm-flex8-mt8{display:flex;gap:8px;margin-top:8px;}
+.fm-mt10{margin-top:10px;}
+.fm-flex8-mt12{display:flex;gap:8px;margin-top:12px;}
+.fm-fs12{font-size:12px;}
+.fm-mono12{font-family:monospace;font-size:12px;}
+.fm-card-accent{background:var(--surface-2);border-color:var(--accent);}
+.fm-muted12-mt8{margin-top:8px;color:var(--muted);font-size:12px;}
+.fm-flex8-mt12-wrap{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.fm-code-input{width:100%;background:var(--surface-3);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:7px;font-size:12px;font-family:monospace;}

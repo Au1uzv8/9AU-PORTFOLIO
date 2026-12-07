@@ -307,22 +307,21 @@ function showHistory(key){
       +'<span class="badge bv">'+esc(item.versionLabel)+'</span>'
       +st+dl+'</div>';
   }).join('');
-  openModal('Version History',html||'<p style="color:var(--muted)">No data</p>');
+  openModal('Version History',html||'<p class="fm-muted">No data</p>');
 }
 
 /* ── MODAL: PATH ── */
 function showPath(path){
   var url=rawUrl(path);
   openModal('File Path',
-    '<p style="margin-bottom:6px;color:var(--muted);font-size:12.5px;">Repo path (place file here):</p>'
+    '<p class="fm-mb6">Repo path (place file here):</p>'
     +'<div class="path-box">'+esc(path)+'</div>'
     +'<button class="btn btn-sm btn-primary" id="cpPathBtn">Copy Path</button>'
     +'<hr class="divider">'
-    +'<p style="margin-bottom:6px;color:var(--muted);font-size:12.5px;">Raw Download URL:</p>'
+    +'<p class="fm-mb6">Raw Download URL:</p>'
     +'<input type="text" readonly value="'+esc(url)+'" onclick="this.select()" '
-    +'style="width:100%;background:var(--surface-3);border:1px solid var(--border);'
-    +'color:var(--text);padding:8px 10px;border-radius:7px;font-size:12px;font-family:monospace;">'
-    +'<button class="btn btn-sm" style="margin-top:8px;" id="cpUrlBtn">Copy URL</button>'
+    +'class="fm-code-input">'
+    +'<button class="btn btn-sm fm-mt8" id="cpUrlBtn">Copy URL</button>'
   );
   $('cpPathBtn').addEventListener('click',function(){copyText(path);});
   $('cpUrlBtn').addEventListener('click',function(){copyText(url);});
@@ -338,7 +337,7 @@ function showEdit(id){
     +'<input type="text" id="editName" value="'+esc(item.fileName)+'"></div>'
     +'<div class="form-row"><label>Category</label>'
     +'<input type="text" id="editCat" value="'+esc(item.category)+'"></div>'
-    +'<div style="display:flex;gap:8px;margin-top:8px;">'
+    +'<div class="fm-flex8-mt8">'
     +'<button class="btn btn-primary" id="saveEditBtn">Save</button>'
     +'<button class="btn" id="cancelEditBtn">Cancel</button></div>'
   );
@@ -363,9 +362,9 @@ function showDel(id){
   if(!item)return;
   openModal('Confirm Delete',
     '<p>Remove <strong>'+esc(item.fileName)+'</strong> from list?</p>'
-    +'<div class="warn-box" style="margin-top:10px;">'
+    +'<div class="warn-box fm-mt10">'
     +'Session only. To delete the actual file, use GitHub Desktop.</div>'
-    +'<div style="display:flex;gap:8px;margin-top:12px;">'
+    +'<div class="fm-flex8-mt12">'
     +'<button class="btn btn-danger" id="confirmDelBtn">Confirm Delete</button>'
     +'<button class="btn" id="cancelDelBtn">Cancel</button></div>'
   );
@@ -506,7 +505,7 @@ function renderHistory(){
       :(item.isLatest?'<span class="badge bl">LATEST</span>':'<span class="badge bh">HISTORY</span>');
     var nb=(!item.pending&&isNew(item))?'<span class="badge bn">NEW</span>':'';
     return '<tr data-id="'+item.id+'">'
-      +'<td data-label="Type">'+TYPE_META[item.type].icon+' <span style="font-size:12px;">'+TYPE_META[item.type].label+'</span></td>'
+      +'<td data-label="Type">'+TYPE_META[item.type].icon+' <span class="fm-fs12">'+TYPE_META[item.type].label+'</span></td>'
       +'<td data-label="Category">'+esc(item.category)+'</td>'
       +'<td data-label="File Name"><div class="file-name">'+esc(item.fileName)+'</div></td>'
       +'<td data-label="Version"><span class="badge bv">'+esc(item.versionLabel)+'</span></td>'
@@ -536,7 +535,7 @@ function renderPending(){
     return '<tr data-id="'+item.id+'">'
       +'<td data-label="File Name"><div class="file-name">'+esc(item.fileName)+'</div>'
       +'<span class="badge bp">PENDING</span></td>'
-      +'<td data-label="Path" style="font-family:monospace;font-size:12px;">'+esc(item.path)+'</td>'
+      +'<td data-label="Path" class="fm-mono12">'+esc(item.path)+'</td>'
       +'<td data-label="Actions" class="actions">'
       +'<div class="act-inner">'
       +'<button class="btn btn-sm" data-action="path" data-path="'+esc(item.path)+'">Path</button>'
@@ -609,13 +608,13 @@ $('analyzeBtn').addEventListener('click',function(){
 
   _pendingEntry=entry;
   $('analyzeResult').innerHTML=
-    '<div class="card" style="background:var(--surface-2);border-color:var(--accent);">'
+    '<div class="card fm-card-accent">'
     +'<p><strong>File:</strong> '+esc(fn)+'</p>'
     +'<p><strong>Version detected:</strong> <span class="badge bv">'+esc(entry.versionLabel)+'</span></p>'
-    +'<p style="margin-top:8px;color:var(--muted);font-size:12px;">Suggested path in repo:</p>'
+    +'<p class="fm-muted12-mt8">Suggested path in repo:</p>'
     +'<div class="path-box">'+esc(entry.path)+'</div>'
     +cmp
-    +'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">'
+    +'<div class="fm-flex8-mt12-wrap">'
     +'<button class="btn btn-primary" id="addPendBtn">Add to Preview</button>'
     +'<button class="btn" id="cpAnalyzePathBtn">Copy Path</button>'
     +'</div></div>';
