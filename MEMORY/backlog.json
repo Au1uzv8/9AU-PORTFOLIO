@@ -93,20 +93,6 @@
       "evidence": "folder not found"
     },
     {
-      "id": "O2",
-      "status": "OPEN",
-      "title": "ทดสอบ dewarp ภาพเอียง",
-      "need_confirm": false,
-      "note": "โมเดลมี dewarp แต่ยังไม่ทดสอบภาพเอียง"
-    },
-    {
-      "id": "O3",
-      "status": "OPEN",
-      "title": "ทดสอบตัวเลขไทย ๐–๙",
-      "need_confirm": false,
-      "note": "ยังไม่มีชุดทดสอบเลขไทย ๐–๙"
-    },
-    {
       "id": "O4",
       "status": "OPEN",
       "title": "Audit log ถาวรฝั่งเซิร์ฟเวอร์",
@@ -221,6 +207,31 @@
       "status": "DONE",
       "title": "ด่าน REJECT รอจับคู่",
       "evidence": "slip_scan.py reject + unit test"
+    },
+    {
+      "id": "D22",
+      "status": "DONE",
+      "title": "รองรับ screenshot หลายแถว",
+      "evidence": "86488_0.jpg OCR 41 lines -> 7 rows"
+    },
+    {
+      "id": "O11",
+      "status": "OPEN",
+      "title": "ไฟล์จาก Folder Dime",
+      "need_confirm": true,
+      "note": "ไม่รู้ว่า PDF หรือรูป และ 1 ไฟล์กี่รายการ"
+    },
+    {
+      "id": "X4",
+      "status": "DROPPED",
+      "title": "ทดสอบ dewarp",
+      "reason": "ไม่มีการถ่ายรูปสลิป"
+    },
+    {
+      "id": "X5",
+      "status": "DROPPED",
+      "title": "ทดสอบเลขไทย ๐–๙",
+      "reason": "Dime ใช้เลขอารบิก"
     }
   ]
 }

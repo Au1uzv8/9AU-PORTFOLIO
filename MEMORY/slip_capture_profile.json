@@ -1,0 +1,30 @@
+{
+  "schema": "9au-slip-capture-profile",
+  "version": "1.0",
+  "date": "2026-12-07",
+  "pairDocument": "2026-12-07_SLIP_CAPTURE_PROFILE.md",
+  "inputs": [
+    {"id": "S1", "type": "screenshot_single", "description": "screenshot หน้ารายละเอียด 1 รายการ", "supported": true},
+    {"id": "S2", "type": "screenshot_list", "description": "screenshot หน้ารายการหลายแถว", "supported": true},
+    {"id": "S3", "type": "dime_folder_file", "description": "ไฟล์ที่จัดเก็บใน Folder ของ Dime", "supported": null, "format": "unknown"}
+  ],
+  "excluded": [
+    {"id": "E1", "type": "printed_slip", "reason": "ผู้ใช้ไม่เคย print"},
+    {"id": "E2", "type": "camera_photo", "reason": "ผู้ใช้ไม่เคยถ่ายรูปสลิป"},
+    {"id": "E3", "type": "tilted_photo", "reason": "ไม่มีภาพถ่าย จึงไม่ต้องทดสอบ dewarp"},
+    {"id": "E4", "type": "thai_numerals", "reason": "Dime แสดงเลขอารบิก"}
+  ],
+  "validation": {
+    "testedAt": "2026-12-07",
+    "sample": "86488_0.jpg (list screenshot)",
+    "ocrLines": 41,
+    "parsedRows": 7,
+    "filled": 3,
+    "cancelled": 4,
+    "rejectRule": "พบคำว่า รอจับคู่ → REJECTED"
+  },
+  "openQuestions": [
+    "ไฟล์ใน Folder Dime เป็น PDF หรือรูปภาพ",
+    "1 ไฟล์มีกี่รายการ"
+  ]
+}
