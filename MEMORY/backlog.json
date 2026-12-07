@@ -209,13 +209,20 @@
       "status": "OPEN",
       "title": "สอบประวัติ TH ใน SNAPSHOT",
       "need_confirm": true,
-      "note": "thaiMarket/ต้นทุน ต.ค. ไม่ตรง THAI_TRADES"
+      "note": "สลิปยืนยันขาย ONEE 1,000 @2.88 + DMT 300 @12 (19 ต.ค.) แต่ไม่มีใน THAI_TRADES → ไม้ซื้อก่อน 22 ก.ย. หาย"
     },
     {
       "id": "D19",
       "status": "DONE",
       "title": "BE 9.7.2 deploy (updateSnapshot)",
       "evidence": "deployment 56 · version 9.7.2"
+    },
+    {
+      "id": "O10",
+      "status": "OPEN",
+      "title": "วันที่ THAI_TRADES คลาดจาก Dime",
+      "need_confirm": true,
+      "note": "9→12, 11→12, 18→20 พ.ย. อาจเป็น settlement date"
     }
   ]
 }
