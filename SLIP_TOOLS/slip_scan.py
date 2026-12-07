@@ -147,6 +147,7 @@ def parse(lines, known=None):
             block.append(t2)
             if "ยกเลิก" in t2: status = "CANCELLED"
             if "หมดอายุ" in t2: status = "EXPIRED"
+            if "รอจับคู่" in t2: status = "REJECTED"
             if j > i and re.match(r"^(ซื้อ|ชื้อ|ชือ|ซือ|ขาย|ปันผล|ปัuผล|ปนผล|ภาษี|ค่าธรรมเนียม)", t2):
                 break
             j += 1
@@ -264,7 +265,7 @@ def main():
         rows = parse(lines, known)
         dt = time.time() - a
         rep = {"file": fname, "hash": h, "seconds": round(dt, 2), "lines": len(lines),
-               "rows": [], "counts": {"new": 0, "dup": 0, "cancelled": 0, "unknown": 0}}
+               "rows": [], "counts": {"new": 0, "dup": 0, "cancelled": 0, "rejected": 0, "unknown": 0}}
 
         # จับคู่ปันผล + ภาษีหัก เป็นหนึ่งเหตุการณ์ แล้วเทียบแบบ net (ตามที่ระบบบันทึกจริง)
         divs = [r for r in rows if r["kind"] == "DIVIDEND"]
@@ -277,6 +278,8 @@ def main():
                 status = "log"                     # ค่าธรรมเนียม: log เท่านั้น
             elif r["kind"] == "WHT":
                 status = "log"                     # ถูกนับรวมในปันผลแล้ว
+            elif r["status"] == "REJECTED":
+                status = "rejected"
             elif r["status"] != "FILLED":
                 status = "cancelled"
             elif r["kind"] == "DIVIDEND":
@@ -349,9 +352,9 @@ def main():
                 fname[:42], dt, len(lines)))
         else:
             rep["verdict"] = "SLIP"
-            print("%-42s %5.2fs  %2d บรรทัด  ใหม่ %d · ซ้ำ %d · ยกเลิก %d · ไม่ชัด %d" % (
+            print("%-42s %5.2fs  %2d บรรทัด  ใหม่ %d · ซ้ำ %d · ยกเลิก %d · ปฏิเสธ %d · ไม่ชัด %d" % (
                 fname[:42], dt, len(lines), rep["counts"]["new"], rep["counts"]["dup"],
-                rep["counts"]["cancelled"], rep["counts"]["unknown"]))
+                rep["counts"]["cancelled"], rep["counts"]["rejected"], rep["counts"]["unknown"]))
 
 
     # ---------- เขียนจริง (เฉพาะ --apply) ----------
@@ -401,10 +404,10 @@ def main():
     state["runs"] = state.get("runs", 0) + 1
     io.open(STATE, "w", encoding="utf-8").write(json.dumps(state, ensure_ascii=False, indent=2))
 
-    tot = {k: sum(r["counts"][k] for r in report) for k in ("new", "dup", "cancelled", "unknown")}
+    tot = {k: sum(r["counts"][k] for r in report) for k in ("new", "dup", "cancelled", "rejected", "unknown")}
     no_rows = [r["file"] for r in report if r.get("verdict") == "NO_ROWS"]
-    print("\nรวม: ใหม่ %d · ซ้ำ %d · ยกเลิก %d · ไม่ชัด %d · ใช้เวลา %.1f วิ" % (
-        tot["new"], tot["dup"], tot["cancelled"], tot["unknown"], time.time() - t0))
+    print("\nรวม: ใหม่ %d · ซ้ำ %d · ยกเลิก %d · ปฏิเสธ %d · ไม่ชัด %d · ใช้เวลา %.1f วิ" % (
+        tot["new"], tot["dup"], tot["cancelled"], tot["rejected"], tot["unknown"], time.time() - t0))
     if no_rows:
         print("ไฟล์ที่ไม่พบรายการ (%d): %s" % (len(no_rows), ", ".join(no_rows)))
 
@@ -413,8 +416,9 @@ def main():
     io.open(os.path.join(TOOLS, "last_scan.json"), "w", encoding="utf-8").write(
         json.dumps(out, ensure_ascii=False, indent=2))
     with io.open(LOG, "a", encoding="utf-8") as f:
-        f.write("%s run apply=%s files=%d new=%d dup=%d cancelled=%d unknown=%d\n" % (
-            out["run_at"], APPLY, len(new_files), tot["new"], tot["dup"], tot["cancelled"], tot["unknown"]))
+        f.write("%s run apply=%s files=%d new=%d dup=%d cancelled=%d rejected=%d unknown=%d\n" % (
+            out["run_at"], APPLY, len(new_files), tot["new"], tot["dup"], tot["cancelled"], tot["rejected"], tot["unknown"]))
     print("ผลละเอียด: SLIP_TOOLS\\last_scan.json")
 
-main()
+if __name__ == "__main__":
+    main()

@@ -93,13 +93,6 @@
       "evidence": "folder not found"
     },
     {
-      "id": "O1",
-      "status": "OPEN",
-      "title": "ด่าน REJECT 'รอจับคู่'",
-      "need_confirm": false,
-      "note": "parser แยก BUY/SELL/DIVIDEND/WHT/FEE + CANCELLED ได้แล้ว เหลือด่าน REJECT รอจับคู่"
-    },
-    {
       "id": "O2",
       "status": "OPEN",
       "title": "ทดสอบ dewarp ภาพเอียง",
@@ -222,6 +215,12 @@
       "status": "DONE",
       "title": "ตัดประวัติ SNAPSHOT ก่อน ธ.ค.",
       "evidence": "ลบ 60 เหลือ 6 แถว · backup แล้ว"
+    },
+    {
+      "id": "D21",
+      "status": "DONE",
+      "title": "ด่าน REJECT รอจับคู่",
+      "evidence": "slip_scan.py reject + unit test"
     }
   ]
 }
