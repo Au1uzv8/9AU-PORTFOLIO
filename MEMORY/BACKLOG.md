@@ -45,12 +45,13 @@
 | D22 | รองรับ screenshot หน้ารายการหลายแถว | ทดสอบ 86488_0.jpg: OCR 41 บรรทัด → parse 7 รายการ (FILLED 3 / CANCELLED 4) |
 | D23 | ยืนยันรูปแบบไฟล์ Folder Dime | PNG · 1 ไฟล์ = 1 รายการ · FX receipt ได้ 0 rows (NO_ROWS ปลอดภัย) |
 | D24 | ชีต AUDIT + auditAdd/List/Delete deploy | 9.7.4 · ทดสอบเพิ่ม/อ่าน/ลบผ่าน · slip_review เรียก auditAdd |
+| D25 | แก้ราคา IVL 22.00 → 22.60 | 2026-12-07 · netTHB 2,263.79 · thaiCost +60.10 |
 
 ## 2) OPEN
 
 | ID | งาน | รายละเอียด | ต้องยืนยัน |
 |---|---|---|---|
-| O10 | วันที่ `THAI_TRADES` คลาดจาก Dime | เทียบทีละไม้แล้วใน `MEMORY/2026-12-07_THAI_TRADE_RECON.md` · วันที่คลาด 4 แถว · ราคา IVL คลาด 1 แถว · ขาด ONEE/DMT 2 แถว | ใช่ |
+| — | ไม่มีงานค้าง | ปิด O10 แล้ว 2026-12-07 | — |
 
 ## 3) CLOSED (ปิดด้วยการตัดสินใจ)
 

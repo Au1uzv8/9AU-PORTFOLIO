@@ -183,13 +183,6 @@
       "evidence": "deployment 56 · version 9.7.2"
     },
     {
-      "id": "O10",
-      "status": "OPEN",
-      "title": "วันที่ THAI_TRADES คลาดจาก Dime",
-      "need_confirm": true,
-      "note": "9→12, 11→12, 18→20 พ.ย. อาจเป็น settlement date"
-    },
-    {
       "id": "D20",
       "status": "DONE",
       "title": "ตัดประวัติ SNAPSHOT ก่อน ธ.ค.",
@@ -230,6 +223,12 @@
       "status": "DONE",
       "title": "AUDIT sheet + actions deploy",
       "evidence": "9.7.4 auditAdd/List/Delete tested"
+    },
+    {
+      "id": "D25",
+      "status": "DONE",
+      "title": "แก้ราคา IVL 22.00 -> 22.60",
+      "evidence": "netTHB 2263.79 · thaiCost +60.10"
     }
   ]
 }
