@@ -18,61 +18,12 @@ let MACD_CHART_INSTANCE = null;
 let ANIMS = [];
 let MOTION = true;
 
-const THEME = {
-  bg: "#161b22",
-  grid: "rgba(48, 54, 61, 0.55)",
-  border: "#30363d",
-  text: "#8b949e",
-  up: "#34d399",
-  down: "#f43f5e",
-  ema20: "#38bdf8",
-  ema50: "#fbbf24",
-  ema200: "#c084fc",
-  bbBorder: "rgba(52, 211, 153, 0.45)",
-  rsiLine: "#38bdf8",
-  macdLine: "#38bdf8",
-  macdSignal: "#fbbf24",
-  normal: "#8b949e",
-  ref70: "rgba(244, 63, 94, 0.45)",
-  ref35: "rgba(251, 191, 36, 0.4)",
-  ref30: "rgba(52, 211, 153, 0.45)",
-  font: "Inter, Prompt, sans-serif"
-};
+const THEME = window.ANALYSIS_DATA.THEME;
 
-const TICKER_NAMES = {
-  "BKK:RCL": "บริษัท อาร์ ซี แอล จำกัด (มหาชน)",
-  "BKK:BDMS": "บริษัท กรุงเทพดุสิตเวชการ จำกัด (มหาชน)",
-  "BKK:TISCO": "บริษัท ทิสโก้ไฟแนนเชียลกรุ๊ป จำกัด (มหาชน)",
-  "BKK:IVL": "บริษัท อินโดรามา เวนเจอร์ส จำกัด (มหาชน)",
-  "BKK:DELTA": "บริษัท เดลต้า อีเลคโทรนิคส์ (ประเทศไทย) จำกัด (มหาชน)",
-  "SPGP": "Invesco S&P 500 GARP ETF",
-  "SCHD": "Schwab U.S. Dividend Equity ETF",
-  "BRK.B": "Berkshire Hathaway Inc. Class B",
-  "QQQI": "NEOS Nasdaq-100 High Income ETF",
-  "JEPI": "JPMorgan Equity Premium Income ETF",
-  "TSLA": "Tesla, Inc. Common Stock",
-  "SPCX": "SPAC and New Issue ETF",
-  "IREN": "IREN Limited Ordinary Shares",
-  "RKLB": "Rocket Lab USA, Inc. Common Stock"
-};
+const TICKER_NAMES = window.ANALYSIS_DATA.TICKER_NAMES;
 
 function buildOfflineFallback() {
-  const base = [
-    { market: "TH", group: "Core (หุ้นเสถียร)", ticker: "BKK:RCL", price: 40.00, low52: 25.50, high52: 52.25, rsi: 33.47, closes: [46.50, 42.50, 40.50, 38.50, 39.25, 39.00, 40.00] },
-    { market: "TH", group: "Core (หุ้นเสถียร)", ticker: "BKK:BDMS", price: 19.90, low52: 17.40, high52: 22.40, rsi: 54.34, closes: [20.10, 19.90, 20.10, 20.00, 20.10, 19.80, 19.90] },
-    { market: "TH", group: "Dividend (หุ้นปันผล)", ticker: "BKK:TISCO", price: 125.50, low52: 105.50, high52: 133.00, rsi: 52.86, closes: [125.50, 123.50, 125.00, 125.00, 125.00, 125.00, 125.50] },
-    { market: "TH", group: "Satellite (หุ้นผันผวน)", ticker: "BKK:IVL", price: 22.70, low52: 14.60, high52: 30.50, rsi: 30.16, closes: [23.30, 22.60, 22.30, 22.50, 22.70, 22.40, 22.70] },
-    { market: "TH", group: "Satellite (หุ้นผันผวน)", ticker: "BKK:DELTA", price: 190.00, low52: 155.50, high52: 372.00, rsi: 31.78, closes: [187.00, 177.00, 182.00, 193.00, 194.50, 190.00, 190.00] },
-    { market: "US", group: "Core (หุ้นเสถียร)", ticker: "SPGP", price: 126.35, low52: 103.86, high52: 129.64, rsi: 57.19, closes: [128.32, 125.65, 125.11, 127.36, 127.26, 127.86, 126.35] },
-    { market: "US", group: "Core (หุ้นเสถียร)", ticker: "SCHD", price: 35.93, low52: 26.60, high52: 36.38, rsi: 62.27, closes: [36.21, 35.42, 35.17, 35.65, 35.83, 36.02, 35.93] },
-    { market: "US", group: "Core (หุ้นเสถียร)", ticker: "BRK.B", price: 589.83, low52: 464.01, high52: 596.90, rsi: 79.98, closes: [579.09, 572.33, 570.89, 575.25, 583.34, 588.24, 589.83] },
-    { market: "US", group: "Dividend (หุ้นปันผล)", ticker: "QQQI", price: 51.64, low52: 47.87, high52: 57.84, rsi: 44.54, closes: [51.82, 48.88, 49.48, 51.02, 50.78, 51.77, 51.64] },
-    { market: "US", group: "Dividend (หุ้นปันผล)", ticker: "JEPI", price: 58.04, low52: 55.10, high52: 59.90, rsi: 57.64, closes: [58.29, 56.39, 56.43, 57.59, 57.66, 58.21, 58.04] },
-    { market: "US", group: "Satellite (หุ้นผันผวน)", ticker: "TSLA", price: 397.45, low52: 297.38, high52: 498.83, rsi: 56.52, closes: [385.19, 343.69, 358.22, 378.05, 379.78, 390.84, 397.45] },
-    { market: "US", group: "Satellite (หุ้นผันผวน)", ticker: "SPCX", price: 139.94, low52: 104.83, high52: 225.64, rsi: 46.92, closes: [135.92, 123.62, 134.27, 142.07, 143.09, 139.75, 139.94] },
-    { market: "US", group: "Satellite (หุ้นผันผวน)", ticker: "IREN", price: 19.48, low52: 17.16, high52: 70.71, rsi: 34.56, closes: [21.71, 18.03, 21.64, 21.41, 19.73, 20.84, 19.48] },
-    { market: "US", group: "Satellite (หุ้นผันผวน)", ticker: "RKLB", price: 64.07, low52: 37.57, high52: 151.00, rsi: 56.29, closes: [52.37, 45.99, 53.07, 58.86, 62.71, 66.15, 64.07] }
-  ];
+  const base = window.ANALYSIS_DATA.FALLBACK;
 
   return base.map(b => {
     const avgClose = b.closes.reduce((s, v) => s + v, 0) / b.closes.length;
