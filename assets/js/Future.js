@@ -196,7 +196,7 @@ function fail(){
   setStatus("เชื่อมต่อไม่สำเร็จ","bad");
   document.getElementById("count").textContent="";
   document.getElementById("out").innerHTML=
-    '<div class="state err"><i class="fa-solid fa-triangle-exclamation" style="font-size:1.8rem"></i><br><br>'+
+    '<div class="state err"><i class="fa-solid fa-triangle-exclamation fut-warn-icon"></i><br><br>'+
     'ดึงข้อมูลไม่สำเร็จทุกช่องทาง<div class="log">'+esc(LOG.join("\n"))+'</div></div>';
 }
 /* ===================== RENDER ===================== */
@@ -246,7 +246,7 @@ function render(list){
 (function(){
   var t="9AUPortfolio", html="", i;
   for(i=0;i<t.length;i++){
-    html+='<span class="fx-b"'+(i>=3?' style="color:#00ff9d"':'')+'>'+t[i]+'</span>';
+    html+='<span class="fx-b'+(i>=3?' fut-green':'')+'">'+t[i]+'</span>';
   }
   document.getElementById("logo").innerHTML=html;
 })();

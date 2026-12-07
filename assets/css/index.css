@@ -158,3 +158,11 @@
     .hero p.floating-text        { animation-delay: .25s; }
     .section-title.floating-text { animation-delay: .5s; }
   
+
+/* ── inline-style → class (2026-12-07) ── */
+.ix-head-row{display:flex;justify-content:space-between;align-items:center;}
+.ix-d03{animation-delay:.3s;}
+.ix-d06{animation-delay:.6s;}
+.ix-d09{animation-delay:.9s;}
+.ix-d12{animation-delay:1.2s;}
+.ix-d15{animation-delay:1.5s;}

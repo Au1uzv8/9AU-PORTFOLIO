@@ -84,3 +84,7 @@ tbody tr:hover{background:#121a18;}
   .badge{margin-bottom:0;}
 }
 
+
+/* ── inline-style → class (2026-12-07) ── */
+.fut-warn-icon{font-size:1.8rem;}
+.fut-green{color:#00ff9d;}
