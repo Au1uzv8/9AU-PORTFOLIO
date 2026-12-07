@@ -1,0 +1,31 @@
+# INDEX — Context Summary
+
+> ทะเบียนทุกฉบับ · ฉบับเก่ากว่า 30 วันย้ายไป `_ARCHIVE/` (ไม่ลบ)
+
+| วันที่ | ไฟล์ | หัวข้อ | สถานะ |
+|---|---|---|---|
+| 2026-10-09 | `_ARCHIVE/2026-10-09_Context_Summary_MyAssets_v9_ReDesign.md` | MyAssets v9 ReDesign | archived |
+| 2026-11-03 | `_ARCHIVE/2026-11-03_Context_Summary_Cashflow.md` | Cashflow | archived |
+| 2026-11-14 | `2026-11-14_Context_Summary_MyAsset.md` | MyAsset | active |
+| 2026-11-21 | `2026-11-21_Context_Summary_Firebase_Pricemap.md` | Firebase Pricemap | active |
+| 2026-11-23 | `2026-11-23_Context_Summary_IPO.md` | IPO | active |
+| 2026-12-03 | `2026-12-03_Context_Summary_PriceSync_DimeReconcile.md` | PriceSync DimeReconcile | active |
+| 2026-12-03 | `2026-12-03_ให้บันทึกลง_Memory.md` | ให้บันทึกลง Memory | active |
+| 2026-12-04 | `2026-12-04_Context_Summary_DimeFeeEngine.md` | DimeFeeEngine | active |
+| 2026-12-04 | `2026-12-04_Context_Summary_TaskTracker_Automation.md` | TaskTracker Automation | active |
+| 2026-12-05 | `2026-12-05_Context_Summary_EndTopic_CommandSplit.md` | EndTopic CommandSplit | active |
+| 2026-12-05 | `2026-12-05_Context_Summary_Fundamentals_Full.md` | Fundamentals Full | active |
+| 2026-12-06 | `2026-12-06_Context_Summary_FeeCost_FIFO.md` | FeeCost FIFO | active |
+| 2026-12-06 | `2026-12-06_Context_Summary_OCR_Engine_Validation.md` | OCR Engine Validation | active |
+| 2026-12-06 | `2026-12-06_Context_Summary_SlipPipeline_Memory.md` | SlipPipeline Memory | active |
+| 2026-12-06 | `2026-12-06_Session_Handover.md` | Handover | active |
+| 2026-12-06 | `2026-12-06_Session_Handover_2.md` | Handover 2 | active |
+| 2026-12-07 | `2026-12-07_Context_Summary_Backlog_Cleanup.md` | Backlog Cleanup | active |
+| 2026-12-07 | `2026-12-07_Context_Summary_HTML_Assets_Cleanup.md` | HTML Assets Cleanup | active |
+| 2026-12-07 | `2026-12-07_Context_Summary_Inline207_Data.md` | Inline207 Data | active |
+| 2026-12-07 | `2026-12-07_Context_Summary_Nav_CSS_Inline.md` | Nav CSS Inline | active |
+| 2026-12-07 | `2026-12-07_Context_Summary_SlipDataFix.md` | SlipDataFix | active |
+| 2026-12-07 | `2026-12-07_Session_Handover.md` | Handover | active |
+| 2026-12-07 | `2026-12-07_Session_Handover_2.md` | Handover 2 | active |
+| 2026-12-07 | `2026-12-07_Session_Handover_3.md` | Handover 3 | active |
+| 2026-12-07 | `2026-12-07_Session_Handover_4.md` | Handover 4 | active |
