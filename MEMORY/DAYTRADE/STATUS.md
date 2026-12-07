@@ -33,11 +33,10 @@
 
 | ลำดับ | งาน | ผู้ทำ |
 |---|---|---|
-| 1 | รัน `dayTradeCron` ใน Apps Script 1 ครั้ง ทดสอบ Telegram | พี่อู |
-| 2 | ขาย SPCX / IREN / DELTA ผ่าน Dime | พี่อู |
-| 3 | ติ๊ก DONE + วางสลิปใน SLIP_INBOX | พี่อู |
-| 4 | บันทึกไม้จริง + STATUS=RECORDED | เจมส์ |
-| 5 | ตรวจสัดส่วนหลังขาย | เจมส์ |
+| 1 | ติ๊ก DONE 3 แผน (ยัง FALSE ณ 16:51) | พี่อู |
+| 2 | วางสลิปขายใน SLIP_INBOX | พี่อู |
+| 3 | บันทึกไม้จริง + STATUS=RECORDED | Session DAY_TRADE |
+| 4 | ตรวจสัดส่วนหลังขาย | Session DAY_TRADE |
 
 ## หมายเหตุ
 
