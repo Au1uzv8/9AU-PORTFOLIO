@@ -70,6 +70,19 @@ def rotation_exists(cf, date, ticker, wallet, typ, amt):
     return False
 
 def audit(rec):
+    # v9.7.4: เขียนลงชีต AUDIT ผ่าน API (ถ้า deploy แล้ว) + เก็บ log ในเครื่อง
+    try:
+        call("auditAdd", {
+            "action": rec.get("action", ""),
+            "kind": rec.get("kind", ""),
+            "refId": rec.get("id", ""),
+            "ticker": rec.get("ticker", ""),
+            "detail": rec,
+            "source": "slip_review.py",
+            "actor": "CLI",
+        })
+    except Exception as e:
+        print("WARN auditAdd: %s" % str(e)[:100])
     with io.open(AUDIT, "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
