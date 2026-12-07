@@ -205,13 +205,6 @@
       "evidence": "2026-12-07 apply · TH คงเดิม"
     },
     {
-      "id": "O9",
-      "status": "OPEN",
-      "title": "ตัดประวัติ SNAPSHOT ก่อน ธ.ค.",
-      "need_confirm": true,
-      "note": "เลือกตัดแถวก่อน 2026-12-01 · BE 9.7.3 clearSnapshotBefore พร้อม · รอ deploy"
-    },
-    {
       "id": "D19",
       "status": "DONE",
       "title": "BE 9.7.2 deploy (updateSnapshot)",
@@ -223,6 +216,12 @@
       "title": "วันที่ THAI_TRADES คลาดจาก Dime",
       "need_confirm": true,
       "note": "9→12, 11→12, 18→20 พ.ย. อาจเป็น settlement date"
+    },
+    {
+      "id": "D20",
+      "status": "DONE",
+      "title": "ตัดประวัติ SNAPSHOT ก่อน ธ.ค.",
+      "evidence": "ลบ 60 เหลือ 6 แถว · backup แล้ว"
     }
   ]
 }
