@@ -531,7 +531,7 @@ function renderD6(sum, usPnlTHB, usPnlPct, fxEqTHB, fxPnlUSD, fxPct, liveThaiPos
   setBar('d6USPnl',  'd6USPct',   usPnlTHB||0,       usPnlPct||0,       '฿');
   setBar('d6FxPnl',  'd6FxPct',   fxPnlUSD*fx,       fxPct||0,          '฿');
 
-  const snaps = (appData?.snapshot||[]).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const snaps = [...(appData?.snapshot||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const snap  = snaps[0];
   const sdEl  = document.getElementById('d6SnapDate');
   const snEl  = document.getElementById('d6SnapNW');
@@ -731,13 +731,14 @@ function renderTrendChart(snaps) {
   const ctx = document.getElementById('chartTrend');
   if (chartTrend) chartTrend.destroy();
   const trFn = s => typeof window.t === 'function' ? window.t(s) : s;
+  const list = [...snaps].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   chartTrend = new Chart(ctx, {
     type:'line',
     data:{
-      labels: snaps.length ? snaps.map(s=>s.date) : [trFn('วันนี้')],
+      labels: list.length ? list.map(s=>String(s.date).slice(0,10)) : [trFn('วันนี้')],
       datasets:[{
         label:'Net Worth (THB)',
-        data: snaps.length ? snaps.map(s=>s.netWorthTHB) : [appData?.summary?.grandTotalTHB||0],
+        data: list.length ? list.map(s=>s.netWorthTHB) : [appData?.summary?.grandTotalTHB||0],
         borderColor:'#58a6ff', backgroundColor:'rgba(88,166,255,.1)', fill:true, tension:0.3
       }]
     },
