@@ -401,12 +401,12 @@ function renderChangeDetection(){
  var limited=(DEPT==='all'&&rows.length>OVERVIEW_LIMIT);
  var shown=limited?rows.slice(0,OVERVIEW_LIMIT):rows;
  var h='<div class="grid g3">';
- for(j=0;j<shown.length;j++){var x=shown[j],l=LM[x.k],col=x.c.notable?'var(--gold)':'var(--dim)',sg=x.c.delta>0?'+':'';
+ for(j=0;j<shown.length;j++){var x=shown[j],l=LM[x.k],bcol=x.c.notable?'ckd-b-gold':'ckd-b-dim',sg=x.c.delta>0?'+':'';
   if(!l)continue;var risk=dashboardRiskClass(l,x.cur,cur);
-  h+='<div class="card" style="margin:0;border-color:'+col+'"><div class="lbl">'+nm(l)+'</div><div class="num '+risk+'">'+fmtL(x.k,x.cur)+'</div><div class="sub">'+dTxt(prev.date)+' → '+dTxt(cur.date)+'</div><div class="trend">'+sg+x.c.delta.toFixed(l.dec)+(x.c.pct===null?'':' ('+sg+(x.c.delta<0?'-':'')+x.c.pct.toFixed(0)+'%)')+' · '+(x.c.notable?t('notableChange'):t('minorChange'))+'</div></div>';
+  h+='<div class="card ckd-card '+bcol+'"><div class="lbl">'+nm(l)+'</div><div class="num '+risk+'">'+fmtL(x.k,x.cur)+'</div><div class="sub">'+dTxt(prev.date)+' → '+dTxt(cur.date)+'</div><div class="trend">'+sg+x.c.delta.toFixed(l.dec)+(x.c.pct===null?'':' ('+sg+(x.c.delta<0?'-':'')+x.c.pct.toFixed(0)+'%)')+' · '+(x.c.notable?t('notableChange'):t('minorChange'))+'</div></div>';
  }
  h+='</div>';
- if(limited){h+='<div class="sub" style="margin-top:8px">'+(LANG==='th'?('แสดง '+OVERVIEW_LIMIT+' รายการที่เปลี่ยนแปลงมากที่สุดจากทั้งหมด '+rows.length+' รายการ ดูครบทุกค่าที่แท็บอายุรกรรมหรือจักษุกรรม'):('Showing the top '+OVERVIEW_LIMIT+' of '+rows.length+' changes. See the department tab for the complete list.'))+'</div>';}
+ if(limited){h+='<div class="sub ckd-mt8">'+(LANG==='th'?('แสดง '+OVERVIEW_LIMIT+' รายการที่เปลี่ยนแปลงมากที่สุดจากทั้งหมด '+rows.length+' รายการ ดูครบทุกค่าที่แท็บอายุรกรรมหรือจักษุกรรม'):('Showing the top '+OVERVIEW_LIMIT+' of '+rows.length+' changes. See the department tab for the complete list.'))+'</div>';}
  body.innerHTML=h;
 }
 function renderAttention(){
@@ -428,10 +428,10 @@ function renderAttention(){
  var limited=(DEPT==='all'&&items.length>OVERVIEW_LIMIT);
  var shown=limited?items.slice(0,OVERVIEW_LIMIT):items;
  var h='<div class="grid g3">';
- for(j=0;j<shown.length;j++){var x=shown[j],col=x.flag==='review'?'var(--mag)':(x.flag==='dash-risk-red'?'var(--risk-red)':'var(--risk-blue)'),txt=x.type==='ocr'?t('review'):(x.type==='source'?t('needDate'):(x.flag==='dash-risk-red'?t('high'):t('low')));
-  h+='<div class="card" style="margin:0;border-color:'+col+'"><div class="hrow"><b style="color:'+col+'">'+esc(x.label||'-')+'</b><div class="spacer"></div><span class="badge">'+esc(txt)+'</span></div><div class="num" style="margin-top:6px;color:'+col+'">'+(x.value===undefined||x.value===null?'—':fmtL(x.k,x.value))+'</div></div>';}
+ for(j=0;j<shown.length;j++){var x=shown[j],bcol=x.flag==='review'?'ckd-c-mag':(x.flag==='dash-risk-red'?'ckd-c-risk-red':'ckd-c-risk-blue'),txt=x.type==='ocr'?t('review'):(x.type==='source'?t('needDate'):(x.flag==='dash-risk-red'?t('high'):t('low')));
+  h+='<div class="card ckd-card '+bcol+'"><div class="hrow"><b class="'+bcol+'">'+esc(x.label||'-')+'</b><div class="spacer"></div><span class="badge">'+esc(txt)+'</span></div><div class="num ckd-mt6 '+bcol+'">'+(x.value===undefined||x.value===null?'—':fmtL(x.k,x.value))+'</div></div>';}
  h+='</div>';
- if(limited){h+='<div class="sub" style="margin-top:8px">'+(LANG==='th'?('แสดง '+OVERVIEW_LIMIT+' จุดสำคัญที่สุดจากทั้งหมด '+items.length+' รายการ ดูครบทุกค่าที่แท็บอายุรกรรมหรือจักษุกรรม'):('Showing the top '+OVERVIEW_LIMIT+' of '+items.length+' flagged items. See the department tab for the complete list.'))+'</div>';}
+ if(limited){h+='<div class="sub ckd-mt8">'+(LANG==='th'?('แสดง '+OVERVIEW_LIMIT+' จุดสำคัญที่สุดจากทั้งหมด '+items.length+' รายการ ดูครบทุกค่าที่แท็บอายุรกรรมหรือจักษุกรรม'):('Showing the top '+OVERVIEW_LIMIT+' of '+items.length+' flagged items. See the department tab for the complete list.'))+'</div>';}
  body.innerHTML=h;
 }
 function renderTimeline(){
@@ -447,7 +447,7 @@ function renderTimeline(){
   if(x.type==='lab'){var parts=[],kk;for(kk in x.items){if(x.items.hasOwnProperty(kk)&&LM[kk])parts.push(nm(LM[kk])+' '+fmtL(kk,x.items[kk]));}detail=parts.slice(0,6).join(' · ');}
   else if(x.type==='visit'){detail=(x.doctor?x.doctor+' · ':'')+(x.place||'');}
   else{detail=(x.code||'')+' '+(LANG==='th'?x.th:x.en);}
-  h+='<div style="display:grid;grid-template-columns:105px 120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid #232D3C"><div class="num" style="color:var(--gold)">'+dTxt(x.date)+'</div><div><span class="pill ok">'+label+'</span></div><div>'+esc(detail||'-')+'</div></div>';}
+  h+='<div class="ckd-metric-row"><div class="num ckd-gold">'+dTxt(x.date)+'</div><div><span class="pill ok">'+label+'</span></div><div>'+esc(detail||'-')+'</div></div>';}
  body.innerHTML=h;
 }
 
@@ -559,11 +559,11 @@ function vitalAdvice(){
  var L=d[d.length-1],P=d.length>1?d[d.length-2]:null;
  var lim=DB.settings.fluidLimit||1500;
  if((L.sys!==undefined&&L.sys>130)||(L.dia!==undefined&&L.dia>80)){
-  out.push('<div class="adv"><b style="color:var(--mag)">'+nm(VM.sys)+' '+(L.sys||'-')+'/'+(L.dia||'-')+' mmHg</b><br>'+
+  out.push('<div class="adv"><b class="ckd-mag">'+nm(VM.sys)+' '+(L.sys||'-')+'/'+(L.dia||'-')+' mmHg</b><br>'+
   (LANG==='th'?'ความดันสูงกว่าเป้าหมาย 130/80 เร่งทั้งโปรตีนรั่วและความเสียหายของจอประสาทตา ลดเค็มให้ต่ำกว่า 2000 มิลลิกรัมต่อวัน':'BP above the 130/80 target harms both kidney and retina.')+'</div>');}
- if(L.fluid!==undefined&&L.fluid>lim){out.push('<div class="adv"><b style="color:var(--mag)">'+nm(VM.fluid)+' '+L.fluid+' mL</b><br>'+
+ if(L.fluid!==undefined&&L.fluid>lim){out.push('<div class="adv"><b class="ckd-mag">'+nm(VM.fluid)+' '+L.fluid+' mL</b><br>'+
   (LANG==='th'?'ดื่มน้ำเกินเพดาน '+lim+' มล. เสี่ยงบวม และการดื่มน้ำปริมาณมากรวดเดียวยังทำให้ความดันลูกตาสูงขึ้นชั่วคราวด้วย ให้จิบทีละน้อย':'Fluid above the '+lim+' mL limit. Large single drinks also raise eye pressure.')+'</div>');}
- if(P&&L.wt!==undefined&&P.wt!==undefined&&(L.wt-P.wt)>=1){out.push('<div class="adv"><b style="color:var(--mag)">'+nm(VM.wt)+' +'+(L.wt-P.wt).toFixed(1)+' kg</b><br>'+
+ if(P&&L.wt!==undefined&&P.wt!==undefined&&(L.wt-P.wt)>=1){out.push('<div class="adv"><b class="ckd-mag">'+nm(VM.wt)+' +'+(L.wt-P.wt).toFixed(1)+' kg</b><br>'+
   (LANG==='th'?'น้ำหนักเพิ่มเร็วใน 1 วัน มักเป็นน้ำคั่ง สังเกตขาบวมและอาการเหนื่อยตอนนอนราบ':'Rapid 1-day weight gain usually means fluid retention.')+'</div>');}
  return out;
 }
@@ -571,7 +571,7 @@ function labAdvice(dp){
  var out=[],L=last(dp),j;if(!L)return out;
  for(j=0;j<LABS.length;j++){var l=LABS[j],v=L.items[l.k],f=flagL(l.k,v),risk=dashboardRiskClass(l,v,L);
   if(f&&f!=='ok'&&risk!=='dash-risk-normal'&&ADV[l.k]&&ADV[l.k][f])
-   out.push('<div class="adv"><b style="color:var(--mag)">'+nm(l)+' '+fmtL(l.k,v)+' '+l.u+' ('+(f==='hi'?t('high'):t('low'))+')</b><br>'+ADV[l.k][f][LANG]+'</div>');}
+   out.push('<div class="adv"><b class="ckd-mag">'+nm(l)+' '+fmtL(l.k,v)+' '+l.u+' ('+(f==='hi'?t('high'):t('low'))+')</b><br>'+ADV[l.k][f][LANG]+'</div>');}
  return out;
 }
 function linkAdvice(){
@@ -580,11 +580,11 @@ function linkAdvice(){
  var txt=(LANG==='th')
   ?'เบาหวานชนิดที่ 2 (E11.9) ปรากฏในข้อมูลทั้งอายุรกรรมและจักษุกรรม ระบบจะแสดง HbA1c ควบคู่กับตัวชี้วัดไตและจอตาเพื่อดูแนวโน้มตามเวลา โดยไม่สรุปว่าแนวโน้มหนึ่งเป็นสาเหตุโดยตรงของอีกแนวโน้ม'
   :'Type 2 diabetes (E11.9) appears in records from both departments. The dashboard compares HbA1c with kidney and retinal indicators as a temporal association; it does not infer direct causation.';
- out.push('<div class="adv link"><b style="color:var(--gold)">E11.9 '+(LANG==='th'?'เบาหวานชนิดไม่พึ่งอินซูลิน':'Type 2 Diabetes Mellitus')+'</b><br>'+txt+'</div>');
+ out.push('<div class="adv link"><b class="ckd-gold">E11.9 '+(LANG==='th'?'เบาหวานชนิดไม่พึ่งอินซูลิน':'Type 2 Diabetes Mellitus')+'</b><br>'+txt+'</div>');
  if(a1c!==undefined&&a1c!==null){
   out.push('<div class="adv '+(a1c>7?'':'good')+'"><b>'+nm(LM.a1c)+' '+Number(a1c).toFixed(1)+' %</b><br>'+
   (LANG==='th'?(a1c>7?'ยังสูงกว่าเป้า ควรทบทวนยากับแพทย์ทั้งสองแผนก':'อยู่ในเป้าหมายแล้ว ช่วยชะลอทั้งไตเสื่อมและเบาหวานขึ้นจอตา'):(a1c>7?'Above target, review with both teams.':'At target, protecting both kidney and retina.'))+'</div>');}
- out.push('<div class="adv link"><b style="color:var(--gold)">'+(LANG==='th'?'ข้อควรระวังร่วมสองแผนก':'Shared precautions')+'</b><br>'+
+ out.push('<div class="adv link"><b class="ckd-gold">'+(LANG==='th'?'ข้อควรระวังร่วมสองแผนก':'Shared precautions')+'</b><br>'+
  (LANG==='th'?'เลี่ยงการก้มศีรษะต่ำนาน ยกของหนัก และเบ่งถ่าย เพราะเพิ่มความดันลูกตา ส่วนยาหยอดตากลุ่มเบต้าบล็อกเกอร์ดูดซึมเข้ากระแสเลือดได้ หากมีใจสั่นหรือชีพจรช้าผิดปกติ ให้แจ้งแพทย์ทั้งสองแผนก':'Avoid prolonged head-down posture, heavy lifting and straining, which raise eye pressure. Beta-blocker eye drops can be absorbed systemically.')+'</div>');
  return out;
 }
@@ -598,7 +598,7 @@ function renderAppointment(){
  items.sort(function(x,y){return x.date===y.date?(x.time<y.time?-1:1):(x.date<y.date?-1:1);});items=items.slice(0,3);
  if(!items.length){body.innerHTML='<div class="adv good">'+(LANG==='th'?'ยังไม่มีนัดหมายล่วงหน้าที่บันทึกไว้':'No upcoming appointments are saved yet.')+'</div>';if(badge)badge.textContent='';return;}
  if(badge)badge.textContent=(LANG==='th'?'รายการถัดไป ':'Next items ')+items.length;
- body.innerHTML=items.map(function(x){return '<div class="med"><div class="dot" style="background:var(--cyan)"></div><div style="flex:1"><b>'+esc(x.title)+'</b> <span class="badge">'+esc(appointmentSourceName(x.source))+'</span><br><span class="dim">'+dTxt(x.date)+(x.time?' · '+esc(x.time):'')+'</span>'+(x.place?'<br><span class="dim">'+esc(x.place)+'</span>':'')+(x.source_file?'<br><span class="dim">'+esc(x.source_file)+'</span>':'')+'</div></div>';}).join('');
+ body.innerHTML=items.map(function(x){return '<div class="med"><div class="dot ckd-bg-cyan"></div><div class="ckd-flex1"><b>'+esc(x.title)+'</b> <span class="badge">'+esc(appointmentSourceName(x.source))+'</span><br><span class="dim">'+dTxt(x.date)+(x.time?' · '+esc(x.time):'')+'</span>'+(x.place?'<br><span class="dim">'+esc(x.place)+'</span>':'')+(x.source_file?'<br><span class="dim">'+esc(x.source_file)+'</span>':'')+'</div></div>';}).join('');
 }
 function appointmentDeptName(a){var d=a&&a.dept||'';if(d==='eye')return LANG==='th'?'นัดจักษุกรรม':'Ophthalmology';if(d==='kidney')return LANG==='th'?'นัดศูนย์โรคไต':'Kidney center';if(d==='med')return LANG==='th'?'นัดอายุรกรรม':'Internal Medicine';return LANG==='th'?'นัดหมาย':'Appointment';}
 function appointmentSourceName(s){if(s==='kidney_center')return LANG==='th'?'ศูนย์โรคไต':'Kidney center';if(s==='hospital_app')return LANG==='th'?'แอปโรงพยาบาล':'Hospital app';return s|| (LANG==='th'?'แหล่งนัดหมาย':'Appointment source');}
@@ -628,7 +628,7 @@ function renderKidneyRisk(){
  var res=kfreCompute(Number(useAge),isMale,Number(useEgfr),Number(useAcr));
  var riskClass=res.risk2y>=40?'dash-risk-red':(res.risk2y>=10?'dash-risk-blue':'dash-risk-normal');
  var hasDummy=dummyFields.length>0;
- var html='<div class="hrow"><div><div class="num '+riskClass+'" style="font-size:24px">'+res.risk2y.toFixed(1)+'%</div><div class="sub">'+(LANG==='th'?'ความเสี่ยงไตวายใน 2 ปี':'2-year kidney failure risk')+'</div></div><div class="spacer"></div><div style="text-align:right"><div class="num" style="font-size:18px;color:var(--dim)">'+res.risk5y.toFixed(1)+'%</div><div class="sub">'+(LANG==='th'?'ความเสี่ยงใน 5 ปี':'5-year risk')+'</div></div></div>';
+ var html='<div class="hrow"><div><div class="num '+riskClass+' ckd-fs24">'+res.risk2y.toFixed(1)+'%</div><div class="sub">'+(LANG==='th'?'ความเสี่ยงไตวายใน 2 ปี':'2-year kidney failure risk')+'</div></div><div class="spacer"></div><div class="ckd-ta-r"><div class="num ckd-fs18-dim">'+res.risk5y.toFixed(1)+'%</div><div class="sub">'+(LANG==='th'?'ความเสี่ยงใน 5 ปี':'5-year risk')+'</div></div></div>';
  if(hasDummy){
   html+='<div class="adv link"><b>'+(LANG==='th'?'ข้อมูลจริงไม่ครบ ใช้ค่าตัวอย่างบางส่วน (Dummy data)':'Some real inputs are missing; example values used (Dummy data)')+'</b><br>'+esc(dummyFields.join(' · '))+'</div>';
  }
@@ -637,17 +637,17 @@ function renderKidneyRisk(){
 }
 function renderEventSummary(){
  var body=E('eventSummaryBody');if(!body)return;var enc=(DB.encounters||[]).slice().sort(byDate).reverse(),ev=(DB.events||[]).slice().sort(byDate).reverse(),h='',i;
- h+='<div style="font-weight:bold;color:var(--cyan);margin:4px 0">การเข้ารับการรักษาทั่วไป</div>';
- if(enc.length){for(i=0;i<Math.min(3,enc.length);i++){var c=enc[i];h+='<div class="med"><div class="dot" style="background:var(--cyan)"></div><div><b>'+dTxt(c.date)+' · '+esc(c.title||c.diagnosis||'การเข้ารับการรักษา')+'</b>'+(c.department?' <span class="badge">'+esc(c.department)+'</span>':'')+'<br><span class="dim">'+esc(c.diagnosis||c.symptoms||'')+(c.facility?' · '+esc(c.facility):'')+'</span>'+(c.medications&&c.medications.length?'<br><span class="dim">ยา: '+esc(c.medications.join(' · '))+'</span>':'')+'</div></div>';}}else h+='<div class="dim">'+t('noData')+'</div>';
- h+='<div style="font-weight:bold;color:var(--mag);margin:10px 0 4px">ประวัติเหตุการณ์พิเศษ</div>';
- if(ev.length){for(i=0;i<Math.min(3,ev.length);i++){var e=ev[i];h+='<div class="med"><div class="dot" style="background:var(--mag)"></div><div><b>'+dTxt(e.date)+' · '+esc(e.title||e.type||'เหตุการณ์')+'</b>'+(e.department?' <span class="badge">'+esc(e.department)+'</span>':'')+'<br><span class="dim">'+esc(e.status||e.place||e.note||'')+'</span></div></div>';}}else h+='<div class="dim">'+t('noData')+'</div>';
+ h+='<div class="ckd-h-cyan">การเข้ารับการรักษาทั่วไป</div>';
+ if(enc.length){for(i=0;i<Math.min(3,enc.length);i++){var c=enc[i];h+='<div class="med"><div class="dot ckd-bg-cyan"></div><div><b>'+dTxt(c.date)+' · '+esc(c.title||c.diagnosis||'การเข้ารับการรักษา')+'</b>'+(c.department?' <span class="badge">'+esc(c.department)+'</span>':'')+'<br><span class="dim">'+esc(c.diagnosis||c.symptoms||'')+(c.facility?' · '+esc(c.facility):'')+'</span>'+(c.medications&&c.medications.length?'<br><span class="dim">ยา: '+esc(c.medications.join(' · '))+'</span>':'')+'</div></div>';}}else h+='<div class="dim">'+t('noData')+'</div>';
+ h+='<div class="ckd-h-mag">ประวัติเหตุการณ์พิเศษ</div>';
+ if(ev.length){for(i=0;i<Math.min(3,ev.length);i++){var e=ev[i];h+='<div class="med"><div class="dot ckd-bg-mag"></div><div><b>'+dTxt(e.date)+' · '+esc(e.title||e.type||'เหตุการณ์')+'</b>'+(e.department?' <span class="badge">'+esc(e.department)+'</span>':'')+'<br><span class="dim">'+esc(e.status||e.place||e.note||'')+'</span></div></div>';}}else h+='<div class="dim">'+t('noData')+'</div>';
  body.innerHTML=h;}
 function renderEvents(){
  var list=E('eventList'),encList=E('encounterList');if(!list||!encList)return;
  var encounters=(DB.encounters||[]).slice().sort(byDate).reverse(),events=(DB.events||[]).slice().sort(byDate).reverse(),h='',j;
- for(j=0;j<encounters.length;j++){var c=encounters[j],cv=c.vitals||{};h+='<div class="med"><div class="dot" style="background:var(--cyan)"></div><div style="flex:1"><b>'+esc(c.title||c.diagnosis||'การเข้ารับการรักษา')+'</b>'+(c.department?' <span class="badge">'+esc(c.department)+'</span>':'')+'<br><span class="dim" style="font-size:12px">'+dTxt(c.date)+' '+esc(c.time||'')+' · '+esc(c.facility||'ไม่ระบุสถานที่')+' · '+esc(c.status||'บันทึกแล้ว')+'</span>'+(c.physician?'<br><span>แพทย์: '+esc(c.physician)+'</span>':'')+(c.visitType||c.paymentRight?'<br><span class="dim">'+esc([c.visitType,c.paymentRight].filter(Boolean).join(' · '))+'</span>':'')+(c.diagnosis?'<br><span>วินิจฉัย: '+esc(c.diagnosis)+'</span>':'')+(c.symptoms?'<br><span>อาการ: '+esc(c.symptoms)+'</span>':'')+(c.medications&&c.medications.length?'<br><span>ยา: '+esc(c.medications.join(' · '))+'</span>':'')+(Object.keys(cv).some(function(k){return !!cv[k];})?'<br><span class="dim" style="font-size:12px">สัญญาณชีพ: '+esc(['BP '+(cv.bp||''),'Temp '+(cv.temperatureC?cv.temperatureC+'°C':''),'ชีพจร '+(cv.pulse||''),'หายใจ '+(cv.respiration||''),'น้ำหนัก '+(cv.weightKg?cv.weightKg+' กก.':''),'ส่วนสูง '+(cv.heightCm?cv.heightCm+' ซม.':'')].filter(function(x){return !/ $/.test(x);}).join(' · '))+'</span>':'')+(c.source_images&&c.source_images.length?'<br><span class="dim">ภาพต้นทาง: '+esc(c.source_images.join(', '))+'</span>':'')+'</div></div>';}
+ for(j=0;j<encounters.length;j++){var c=encounters[j],cv=c.vitals||{};h+='<div class="med"><div class="dot ckd-bg-cyan"></div><div class="ckd-flex1"><b>'+esc(c.title||c.diagnosis||'การเข้ารับการรักษา')+'</b>'+(c.department?' <span class="badge">'+esc(c.department)+'</span>':'')+'<br><span class="dim ckd-fs12">'+dTxt(c.date)+' '+esc(c.time||'')+' · '+esc(c.facility||'ไม่ระบุสถานที่')+' · '+esc(c.status||'บันทึกแล้ว')+'</span>'+(c.physician?'<br><span>แพทย์: '+esc(c.physician)+'</span>':'')+(c.visitType||c.paymentRight?'<br><span class="dim">'+esc([c.visitType,c.paymentRight].filter(Boolean).join(' · '))+'</span>':'')+(c.diagnosis?'<br><span>วินิจฉัย: '+esc(c.diagnosis)+'</span>':'')+(c.symptoms?'<br><span>อาการ: '+esc(c.symptoms)+'</span>':'')+(c.medications&&c.medications.length?'<br><span>ยา: '+esc(c.medications.join(' · '))+'</span>':'')+(Object.keys(cv).some(function(k){return !!cv[k];})?'<br><span class="dim ckd-fs12">สัญญาณชีพ: '+esc(['BP '+(cv.bp||''),'Temp '+(cv.temperatureC?cv.temperatureC+'°C':''),'ชีพจร '+(cv.pulse||''),'หายใจ '+(cv.respiration||''),'น้ำหนัก '+(cv.weightKg?cv.weightKg+' กก.':''),'ส่วนสูง '+(cv.heightCm?cv.heightCm+' ซม.':'')].filter(function(x){return !/ $/.test(x);}).join(' · '))+'</span>':'')+(c.source_images&&c.source_images.length?'<br><span class="dim">ภาพต้นทาง: '+esc(c.source_images.join(', '))+'</span>':'')+'</div></div>';}
  encList.innerHTML=h||'<div class="dim">'+t('noData')+'</div>';h='';
- for(j=0;j<events.length;j++){var e=events[j];h+='<div class="med"><div class="dot" style="background:var(--mag)"></div><div style="flex:1"><b>'+esc(e.title||e.type||'-')+'</b> <span class="badge">'+esc(e.department||'-')+'</span><br><span class="dim" style="font-size:12px">'+dTxt(e.date)+' · '+esc(e.place||'-')+' · '+esc(e.status||'บันทึกแล้ว')+'</span>'+(e.note?'<br><span class="dim">'+esc(e.note)+'</span>':'')+'</div></div>';}
+ for(j=0;j<events.length;j++){var e=events[j];h+='<div class="med"><div class="dot ckd-bg-mag"></div><div class="ckd-flex1"><b>'+esc(e.title||e.type||'-')+'</b> <span class="badge">'+esc(e.department||'-')+'</span><br><span class="dim ckd-fs12">'+dTxt(e.date)+' · '+esc(e.place||'-')+' · '+esc(e.status||'บันทึกแล้ว')+'</span>'+(e.note?'<br><span class="dim">'+esc(e.note)+'</span>':'')+'</div></div>';}
  list.innerHTML=h||'<div class="dim">'+t('noData')+'</div>';if(!E('evDate').value)E('evDate').value=new Date().toISOString().slice(0,10);}
 function saveEvent(){
  var d=E('evDate').value;if(!d){alert(t('needDate'));return;}var e={id:'ev'+Date.now(),date:d,type:E('evType').value,department:E('evDept').value.trim(),title:E('evTitle').value.trim(),place:E('evPlace').value.trim(),status:E('evStatus').value.trim(),note:E('evNote').value.trim(),source_images:[],created_at:new Date().toISOString()};if(!e.title&&!e.note){alert(t('needVal'));return;}DB.events=DB.events||[];DB.events.push(e);save();renderAll();go('events');alert(t('saved'));}
@@ -698,11 +698,11 @@ function renderDash(){
   var stA=stageOf(Lm&&Lm.items.egfr!==undefined?Lm.items.egfr:null);
   var iopMax=Le?Math.max(Le.items.iop_od||0,Le.items.iop_os||0):null;
   E('cDeptCards').innerHTML=
-   '<div class="card" style="border-color:var(--cyan);margin:0"><h3 style="color:var(--cyan)">'+t('deptMed')+'</h3>'+
-   '<div class="num '+(Lm?dashboardRiskClass({k:'egfr'},Lm.items.egfr,Lm):'dash-risk-normal')+'" style="font-size:26px">eGFR '+(Lm?fmtL('egfr',Lm.items.egfr):'-')+' <span style="font-size:14px">'+stA[0]+'</span></div>'+ 
+   '<div class="card ckd-b-cyan-m0"><h3 class="ckd-cyan">'+t('deptMed')+'</h3>'+
+   '<div class="num '+(Lm?dashboardRiskClass({k:'egfr'},Lm.items.egfr,Lm):'dash-risk-normal')+' ckd-fs26">eGFR '+(Lm?fmtL('egfr',Lm.items.egfr):'-')+' <span class="ckd-fs14">'+stA[0]+'</span></div>'+ 
    '<div class="sub">'+(Lm?dTxt(Lm.date):'-')+'</div></div>'+
-   '<div class="card" style="border-color:var(--mag);margin:0"><h3 style="color:var(--mag)">'+t('deptEye')+'</h3>'+
-   '<div class="num '+(Le?dashboardRiskClass({k:'iop_od'},iopMax,Le):'dash-risk-normal')+'" style="font-size:26px">IOP '+(Le?fmtL('iop_od',Le.items.iop_od)+' / '+fmtL('iop_os',Le.items.iop_os):'-')+' mmHg</div>'+ 
+   '<div class="card ckd-b-mag-m0"><h3 class="ckd-mag">'+t('deptEye')+'</h3>'+
+   '<div class="num '+(Le?dashboardRiskClass({k:'iop_od'},iopMax,Le):'dash-risk-normal')+' ckd-fs26">IOP '+(Le?fmtL('iop_od',Le.items.iop_od)+' / '+fmtL('iop_os',Le.items.iop_os):'-')+' mmHg</div>'+ 
    '<div class="sub">'+(Le?dTxt(Le.date):'-')+'</div></div>';
   E('linkBody').innerHTML=linkAdvice().join('');}
 
@@ -789,7 +789,7 @@ function renderDash(){
    body+='<tr class="clk" data-act="detail" data-val="lab:'+l4.k+'"><td>'+nm(l4)+'</td><td class="num '+f4+'">'+fmtL(l4.k,srcR.items[l4.k])+ 
     '</td><td class="dim">'+l4.u+'</td><td><span class="pill '+f4+'">'+fTxt+'</span></td></tr>';}}
   else{body='<tr><td class="dim">'+t('noData')+'</td></tr>';}
-  gh+='<div class="card"><h3>'+nm(GROUPS[g])+'</h3><div style="margin-bottom:8px"><span class="badge ok">'+t('normal')+' '+(rows.length-bad)+
+  gh+='<div class="card"><h3>'+nm(GROUPS[g])+'</h3><div class="ckd-mb8"><span class="badge ok">'+t('normal')+' '+(rows.length-bad)+
    '</span> <span class="badge '+(bad?'hi':'')+'">'+t('abnormal')+' '+bad+'</span></div><table>'+body+'</table></div>';}
  E('groups').innerHTML=gh;show('groups',!isAll);
 
@@ -798,13 +798,13 @@ function renderDash(){
  if(!isMed){al=al.concat(labAdvice('eye'));}
  var adviceTotal=al.length,ADVICE_OVERVIEW_LIMIT=4,adviceLimited=(isAll&&adviceTotal>ADVICE_OVERVIEW_LIMIT);
  if(adviceLimited){al=al.slice(0,ADVICE_OVERVIEW_LIMIT);}
- E('advice').innerHTML=(al.length?al.join(''):'<div class="adv good">'+t('advGood')+'</div>')+(adviceLimited?('<div class="sub" style="margin-top:6px">'+(LANG==='th'?('แสดง '+ADVICE_OVERVIEW_LIMIT+' จาก '+adviceTotal+' คำแนะนำ ดูทั้งหมดที่แท็บอายุรกรรมหรือจักษุกรรม'):('Showing '+ADVICE_OVERVIEW_LIMIT+' of '+adviceTotal+' tips. See the department tab for the full list.'))+'</div>'):'');
+ E('advice').innerHTML=(al.length?al.join(''):'<div class="adv good">'+t('advGood')+'</div>')+(adviceLimited?('<div class="sub ckd-mt6">'+(LANG==='th'?('แสดง '+ADVICE_OVERVIEW_LIMIT+' จาก '+adviceTotal+' คำแนะนำ ดูทั้งหมดที่แท็บอายุรกรรมหรือจักษุกรรม'):('Showing '+ADVICE_OVERVIEW_LIMIT+' of '+adviceTotal+' tips. See the department tab for the full list.'))+'</div>'):'');
 
  var vh='',vs=DB.visits.slice().sort(byDate).reverse();
  for(j=0;j<vs.length;j++){var vv=vs[j];if(!inDept(vv))continue;
-  vh+='<div class="med"><div class="dot" style="background:'+(vv.dept==='eye'?'var(--mag)':'var(--cyan)')+'"></div><div>'+
+  vh+='<div class="med"><div class="dot '+(vv.dept==='eye'?'ckd-bg-mag':'ckd-bg-cyan')+'"></div><div>'+
    '<b>'+dTxt(vv.date)+' '+esc(vv.time)+'</b> <span class="badge">'+(vv.dept==='eye'?t('deptEye'):t('deptMed'))+'</span><br>'+
-   '<span class="dim" style="font-size:12px">'+
+   '<span class="dim ckd-fs12">'+
    (vv.doctor?t('doctor')+' '+esc(vv.doctor)+'<br>':'')+
    t('place')+' '+esc(vv.place)+'<br>'+t('symptom')+' '+esc(vv.symptom)+'<br>'+
    t('ptype')+' '+esc(vv.ptype)+' | '+t('right')+' '+esc(vv.right)+'</span></div></div>';}
@@ -812,14 +812,14 @@ function renderDash(){
 
  var dh='',dx=DB.diagnoses.slice().sort(byDate).reverse();
  for(j=0;j<dx.length;j++){var d0=dx[j];if(!inDept(d0))continue;
-  dh+='<div class="med"><div class="dot" style="background:'+(d0.lv==='p'?'var(--mag)':'var(--gold)')+'"></div><div><b>'+
-   (LANG==='th'?d0.th:d0.en)+'</b> <span class="badge">'+d0.code+'</span><br><span class="dim" style="font-size:12px">'+
+  dh+='<div class="med"><div class="dot '+(d0.lv==='p'?'ckd-bg-mag':'ckd-bg-gold')+'"></div><div><b>'+
+   (LANG==='th'?d0.th:d0.en)+'</b> <span class="badge">'+d0.code+'</span><br><span class="dim ckd-fs12">'+
    (d0.lv==='p'?t('primary'):t('secondary'))+' | '+(d0.dept==='eye'?t('deptEye'):t('deptMed'))+' | '+dTxt(d0.date)+'</span></div></div>';}
  E('dxList').innerHTML=dh||'<div class="dim">'+t('noData')+'</div>';show('cDxBox',!isAll);
 
  var mh='',ml=medsOf(null);
- for(j=0;j<ml.length;j++){mh+='<div class="med"><div class="dot" style="background:'+(ml[j].dept==='eye'?'var(--mag)':'var(--cyan)')+'"></div><div><b>'+
-  esc(ml[j].n)+'</b><br><span class="dim" style="font-size:12px">'+(LANG==='th'?ml[j].th:ml[j].en)+'</span></div></div>';}
+ for(j=0;j<ml.length;j++){mh+='<div class="med"><div class="dot '+(ml[j].dept==='eye'?'ckd-bg-mag':'ckd-bg-cyan')+'"></div><div><b>'+
+  esc(ml[j].n)+'</b><br><span class="dim ckd-fs12">'+(LANG==='th'?ml[j].th:ml[j].en)+'</span></div></div>';}
  E('medList').innerHTML=mh||'<div class="dim">'+t('noData')+'</div>';show('cMedsBox',!isAll);
  renderChangeDetection();
  renderAttention();
@@ -832,7 +832,7 @@ function renderDrops(){
   for(z=0;z<el.length;z++){var m=el[z];
    if(m.slots&&m.slots.join(',').indexOf(s.k)>=0)list.push(m.n);}
   if(!list.length)continue;
-  h+='<div class="slot"><b>'+nm(s)+'</b><br><span style="font-size:12.5px">'+list.join('<br>')+'</span></div>';}
+  h+='<div class="slot"><b>'+nm(s)+'</b><br><span class="ckd-fs125">'+list.join('<br>')+'</span></div>';}
  E('dropBody').innerHTML=h;
 }
 
@@ -854,7 +854,7 @@ function renderHist(){
  h+='<th>'+t('adviceT')+'</th></tr></thead><tbody>';
  for(j=0;j<GKEYS.length;j++){var gk2=GKEYS[j];
   if(DEPT!=='all'&&GROUPS[gk2].dp!==DEPT)continue;
-  h+='<tr><td colspan="'+(cols.length+3)+'" style="color:var(--gold);font-weight:700;background:#10151e">'+nm(GROUPS[gk2])+'</td></tr>';
+  h+='<tr><td colspan="'+(cols.length+3)+'" class="ckd-gold-tag">'+nm(GROUPS[gk2])+'</td></tr>';
   for(z=0;z<LABS.length;z++){var l=LABS[z];if(l.g!==gk2)continue;
    var any=false,lastV=null,c2;
    for(c2=0;c2<cols.length;c2++){var cv2=cols[c2].items[l.k];if(cv2!==undefined&&cv2!==null){any=true;lastV=cv2;}}
@@ -864,7 +864,7 @@ function renderHist(){
    h+='<tr class="clk" data-act="detail" data-val="lab:'+l.k+'"><td>'+nm(l)+' <span class="dim">'+l.u+'</span></td><td class="dim">'+refTxt(l)+'</td>';
    for(c2=0;c2<cols.length;c2++){var v3=cols[c2].items[l.k];
     h+='<td class="num '+((v3===undefined||v3===null)?'':flagL(l.k,v3))+'">'+((v3===undefined||v3===null)?'-':Number(v3).toFixed(l.dec))+'</td>';}
-   h+='<td style="white-space:normal;max-width:380px;font-size:12px" class="'+(f==='ok'?'dim':'')+'">'+adv+'</td></tr>';}}
+   h+='<td class="'+(f==='ok'?'dim':'')+' ckd-wrap380">'+adv+'</td></tr>';}}
  h+='</tbody>';
  E('histTable').innerHTML=h;
  E('modeAll').className='btn '+(HMODE==='all'?'cy':'');
@@ -896,13 +896,13 @@ function drawDetail(){
  if(!l){E('modal').className='modal';return;}
  var data=isLab?(MQ?labQuarter(MKEY):labSeries(MKEY)):(MQ?vitQuarter(MKEY):vitSeries(MKEY));
  var fn=isLab?flagL:flagV;
- var h='<div class="hrow"><h3 style="margin:0;color:var(--gold)">'+nm(l)+' <span class="dim">'+l.u+'</span></h3><div class="spacer"></div>'+
+ var h='<div class="hrow"><h3 class="ckd-m0-gold">'+nm(l)+' <span class="dim">'+l.u+'</span></h3><div class="spacer"></div>'+
   '<button class="btn '+(MQ?'':'cy')+'" data-act="dmode" data-val="all">'+t('modeAll')+'</button>'+
   '<button class="btn '+(MQ?'cy':'')+'" data-act="dmode" data-val="q">'+t('modeQ')+'</button>'+
   '<button class="btn mg" data-act="close">'+t('close')+'</button></div>'+
-  '<div class="sub" style="margin:6px 0 10px">'+t('ref')+' '+refTxt(l)+'</div>'+
+  '<div class="sub ckd-m6-10">'+t('ref')+' '+refTxt(l)+'</div>'+
   '<div class="chart"><canvas id="dC"></canvas></div>'+
-  '<div class="scroll" style="margin-top:12px;max-height:38vh"><table><thead><tr><th>'+(MQ?t('qLabel'):t('date'))+'</th><th>'+t('value')+
+  '<div class="scroll ckd-mt12-mh38"><table><thead><tr><th>'+(MQ?t('qLabel'):t('date'))+'</th><th>'+t('value')+
   '</th><th>'+t('trend')+'</th><th>'+t('ok')+'</th></tr></thead><tbody>';
  var rev=data.slice().reverse();
  for(j=0;j<rev.length;j++){var p=rev[j],f=fn(MKEY,p.v),n2=rev[j+1],df=n2?p.v-n2.v:null;
@@ -1128,23 +1128,23 @@ function runOCR(files){
 }
 function showReview(){
  if(!PENDING.length){var errHtml='<div class="card"><div class="dim">'+t('noData')+'</div>';
-  if(OCR_WARNINGS.length)errHtml+='<div class="adv" style="color:var(--mag)">OCR อ่านไม่สำเร็จ '+OCR_WARNINGS.map(function(x){return '<br>'+esc(x.file)+': '+esc(x.message);}).join('')+'</div>';
+  if(OCR_WARNINGS.length)errHtml+='<div class="adv ckd-mag">OCR อ่านไม่สำเร็จ '+OCR_WARNINGS.map(function(x){return '<br>'+esc(x.file)+': '+esc(x.message);}).join('')+'</div>';
   E('ocrReview').innerHTML=errHtml+'</div>';return;}
  var h='<div class="card"><h3>'+t('review')+'</h3>',j;
- if(OCR_WARNINGS.length)h+='<div class="adv" style="color:var(--mag)">มีภาพที่ OCR อ่านไม่สำเร็จ '+OCR_WARNINGS.map(function(x){return '<br>'+esc(x.file)+': '+esc(x.message);}).join('')+'</div>';
+ if(OCR_WARNINGS.length)h+='<div class="adv ckd-mag">มีภาพที่ OCR อ่านไม่สำเร็จ '+OCR_WARNINGS.map(function(x){return '<br>'+esc(x.file)+': '+esc(x.message);}).join('')+'</div>';
  for(j=0;j<PENDING.length;j++){var p=PENDING[j],dateVal=p.date||'',warn=p.needsReview,dup=(p.duplicateOf>=0||p.existingDuplicate>=0);
-  h+='<div style="border:1px solid '+(warn?'var(--mag)':'var(--line)')+';border-radius:12px;padding:10px;margin-bottom:10px">'+
+  h+='<div class="ckd-callout '+(warn?'ckd-callout-warn':'')+'">'+
      '<div class="hrow"><span class="badge">'+esc(p.file)+'</span><div class="spacer"></div>'+
-     '<input type="date" style="width:170px" data-act="ocrdate" data-val="'+j+'" value="'+dateVal+'">'+
+     '<input type="date" data-act="ocrdate" data-val="'+j+'" value="'+dateVal+'" class="ckd-w170">'+
      (dup?'<span class="badge mg">'+(p.duplicateOf>=0?('ซ้ำกับรูปที่ '+(p.duplicateOf+1)):'ซ้ำกับข้อมูลเดิม')+'</span>':(warn?'<span class="badge mg">ตรวจสอบ</span>':''))+'</div>'+
-     '<div class="dim" style="margin:6px 0">'+esc((p.sourceFiles||[p.file]).join(', '))+'</div>'+
-     (p.unmatched?'<div class="adv" style="color:var(--gold)">อ่านข้อความได้ แต่ยังไม่พบข้อมูลที่ระบบจับคู่ได้ ข้อความ OCR จะแสดงไว้ให้ตรวจสอบและบันทึกเองได้</div>':'')+'<table>';
+     '<div class="dim ckd-m6">'+esc((p.sourceFiles||[p.file]).join(', '))+'</div>'+
+     (p.unmatched?'<div class="adv ckd-gold">อ่านข้อความได้ แต่ยังไม่พบข้อมูลที่ระบบจับคู่ได้ ข้อความ OCR จะแสดงไว้ให้ตรวจสอบและบันทึกเองได้</div>':'')+'<table>';
   for(var k in p.items){if(!p.items.hasOwnProperty(k))continue;var mm=p.meta[k]||{};
-   h+='<tr><td>'+nm(LM[k])+'</td><td><input type="number" step="any" style="width:120px" data-act="ocrval" data-val="'+j+':'+k+
-      '" value="'+p.items[k]+'"></td><td class="dim">'+LM[k].u+'</td><td class="dim">'+(mm.confidence!==undefined?Math.round(mm.confidence*100)+'%':'-')+(mm.confirmed?' ✓':'')+'</td>'+ 
+   h+='<tr><td>'+nm(LM[k])+'</td><td><input type="number" step="any" data-act="ocrval" data-val="'+j+':'+k+
+      '" value="'+p.items[k]+'" class="ckd-w120"></td><td class="dim">'+LM[k].u+'</td><td class="dim">'+(mm.confidence!==undefined?Math.round(mm.confidence*100)+'%':'-')+(mm.confirmed?' ✓':'')+'</td>'+ 
       '<td><button class="btn mg" data-act="ocrdel" data-val="'+j+':'+k+'">'+t('del')+'</button></td></tr>';}
   var aps=p.appointmentCandidates|| (p.appointmentCandidate?[p.appointmentCandidate]:[]);
-  h+='</table>'+(p.encounter?'<div class="card" style="margin-top:10px;border-color:var(--cyan)"><b>บันทึกการรักษาทั่วไป · ตรวจทานก่อนบันทึก</b><div class="grid g3" style="margin-top:8px">'+
+  h+='</table>'+(p.encounter?'<div class="card ckd-mt10-bcyan"><b>บันทึกการรักษาทั่วไป · ตรวจทานก่อนบันทึก</b><div class="grid g3 ckd-mt8">'+
    '<div class="field"><label>วันที่เข้ารับการรักษา</label><input type="date" data-act="encval" data-val="'+j+':date" value="'+esc(p.encounter.date||'')+'"></div>'+ 
    '<div class="field"><label>แผนก</label><input data-act="encval" data-val="'+j+':department" value="'+esc(p.encounter.department||'')+'"></div>'+ 
    '<div class="field"><label>โรงพยาบาล/สถานที่</label><input data-act="encval" data-val="'+j+':facility" value="'+esc(p.encounter.facility||'')+'"></div>'+ 
@@ -1157,9 +1157,9 @@ function showReview(){
    '<div class="field"><label>การวินิจฉัย</label><input data-act="encval" data-val="'+j+':diagnosis" value="'+esc(p.encounter.diagnosis||'')+'"></div></div>'+ 
    '<div class="field"><label>ยาและวิธีใช้ (หนึ่งรายการต่อบรรทัด)</label><textarea rows="3" data-act="encval" data-val="'+j+':medications">'+esc(p.encounter.medications||'')+'</textarea></div>'+ 
    '<div class="grid g3">'+[['heightCm','ส่วนสูง (ซม.)'],['weightKg','น้ำหนัก (กก.)'],['bp','ความดัน'],['temperatureC','อุณหภูมิ (°C)'],['pulse','ชีพจร (/นาที)'],['respiration','หายใจ (/นาที)']].map(function(v){return '<div class="field"><label>'+v[1]+'</label><input data-act="encvital" data-val="'+j+':'+v[0]+'" value="'+esc(p.encounter.vitals[v[0]]||'')+'"></div>';}).join('')+'</div>'+ 
-   '<label class="adv" style="display:block"><input type="checkbox" data-act="encconfirm" data-val="'+j+'" '+(p.encounter.confirmed?'checked':'')+'> ตรวจทานข้อมูลการรักษานี้แล้ว อนุญาตให้บันทึก</label></div>':'')+
+   '<label class="adv ckd-block"><input type="checkbox" data-act="encconfirm" data-val="'+j+'" '+(p.encounter.confirmed?'checked':'')+'> ตรวจทานข้อมูลการรักษานี้แล้ว อนุญาตให้บันทึก</label></div>':'')+
    (aps.length?'<div class="adv link"><b>นัดหมายที่ตรวจพบ</b>'+aps.map(function(a){return '<br>'+esc(dTxt(a.date))+' · '+esc(a.title||appointmentDeptName(a))+' · '+esc(appointmentSourceName(a.source_system))+(a.time?' · '+esc(a.time):'')+(a.place?' · '+esc(a.place):'')+' · '+Math.round(a.confidence*100)+'%';}).join('')+'</div>':'')+
-   (p.rawText?'<details style="margin-top:8px"'+(p.unmatched?' open':'')+'><summary class="link">ข้อความ OCR ที่อ่านได้</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto;background:#0b0e14;border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.55 monospace">'+esc(p.rawText)+'</pre></details>':'')+'</div>';}
+   (p.rawText?'<details'+(p.unmatched?' open':'')+' class="ckd-mt8"><summary class="link">ข้อความ OCR ที่อ่านได้</summary><pre class="ckd-textarea">'+esc(p.rawText)+'</pre></details>':'')+'</div>';}
  h+='<div class="hrow"><button class="btn cy" data-act="ocrconfirmhigh">'+t('confirmHigh')+'</button><div class="spacer"></div><button class="btn lm big" data-act="commit">'+t('confirm')+'</button></div></div>';
  E('ocrReview').innerHTML=h;
 }
@@ -1223,7 +1223,7 @@ function upsertEncounter(draft){
 var REPORT_MODE='all';
 function showUserGuide(){
  var box=E('mbox'),th=LANG==='th',h='';
- h+='<div class="hrow"><h2 style="margin:0;color:var(--lime)">'+(th?'คู่มือการใช้งาน CKD Lab Tracker':'CKD Lab Tracker User Guide')+'</h2><div class="spacer"></div><button class="btn" data-act="close">'+(th?'ปิด':'Close')+'</button></div>';
+ h+='<div class="hrow"><h2 class="ckd-m0-lime">'+(th?'คู่มือการใช้งาน CKD Lab Tracker':'CKD Lab Tracker User Guide')+'</h2><div class="spacer"></div><button class="btn" data-act="close">'+(th?'ปิด':'Close')+'</button></div>';
  if(th){
   h+='<p>คู่มือฉบับนี้รวบรวมที่มา พัฒนาการ และวิธีใช้ Tracker รุ่นปัจจุบัน</p>';
   h+='<h3>1. ที่มาและเป้าหมาย</h3><p>เริ่มจากแนวคิดทำเครื่องมือช่วยติดตามผลตรวจและสุขภาพของคุณแม่ที่เป็นโรคไตเรื้อรัง โดยรวบรวมข้อมูลจากอายุรกรรมและจักษุกรรมไว้ในที่เดียว เพื่อดูแนวโน้ม เตรียมพบแพทย์ และลดการค้นข้อมูลจากหลายแหล่ง</p>';
@@ -1247,13 +1247,13 @@ function showUserGuide(){
 }
 function showReportChooser(){
  var box=E('mbox');
- box.innerHTML='<h3 style="margin-top:0">เลือกรายงานที่ต้องการพิมพ์</h3>'+
+ box.innerHTML='<h3 class="ckd-mt0">เลือกรายงานที่ต้องการพิมพ์</h3>'+
   '<p class="sub">ระบบจะสร้าง PDF ตามขอบเขตที่เลือก โดยไม่เปลี่ยนแผนกบน Dashboard</p>'+
   '<div class="grid g3">'+
   '<button class="btn lm big" data-act="report-mode" data-val="all">A · ภาพรวมสุขภาพ</button>'+
   '<button class="btn cy big" data-act="report-mode" data-val="med">B · อายุรกรรม</button>'+
   '<button class="btn mg big" data-act="report-mode" data-val="eye">C · จักษุกรรม</button></div>'+
-  '<div style="margin-top:12px;text-align:right"><button class="btn" data-act="close">ยกเลิก</button></div>';
+  '<div class="ckd-mt12-tr"><button class="btn" data-act="close">ยกเลิก</button></div>';
  E('modal').className='modal on';
 }
 function reportPatientAge(){
@@ -1342,7 +1342,7 @@ function buildReportTimeline(mode){
  for(j=0;j<rs.length;j++)a.push({date:rs[j].date,text:t('timelineLab')+' · '+(rs[j].dept==='eye'?t('deptEye'):t('deptMed'))});
  for(j=0;j<(DB.visits||[]).length;j++){if(mode!=='all'&&DB.visits[j].dept!==mode)continue;a.push({date:DB.visits[j].date,text:t('timelineVisit')+' · '+(DB.visits[j].doctor||DB.visits[j].place||'-')});}
  for(j=0;j<(DB.diagnoses||[]).length;j++){if(mode!=='all'&&DB.diagnoses[j].dept!==mode)continue;a.push({date:DB.diagnoses[j].date,text:t('timelineDx')+' · '+(DB.diagnoses[j].code||'')+' '+(LANG==='th'?DB.diagnoses[j].th:DB.diagnoses[j].en)});}
- a.sort(function(x,y){return x.date<y.date?1:-1;});return a.slice(0,30).map(function(x){return '<div style="padding:4px 0;border-bottom:1px solid #ccc"><b>'+dTxt(x.date)+'</b> · '+esc(x.text)+'</div>';}).join('')||t('noData');
+ a.sort(function(x,y){return x.date<y.date?1:-1;});return a.slice(0,30).map(function(x){return '<div class="ckd-row-line"><b>'+dTxt(x.date)+'</b> · '+esc(x.text)+'</div>';}).join('')||t('noData');
 }
 function buildReportEncounters(){
  var rows=(DB.encounters||[]).slice().sort(byDate).reverse();if(!rows.length)return 'ยังไม่มีข้อมูลการเข้ารับการรักษาทั่วไป';
@@ -1371,8 +1371,8 @@ function reportCanvas(id){
    if(target){strength=Math.max(0,Math.min(1,(255-mn)/150));for(var q=0;q<3;q++){out=255+(target[q]-255)*strength;d[i+q]=Math.round(out);}}
   }
   x.putImageData(im,0,0);
-  return '<img class="report-chart" src="'+tmp.toDataURL('image/png')+'" style="max-width:100%;height:auto;margin:4px 0 10px">';
- }catch(e){return '<img class="report-chart" src="'+c.toDataURL('image/png')+'" style="max-width:100%;height:auto;margin:4px 0 10px">';}
+  return '<img class="report-chart ckd-img" src="'+tmp.toDataURL('image/png')+'">';
+ }catch(e){return '<img class="report-chart ckd-img" src="'+c.toDataURL('image/png')+'">';}
 }
 function buildReportCharts(mode){
  var h='';

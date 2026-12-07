@@ -43,29 +43,29 @@
 <section class="view on" id="v-dash">
   <div class="card" id="cHead">
     <div class="hrow">
-      <div><div class="sub" id="lastVisitLbl" data-i18n="lastVisit">ผลตรวจล่าสุด</div><div class="num" id="lastDate" style="font-size:20px;color:var(--gold)"></div></div>
+      <div><div class="sub" id="lastVisitLbl" data-i18n="lastVisit">ผลตรวจล่าสุด</div><div class="num ckd-fs20-gold" id="lastDate"></div></div>
       <div class="spacer"></div>
-      <div style="text-align:right"><div class="sub" id="headRLbl"></div><div class="num" id="stageTxt" style="font-size:20px"></div></div>
+      <div class="ckd-ta-r"><div class="sub" id="headRLbl"></div><div class="num ckd-fs20" id="stageTxt"></div></div>
     </div>
   </div>
   <div class="adv good" id="cOverviewNote" data-i18n="dashboardSummaryNote">ภาพรวมแสดงเฉพาะสถานะและรายการสำคัญ เลือกแผนกเพื่อดูข้อมูลและกราฟโดยละเอียด</div>
-  <div class="card" style="padding:8px 12px;font-size:12px"><span class="dash-risk-red">● <span data-i18n="riskSpecial">เฝ้าระวังพิเศษ</span></span>　<span class="dash-risk-blue">● <span data-i18n="riskWatch">เฝ้าระวัง</span></span>　<span class="dash-risk-normal">● <span data-i18n="riskNormal">ปกติ</span></span></div>
+  <div class="card ckd-btn-sm"><span class="dash-risk-red">● <span data-i18n="riskSpecial">เฝ้าระวังพิเศษ</span></span>　<span class="dash-risk-blue">● <span data-i18n="riskWatch">เฝ้าระวัง</span></span>　<span class="dash-risk-normal">● <span data-i18n="riskNormal">ปกติ</span></span></div>
 
-  <div class="card" id="cAppointmentBox" style="border-color:var(--cyan)">
-    <div class="hrow"><h3 style="color:var(--cyan);margin:0" data-i18n="appointmentT">นัดหมายล่วงหน้า</h3><div class="spacer"></div><span class="badge" id="appointmentSourceBadge"></span></div>
+  <div class="card ckd-b-cyan" id="cAppointmentBox">
+    <div class="hrow"><h3 data-i18n="appointmentT" class="ckd-cyan-m0">นัดหมายล่วงหน้า</h3><div class="spacer"></div><span class="badge" id="appointmentSourceBadge"></span></div>
     <div id="appointmentBody"></div>
     <small class="note" data-i18n="appointmentHint">ยึดวันพบอายุรกรรมเป็นวันนัดหลัก แยกวันเจาะเลือดออก และให้ Screenshot ล่าสุดที่มีข้อมูลชัดเจนมี priority สูงสุด</small>
   </div>
 
-  <div class="card" id="cScenBox" style="border-color:var(--gold)">
-    <h3 style="color:var(--gold)" data-i18n="scenTitle">บันทึกค่าไตแม่ เปรียบเทียบ 3 Scenario</h3>
+  <div class="card ckd-b-gold" id="cScenBox">
+    <h3 data-i18n="scenTitle" class="ckd-gold">บันทึกค่าไตแม่ เปรียบเทียบ 3 Scenario</h3>
     <div class="chart"><canvas id="cScenario"></canvas></div>
     <small class="note" data-i18n="scenHint">Actual ต้องเด่นที่สุด · แสดงแนวโน้มที่สังเกตได้และสถานการณ์เพื่อการทำความเข้าใจ ไม่ใช่คำพยากรณ์หรือเกณฑ์ตัดสินการฟอกไต</small>
   </div>
 
   <div class="grid g2" id="cRiskRow">
-    <div class="card" id="cKidneyRiskBox" style="border-color:var(--gold)"><h3 style="color:var(--gold)" data-i18n="kidneyRiskT">Kidney Risk · KFRE</h3><div id="kidneyRiskBody"></div><small class="note" data-i18n="kidneyRiskHint">เก็บเป็นข้อมูลประกอบแยกจากกราฟ เพื่อไม่ให้กราฟหลักอ่านยาก และจะคำนวณเมื่อข้อมูลที่จำเป็นครบและตรวจสอบได้</small></div>
-    <div class="card" id="cEventSummaryBox" style="border-color:var(--mag)"><h3 style="color:var(--mag);margin:0 0 10px" data-i18n="eventT">การรักษาและเหตุการณ์ล่าสุด</h3><div id="eventSummaryBody"></div><button class="btn" data-act="nav" data-val="events" data-i18n="allEventHistory">ดูประวัติทั้งหมด</button></div>
+    <div class="card ckd-b-gold" id="cKidneyRiskBox"><h3 data-i18n="kidneyRiskT" class="ckd-gold">Kidney Risk · KFRE</h3><div id="kidneyRiskBody"></div><small class="note" data-i18n="kidneyRiskHint">เก็บเป็นข้อมูลประกอบแยกจากกราฟ เพื่อไม่ให้กราฟหลักอ่านยาก และจะคำนวณเมื่อข้อมูลที่จำเป็นครบและตรวจสอบได้</small></div>
+    <div class="card ckd-b-mag" id="cEventSummaryBox"><h3 data-i18n="eventT" class="ckd-mag-mb10">การรักษาและเหตุการณ์ล่าสุด</h3><div id="eventSummaryBody"></div><button class="btn" data-act="nav" data-val="events" data-i18n="allEventHistory">ดูประวัติทั้งหมด</button></div>
   </div>
   <div class="grid g2" id="cDeptCards"></div>
   <div class="card" id="cLinkBox"><h3 data-i18n="linkT">จุดเชื่อมโยงระหว่างสองแผนก</h3><div id="linkBody"></div></div>
@@ -73,7 +73,7 @@
   <div class="card" id="cAttentionBox"><h3 data-i18n="attentionT">จุดที่ควรตรวจสอบ</h3><div id="attentionBody"></div><small class="note" data-i18n="attentionHint">เป็นการคัดกรองจากข้อมูลที่บันทึกไว้ ไม่ใช่การวินิจฉัย และไม่แทนคำแนะนำจากแพทย์</small></div>
   <div class="card" id="cTimelineBox"><h3 data-i18n="timelineT">Medical Timeline</h3><div id="timelineBody"></div></div>
 
-  <div class="grid g4" id="kpis" style="margin-bottom:12px"></div>
+  <div class="grid g4 ckd-mb12" id="kpis"></div>
   <div class="card" id="cVitBox"><h3 data-i18n="vitalsNow">สัญญาณชีพล่าสุด</h3><div class="grid g4" id="vkpis"></div></div>
 
   <div class="grid g2" id="cMedCharts">
@@ -104,31 +104,31 @@
 
 <section class="view" id="v-hist">
   <div class="card">
-    <div class="hrow"><h3 style="margin:0" data-i18n="histT">ตารางประวัติผลตรวจทุกรอบ</h3><div class="spacer"></div>
+    <div class="hrow"><h3 data-i18n="histT" class="ckd-m0">ตารางประวัติผลตรวจทุกรอบ</h3><div class="spacer"></div>
       <button class="btn cy" id="modeAll" data-act="mode" data-val="all" data-i18n="modeAll">ทุกรอบตรวจ</button>
       <button class="btn" id="modeQ" data-act="mode" data-val="q" data-i18n="modeQ">เฉลี่ยราย 3 เดือน</button></div>
     <small class="note" data-i18n="histHint">แตะที่แถวเพื่อดูกราฟและประวัติเฉพาะค่านั้น</small>
   </div>
   <div class="scroll"><table id="histTable"></table></div>
-  <div class="card" style="margin-top:12px"><h3 data-i18n="vitQ">สัญญาณชีพ เฉลี่ยราย 3 เดือน</h3><div class="scroll" style="max-height:40vh"><table id="vitTable"></table></div></div>
+  <div class="card ckd-mt12"><h3 data-i18n="vitQ">สัญญาณชีพ เฉลี่ยราย 3 เดือน</h3><div class="scroll ckd-mh40"><table id="vitTable"></table></div></div>
 </section>
 
 <section class="view" id="v-events">
   <div class="card">
     <h3 data-i18n="eventFormT">บันทึกเหตุการณ์ทางการแพทย์</h3>
     <small class="note" data-i18n="eventFormHint">รองรับเหตุการณ์ที่เกิดเป็นครั้งคราว เช่น หกล้ม ศีรษะกระแทก อุบัติเหตุ ห้องฉุกเฉิน ศัลยกรรม ออร์โธปิดิกส์ หรือระบบประสาท โดยไม่ต้องสร้างโครงสร้างฐานข้อมูลใหม่ทุกครั้ง</small>
-    <div class="grid g3" style="margin-top:10px">
+    <div class="grid g3 ckd-mt10">
       <div class="field"><label data-i18n="fDate">วันที่</label><input type="date" id="evDate"></div>
-      <div class="field"><label data-i18n="eventTypeLbl">ประเภทเหตุการณ์</label><select id="evType" style="width:100%;background:#0E131B;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:10px;font-family:inherit;font-size:15px"><option value="accident">อุบัติเหตุ</option><option value="fall">หกล้ม</option><option value="head_injury">ศีรษะกระแทก</option><option value="emergency">ฉุกเฉิน</option><option value="surgery">ศัลยกรรม</option><option value="orthopedics">ออร์โธปิดิกส์</option><option value="neurology">สมองและระบบประสาท</option><option value="other">อื่น ๆ</option></select></div>
+      <div class="field"><label data-i18n="eventTypeLbl">ประเภทเหตุการณ์</label><select id="evType" class="ckd-input"><option value="accident">อุบัติเหตุ</option><option value="fall">หกล้ม</option><option value="head_injury">ศีรษะกระแทก</option><option value="emergency">ฉุกเฉิน</option><option value="surgery">ศัลยกรรม</option><option value="orthopedics">ออร์โธปิดิกส์</option><option value="neurology">สมองและระบบประสาท</option><option value="other">อื่น ๆ</option></select></div>
       <div class="field"><label data-i18n="eventDeptLbl">แผนก</label><input type="text" id="evDept" placeholder="เช่น ER / Orthopedics / Neurology"></div>
       <div class="field"><label data-i18n="eventTitleLbl">หัวข้อ</label><input type="text" id="evTitle" placeholder="เช่น หกล้มในบ้าน"></div>
       <div class="field"><label data-i18n="eventPlaceLbl">สถานที่</label><input type="text" id="evPlace" placeholder="เช่น ห้องฉุกเฉิน โรงพยาบาล..."></div>
       <div class="field"><label data-i18n="eventStatusLbl">สถานะ</label><input type="text" id="evStatus" placeholder="เช่น ตรวจแล้ว / นอนโรงพยาบาล / ติดตามอาการ"></div>
     </div>
-    <div class="field"><label data-i18n="eventNoteLbl">รายละเอียด / ผลการตรวจ / คำสั่งแพทย์</label><textarea id="evNote" rows="4" style="width:100%;background:#0E131B;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:10px;font-family:inherit;font-size:15px"></textarea></div>
+    <div class="field"><label data-i18n="eventNoteLbl">รายละเอียด / ผลการตรวจ / คำสั่งแพทย์</label><textarea id="evNote" rows="4" class="ckd-input"></textarea></div>
     <button class="btn lm big" data-act="save-event" data-i18n="saveEvent">บันทึกเหตุการณ์</button>
   </div>
-  <div class="card" style="border-color:var(--cyan)"><h3 style="color:var(--cyan)" data-i18n="generalEncounterT">การเข้ารับการรักษาทั่วไป</h3><p class="sub" data-i18n="generalEncounterHint">ประวัติพบแพทย์ทั่วไป โรคเฉียบพลัน การวินิจฉัย และยาที่ได้รับ แยกจากเหตุการณ์พิเศษ</p><div id="encounterList"></div></div>
+  <div class="card ckd-b-cyan"><h3 data-i18n="generalEncounterT" class="ckd-cyan">การเข้ารับการรักษาทั่วไป</h3><p class="sub" data-i18n="generalEncounterHint">ประวัติพบแพทย์ทั่วไป โรคเฉียบพลัน การวินิจฉัย และยาที่ได้รับ แยกจากเหตุการณ์พิเศษ</p><div id="encounterList"></div></div>
   <div class="card"><h3 data-i18n="eventHistoryT">ประวัติเหตุการณ์พิเศษ</h3><div id="eventList"></div></div>
 </section>
 
