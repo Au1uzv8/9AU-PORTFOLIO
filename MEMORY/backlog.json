@@ -215,13 +215,6 @@
       "evidence": "86488_0.jpg OCR 41 lines -> 7 rows"
     },
     {
-      "id": "O11",
-      "status": "OPEN",
-      "title": "ไฟล์จาก Folder Dime",
-      "need_confirm": true,
-      "note": "ไม่รู้ว่า PDF หรือรูป และ 1 ไฟล์กี่รายการ"
-    },
-    {
       "id": "X4",
       "status": "DROPPED",
       "title": "ทดสอบ dewarp",
@@ -232,6 +225,12 @@
       "status": "DROPPED",
       "title": "ทดสอบเลขไทย ๐–๙",
       "reason": "Dime ใช้เลขอารบิก"
+    },
+    {
+      "id": "D23",
+      "status": "DONE",
+      "title": "ยืนยันรูปแบบไฟล์ Folder Dime",
+      "evidence": "PNG 1:1 · FX receipt 0 rows"
     }
   ]
 }
