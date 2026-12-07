@@ -138,8 +138,8 @@ function route_(p) {
   const action  = p.action || '';
   const payload = p.payload ? JSON.parse(p.payload) : {};
 
-  if (action === 'ping')        return { time: nowStr_(), version: '9.7.1' };
-  if (action === 'version')     return { version: '9.7.1', time: nowStr_() };
+  if (action === 'ping')        return { time: nowStr_(), version: '9.7.2' };
+  if (action === 'version')     return { version: '9.7.2', time: nowStr_() };
   if (action === 'pinStatus')   return { hasPin: !!prop_().getProperty('PIN_HASH') };
   if (action === 'login')       return login_(payload.pin);
   if (action === 'loginKey')    return loginKey_(payload.key || p.key);  /* automation key */

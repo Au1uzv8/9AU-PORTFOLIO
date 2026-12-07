@@ -121,13 +121,6 @@
       "note": "มีแค่ review_log.jsonl ในเครื่อง ยังไม่มี audit ฝั่งเซิร์ฟเวอร์"
     },
     {
-      "id": "O7",
-      "status": "OPEN",
-      "title": "Backfill SNAPSHOT ย้อนหลัง",
-      "need_confirm": true,
-      "note": "เลือก B · US-only พร้อม apply หลัง deploy V9.7.2 · TH ย้อนหลังไม่ตรง TRADES จึงยังไม่แตะ"
-    },
-    {
       "id": "C1",
       "status": "CLOSED",
       "title": "UI Upload Slip บนมือถือ",
@@ -204,6 +197,19 @@
       "status": "DONE",
       "title": "สำเนาสคริปต์ OCR ขึ้น git",
       "evidence": "tools/ocr 13 ไฟล์"
+    },
+    {
+      "id": "D18",
+      "status": "DONE",
+      "title": "SNAPSHOT backfill หลักทรัพย์ US 66 แถว",
+      "evidence": "2026-12-07 apply · TH คงเดิม"
+    },
+    {
+      "id": "O9",
+      "status": "OPEN",
+      "title": "สอบประวัติ TH ใน SNAPSHOT",
+      "need_confirm": true,
+      "note": "thaiMarket/ต้นทุน ต.ค. ไม่ตรง THAI_TRADES"
     }
   ]
 }
