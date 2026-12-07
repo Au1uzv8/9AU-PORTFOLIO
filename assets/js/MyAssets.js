@@ -732,10 +732,21 @@ function renderTrendChart(snaps) {
   if (chartTrend) chartTrend.destroy();
   const trFn = s => typeof window.t === 'function' ? window.t(s) : s;
   const list = [...snaps].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const dayKey = s => String(s.date||'').slice(0,10);
+  const shortLabel = s => {
+    const p = dayKey(s).split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] : dayKey(s);
+  };
+  const fullLabel = s => {
+    const p = dayKey(s).split('-');
+    if (p.length !== 3) return dayKey(s);
+    return (+p[2]) + ' ' + MON[(+p[1]) - 1] + ' ' + p[0];
+  };
   chartTrend = new Chart(ctx, {
     type:'line',
     data:{
-      labels: list.length ? list.map(s=>String(s.date).slice(0,10)) : [trFn('วันนี้')],
+      labels: list.length ? list.map(shortLabel) : [trFn('วันนี้')],
       datasets:[{
         label:'Net Worth (THB)',
         data: list.length ? list.map(s=>s.netWorthTHB) : [appData?.summary?.grandTotalTHB||0],
@@ -744,9 +755,31 @@ function renderTrendChart(snaps) {
     },
     options:{
       responsive:true, maintainAspectRatio:false, animation:false,
-      plugins:{ legend:{ display:false } },
+      interaction:{ mode:'index', intersect:false },
+      plugins:{
+        legend:{ display:false },
+        tooltip:{
+          callbacks:{
+            title: items => items.length ? fullLabel(list[items[0].dataIndex]) : '',
+            label: item => {
+              const i = item.dataIndex;
+              const cur = Number(list[i]?.netWorthTHB) || 0;
+              const out = ['มูลค่า ฿' + fmtN(cur, 2)];
+              if (i > 0) {
+                const prev = Number(list[i-1]?.netWorthTHB) || 0;
+                const diff = cur - prev;
+                const pct = prev ? (diff / prev * 100) : 0;
+                out.push('เปลี่ยน ' + (diff >= 0 ? '+' : '') + fmtN(diff, 2) + ' ฿ (' + (diff >= 0 ? '+' : '') + pct.toFixed(2) + '%)');
+              } else {
+                out.push('จุดเริ่มต้น');
+              }
+              return out;
+            }
+          }
+        }
+      },
       scales:{
-        x:{ grid:{ color:'#21262d' }, ticks:{ color:'#8b949e' } },
+        x:{ grid:{ color:'#21262d' }, ticks:{ color:'#8b949e', maxTicksLimit:8, autoSkip:true } },
         y:{ grid:{ color:'#21262d' }, ticks:{ color:'#8b949e', callback:v=>'฿'+fmtN(v,0) } }
       }
     }
