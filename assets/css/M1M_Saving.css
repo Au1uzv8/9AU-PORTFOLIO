@@ -145,3 +145,19 @@ tbody tr.sim-row{background:rgba(0,255,157,.04);}
   .fg-row{grid-template-columns:1fr;}
 }
 
+
+/* ── inline-style → class (2026-12-07) ─────────────────────── */
+.m1-green-bold{color:var(--green);font-weight:600;}
+.m1-mb0{margin-bottom:0;}
+.m1-flex5{display:flex;gap:.5rem;}
+.m1-hidden-red{display:none;color:var(--red);}
+.m1-warn-icon{font-size:1.8rem;}
+.m1-green{color:var(--green);}
+.m1-blue{color:var(--blue);}
+.m1-dim{color:var(--dim);}
+.m1-dim075{color:var(--dim);font-size:.75rem;}
+.m1-rem{font-weight:700;}
+.m1-rem-pos{color:#fbbf24;}
+.m1-rem-neg{color:#fb7185;}
+.m1-rem-zero{color:var(--text);}
+.m1-logo-green{color:#00ff9d;}

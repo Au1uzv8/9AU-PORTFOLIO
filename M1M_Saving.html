@@ -84,14 +84,14 @@
           </div>
           <div class="fg">
             <label class="flabel">คงเหลือคำนวณอัตโนมัติ</label>
-            <input type="text" class="finput" id="fRemainPreview" readonly style="color:var(--green);font-weight:600;">
+            <input type="text" class="finput m1-green-bold" id="fRemainPreview" readonly>
           </div>
         </div>
         <div class="fg">
           <label class="flabel">หมายเหตุ / รายละเอียดเพิ่มเติม</label>
           <input type="text" class="finput" id="fNote" placeholder="เช่น ฝากประจำเดือน, ซื้อทอง, ลงทุน ETF">
         </div>
-        <div class="fg" style="margin-bottom:0;">
+        <div class="fg m1-mb0">
           <label class="flabel">ลิงก์รูปสลิป / หลักฐาน (ถ้ามี)</label>
           <input type="url" class="finput" id="fUrl" placeholder="https://drive.google.com/...">
           <div class="fhint">* เมื่อกดบันทึก ระบบจะเพิ่ม/อัปเดตรายการแสดงผลในตารางทันที และสามารถกดเปิด Google Sheet เพื่อวางข้อมูลจริงได้</div>
@@ -101,8 +101,8 @@
         <a class="btn" id="openSheetLink" href="#" target="_blank" rel="noopener">
           <i class="fa-solid fa-table"></i> เปิด Google Sheet จริง
         </a>
-        <div style="display:flex;gap:.5rem;">
-          <button type="button" class="btn" id="clearSimBtn" style="display:none;color:var(--red);">ล้างค่าจำลอง</button>
+        <div class="m1-flex5">
+          <button type="button" class="btn m1-hidden-red" id="clearSimBtn">ล้างค่าจำลอง</button>
           <button type="submit" class="go"><i class="fa-solid fa-check"></i> บันทึกรายการ</button>
         </div>
       </div>

@@ -322,7 +322,7 @@
     setStatus("เชื่อมต่อไม่สำเร็จ","bad");
     document.getElementById("count").textContent="";
     document.getElementById("out").innerHTML=
-      '<div class="state err"><i class="fa-solid fa-triangle-exclamation" style="font-size:1.8rem"></i><br><br>'+
+      '<div class="state err"><i class="fa-solid fa-triangle-exclamation m1-warn-icon"></i><br><br>'+
       'ดึงข้อมูลไม่สำเร็จทุกช่องทาง (กรุณาตรวจสอบว่าเปิดสิทธิ์ Google Sheet เป็น "ทุกคนที่มีลิงก์ดูได้")<div class="log">'+esc(LOG.join("\n"))+'</div></div>';
   }
   /* ===================== COMBINED DATA & RENDER ===================== */
@@ -410,8 +410,8 @@
           '<div class="gicon fx-t"><i class="fa-regular fa-calendar-days"></i></div>'+
           '<div class="gname fx-b">ปี ค.ศ. '+esc(yr)+'</div>'+
           '<div class="gmeta">'+
-            '<span class="gcount fx">ฝากรวม: <strong style="color:var(--green)">'+fmtNum(yDep)+'</strong></span>'+
-            '<span class="gcount fx">ลงทุน: <strong style="color:var(--blue)">'+fmtNum(yInv)+'</strong></span>'+
+            '<span class="gcount fx">ฝากรวม: <strong class="m1-green">'+fmtNum(yDep)+'</strong></span>'+
+            '<span class="gcount fx">ลงทุน: <strong class="m1-blue">'+fmtNum(yInv)+'</strong></span>'+
             '<span class="gcount fx">'+rowsInYear.length+' งวด</span>'+
           '</div>'+
         '</div>';
@@ -429,19 +429,19 @@
         var parsedNote = extractLinksAndCleanNote(x.note, x.date);
         var depHtml = x.deposit != null
           ? '<span class="chip fx-t" style="--cc:#00ff9d;--cs:'+soft("#00ff9d",.10)+';--cl:'+soft("#00ff9d",.35)+'"><i class="fa-solid fa-arrow-trend-up"></i>'+fmtNum(x.deposit)+'</span>'
-          : '<span style="color:var(--dim)">-</span>';
+          : '<span class="m1-dim">-</span>';
         var invColor = x.invest < 0 ? "#38bdf8" : (x.invest > 0 ? "#4ade80" : "#8fa39c");
         var invHtml = x.invest != null && x.invest !== 0
           ? '<span class="chip fx-t" style="--cc:'+invColor+';--cs:'+soft(invColor,.10)+';--cl:'+soft(invColor,.35)+'">'+fmtNum(x.invest)+'</span>'
-          : (x.invest === 0 ? '<span style="color:var(--dim)">0</span>' : '<span style="color:var(--dim)">-</span>');
+          : (x.invest === 0 ? '<span class="m1-dim">0</span>' : '<span class="m1-dim">-</span>');
         var othColor = x.other < 0 ? "#fb7185" : "#a78bfa";
         var othHtml = x.other != null && x.other !== 0
           ? '<span class="chip fx-t" style="--cc:'+othColor+';--cs:'+soft(othColor,.10)+';--cl:'+soft(othColor,.35)+'">'+fmtNum(x.other)+'</span>'
-          : (x.other === 0 ? '<span style="color:var(--dim)">0</span>' : '<span style="color:var(--dim)">-</span>');
-        var remColor = (x.remain || 0) > 0 ? "#fbbf24" : ((x.remain || 0) < 0 ? "#fb7185" : "var(--text)");
+          : (x.other === 0 ? '<span class="m1-dim">0</span>' : '<span class="m1-dim">-</span>');
+        var remCls = (x.remain || 0) > 0 ? "m1-rem-pos" : ((x.remain || 0) < 0 ? "m1-rem-neg" : "m1-rem-zero");
         var remHtml = x.remain != null
-          ? '<span class="fx-b" style="font-weight:700;color:'+remColor+'">'+fmtNum(x.remain)+'</span>'
-          : '<span style="color:var(--dim)">-</span>';
+          ? '<span class="fx-b m1-rem '+remCls+'">'+fmtNum(x.remain)+'</span>'
+          : '<span class="m1-dim">-</span>';
         var actHtml = "";
         if(x.isFuture){
           actHtml = '<button type="button" class="go sec fx-b quick-fill-btn" data-date="'+esc(x.date)+'">'+
@@ -454,7 +454,7 @@
         } else if(x.isSim){
           actHtml = '<span class="chip" style="--cc:#fbbf24;--cs:rgba(251,191,36,.12);--cl:rgba(251,191,36,.4)">บันทึกจำลอง</span>';
         } else {
-          actHtml = '<span style="color:var(--dim);font-size:.75rem;"><i class="fa-solid fa-circle-check" style="color:var(--green)"></i> บันทึกแล้ว</span>';
+          actHtml = '<span class="m1-dim075"><i class="fa-solid fa-circle-check m1-green"></i> บันทึกแล้ว</span>';
         }
         var trClass = x.isFuture ? "future-row" : (x.isSim ? "sim-row" : "");
         return '<tr class="'+trClass+'">'+
@@ -464,7 +464,7 @@
           '<td class="num">'+invHtml+'</td>'+
           '<td class="num hide-sm">'+othHtml+'</td>'+
           '<td class="num">'+remHtml+'</td>'+
-          '<td class="c-note"><span class="fx">'+(parsedNote.text ? esc(parsedNote.text) : '<span style="color:var(--dim)">-</span>')+'</span></td>'+
+          '<td class="c-note"><span class="fx">'+(parsedNote.text ? esc(parsedNote.text) : '<span class="m1-dim">-</span>')+'</span></td>'+
           '<td class="c-act">'+actHtml+'</td>'+
         '</tr>';
       }).join("");
@@ -609,7 +609,7 @@
   (function(){
     var t = "M1MSaving", html = "", i;
     for(i = 0; i < t.length; i++){
-      html += '<span class="fx-b"' + (i >= 3 ? ' style="color:#00ff9d"' : '') + '>' + t[i] + '</span>';
+      html += '<span class="fx-b' + (i >= 3 ? ' m1-logo-green' : '') + '">' + t[i] + '</span>';
     }
     document.getElementById("logo").innerHTML = html;
   })();
