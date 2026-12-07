@@ -161,7 +161,7 @@ function buildPie(id,labels,data,setter,old,legId){
   if(old)old.destroy();
   const chart=new Chart(ctx,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:PIE_COLORS.slice(0,data.length),borderColor:'#161b22',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,animation:false,cutout:'60%',plugins:{legend:{display:!legId}}}});
   setter(chart);
-  if(legId){const total=data.reduce((a,b)=>a+b,0)||1;const leg=document.getElementById(legId);if(leg)leg.innerHTML=labels.map((l,i)=>`<div class="flex items-center gap-1.5 py-0.5"><div class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${PIE_COLORS[i]||'#888'}"></div><span class="text-[10px] text-gray-300 fn truncate">${l}</span><span class="text-[10px] text-gray-500 ml-auto fn">${fmtN(data[i]/total*100,1)}%</span></div>`).join('');}
+  if(legId){const total=data.reduce((a,b)=>a+b,0)||1;const leg=document.getElementById(legId);if(leg)leg.innerHTML=labels.map((l,i)=>`<div class="flex items-center gap-1.5 py-0.5"><div class="w-2.5 h-2.5 rounded-full flex-shrink-0 ${PIE_COLORS[i] ? 'pie-bg-'+i : 'pie-bg-fallback'}"></div><span class="text-[10px] text-gray-300 fn truncate">${l}</span><span class="text-[10px] text-gray-500 ml-auto fn">${fmtN(data[i]/total*100,1)}%</span></div>`).join('');}
 }
 
 function renderUSWLTable(wl){

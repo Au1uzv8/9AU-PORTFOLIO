@@ -349,3 +349,11 @@
   }
 
 
+
+/* ── inline-style → class (2026-12-07) ── */
+.ea-section-head{font-weight:600;padding-bottom:12px;border-bottom:1px solid var(--border);color:var(--muted);}
+.ea-card-pad{padding-left:18px;}
+.ea-badge-mt{margin-top:6px;}
+.ea-muted{color:var(--muted);}
+.ea-mode-house{color:#D4A94A;}
+.ea-mode-other{color:#3FA796;}

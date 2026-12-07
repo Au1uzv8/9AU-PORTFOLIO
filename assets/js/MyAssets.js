@@ -690,11 +690,11 @@ function renderAllocPie(sum, usMarketTHB, fxEqTHB, fx, thaiMarketLive) {
   const urls = ['MyAssets_Thai.html','MyAssets_US.html','MyAssets_Forex.html','MyAssets.html'];
   leg.innerHTML = labels.map((l,i)=>`
     <a href="${urls[i]}" class="flex items-center gap-2 p-3 rounded-xl bg-[#0d1117] border border-[#30363d] hover:border-[${PIE_COLORS[i]}] transition cursor-pointer">
-      <div class="w-3 h-3 rounded-full flex-shrink-0" style="background:${PIE_COLORS[i]}"></div>
+      <div class="w-3 h-3 rounded-full flex-shrink-0 pie-bg-${i}"></div>
       <div>
         <div class="text-[10px] text-gray-400">${l}</div>
         <div class="text-sm font-bold text-white">${fmtN(data[i],0)} ฿</div>
-        <div class="text-[11px]" style="color:${PIE_COLORS[i]}">${fmtN(data[i]/total*100,1)}%</div>
+        <div class="text-[11px] pie-fg-${i}">${fmtN(data[i]/total*100,1)}%</div>
       </div>
     </a>`).join('');
 }

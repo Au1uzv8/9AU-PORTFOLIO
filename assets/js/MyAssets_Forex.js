@@ -142,11 +142,11 @@ function renderPieChart(terms){
   const leg=document.getElementById('forexPieLegend');
   leg.innerHTML=labels.map((l,i)=>`
     <div class="flex items-center gap-2 p-3 rounded-xl bg-[#0d1117] border border-[#30363d]">
-      <div class="w-3 h-3 rounded-full flex-shrink-0" style="background:${TERM_COLORS[i]}"></div>
+      <div class="w-3 h-3 rounded-full flex-shrink-0 term-bg-${i}"></div>
       <div>
         <div class="text-[10px] text-gray-400">${l}</div>
         <div class="text-sm font-bold text-white">$${fmtN(data[i])}</div>
-        <div class="text-[11px]" style="color:${TERM_COLORS[i]}">${fmtN(data[i]/total*100,1)}%</div>
+        <div class="text-[11px] term-fg-${i}">${fmtN(data[i]/total*100,1)}%</div>
       </div>
     </div>`).join('');
 }

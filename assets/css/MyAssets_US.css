@@ -21,3 +21,6 @@
       canvas { max-width: 100% !important; width: 100% !important; height: 160px !important; min-height: 160px !important; margin: 0 auto !important; display: block !important; }
     }
   
+
+/* ── inline-style → class (2026-12-07) ── */
+.us-donut192{width:192px;height:192px;}

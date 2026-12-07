@@ -16,6 +16,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/nav.css">
+  <link rel="stylesheet" href="assets/css/palette.css">
   <link rel="stylesheet" href="assets/css/MyAssets_US.css">
 </head>
 <body class="min-h-screen antialiased pb-16">
@@ -85,11 +86,11 @@
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
     <div class="cd rounded-2xl p-4 flex flex-col items-center justify-center">
       <div class="text-xs font-bold text-gray-400 uppercase mb-3 w-full text-left">สัดส่วนตามกลุ่ม</div>
-      <div class="relative h-48 w-48 flex justify-center items-center" style="width:192px;height:192px;"><canvas id="chartUSGroup" width="192" height="192"></canvas></div>
+      <div class="relative h-48 w-48 flex justify-center items-center us-donut192"><canvas id="chartUSGroup" width="192" height="192"></canvas></div>
     </div>
     <div class="cd rounded-2xl p-4 flex flex-col items-center justify-center">
       <div class="text-xs font-bold text-gray-400 uppercase mb-3 w-full text-left">สัดส่วนรายหุ้น</div>
-      <div class="relative h-48 w-48 flex justify-center items-center" style="width:192px;height:192px;"><canvas id="chartUSStock" width="192" height="192"></canvas></div>
+      <div class="relative h-48 w-48 flex justify-center items-center us-donut192"><canvas id="chartUSStock" width="192" height="192"></canvas></div>
       <div id="legendUSStock" class="mt-3 grid grid-cols-2 gap-1 w-full"></div>
     </div>
   </div>

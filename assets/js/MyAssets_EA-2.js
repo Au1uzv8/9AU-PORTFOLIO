@@ -85,7 +85,7 @@ function renderCardsAndCharts(list, activeMetric){
       <div class="card ${mc}">
         <div class="rank-badge-card">#${idx + 1}</div>
         <div>
-          <div class="card-top" style="padding-left: 18px;">
+          <div class="card-top ea-card-pad">
             <div>
               <div class="symbol">${e.symbol}</div>
               <div class="ea-name">${e.name}</div>
@@ -96,7 +96,7 @@ function renderCardsAndCharts(list, activeMetric){
               ${statusBadge}
             </div>
           </div>
-          <div class="badge-container" style="margin-top:6px;">
+          <div class="badge-container ea-badge-mt">
             ${capitalBadge}
             ${patternBadge}
           </div>
@@ -171,7 +171,7 @@ function renderGlobalComparisonAndRanking(list, activeMetric){
     return `
       <div class="rank-item">
         <span class="rank-index">${idx + 1}</span>
-        <span class="rank-name" style="color:${modeColor(e.mode)}">${e.symbol} <small style="color:var(--muted)">(${e.period_label})</small></span>
+        <span class="rank-name ea-mode-${e.mode === 'House Money' ? 'house' : 'other'}">${e.symbol} <small class="ea-muted">(${e.period_label})</small></span>
         <span class="rank-val">${getMetricValueString(e, activeMetric)}</span>
       </div>
     `;

@@ -27,3 +27,6 @@
   .tab-panel{display:none;}.tab-panel.active{display:block;}
   .ea-frame{width:100%;height:calc(100vh - 125px);min-height:640px;border:none;display:block;background:#0B0E14;}
   
+
+/* ── inline-style → class (2026-12-07) ── */
+.fx-w0{width:0%;}

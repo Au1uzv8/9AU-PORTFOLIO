@@ -48,17 +48,17 @@
     </div>
 
     <!-- Content (แสดงเมื่อเลือก Symbol) -->
-    <div id="content" style="display:none">
+    <div id="content" class="ipo-hidden">
 
       <!-- Symbol header + Auto-scan status -->
       <div class="sym-topbar">
-        <div class="sym-header" id="sym-header" style="margin-bottom:0;"></div>
+        <div class="sym-header ipo-sym-flush" id="sym-header"></div>
         <div class="scan-status-group">
           <span class="scan-pill" id="scan-pill">
             <span class="dot" id="scan-dot"></span>
             <span id="scan-pill-txt">หยุด</span>
           </span>
-          <span class="cd-pill" id="cd-pill" style="display:none">
+          <span class="cd-pill ipo-hidden" id="cd-pill">
             ถัดไป <span id="cd-txt">15:00</span>
           </span>
         </div>
@@ -71,7 +71,7 @@
       </div>
 
       <!-- Charts -->
-      <div class="card" style="padding:14px">
+      <div class="card ipo-card-pad">
         <div class="chart-stack">
           <div class="chart-box">
             <div class="chart-lbl">PRICE / FIBONACCI / IPO LEVEL</div>
@@ -92,7 +92,7 @@
       <div class="card">
         <div class="card-title">
           เงื่อนไข C1 – C6 (Buy on Dip · Fibonacci)
-          <span id="cond-ts" style="font-size:10px;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0;"></span>
+          <span id="cond-ts" class="ipo-cond-ts"></span>
         </div>
         <table class="cond-tbl" id="cond-tbl"></table>
       </div>
@@ -104,7 +104,7 @@
           <button class="btn-clear" onclick="clearLog()">ล้าง Log</button>
         </div>
         <div class="log-list" id="log-list">
-          <div class="log-row" id="log-empty" style="justify-content:center;color:var(--muted);">ยังไม่มีการแจ้งเตือน</div>
+          <div class="log-row ipo-log-empty" id="log-empty">ยังไม่มีการแจ้งเตือน</div>
         </div>
       </div>
 

@@ -1,0 +1,26 @@
+/* palette.css — สีชุดกราฟวงกลม/กราฟเส้นที่ JS เลือกตาม index (2026-12-07) */
+.pie-bg-0{background:#3b82f6;}
+.pie-bg-1{background:#10b981;}
+.pie-bg-2{background:#f59e0b;}
+.pie-bg-3{background:#a855f7;}
+.pie-bg-4{background:#ef4444;}
+.pie-bg-5{background:#06b6d4;}
+.pie-bg-6{background:#84cc16;}
+.pie-bg-7{background:#f97316;}
+.pie-bg-fallback{background:#888;}
+.pie-fg-0{color:#3b82f6;}
+.pie-fg-1{color:#10b981;}
+.pie-fg-2{color:#f59e0b;}
+.pie-fg-3{color:#a855f7;}
+.pie-fg-4{color:#ef4444;}
+.pie-fg-5{color:#06b6d4;}
+.pie-fg-6{color:#84cc16;}
+.pie-fg-7{color:#f97316;}
+.term-bg-0{background:#3b82f6;}
+.term-bg-1{background:#a855f7;}
+.term-bg-2{background:#f59e0b;}
+.term-bg-3{background:#10b981;}
+.term-fg-0{color:#3b82f6;}
+.term-fg-1{color:#a855f7;}
+.term-fg-2{color:#f59e0b;}
+.term-fg-3{color:#10b981;}

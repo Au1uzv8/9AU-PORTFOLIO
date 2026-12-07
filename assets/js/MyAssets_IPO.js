@@ -250,7 +250,7 @@ async function loadIPOList() {
     document.getElementById('sb-count').textContent = IPO_LIST.length + ' symbols';
   } catch (err) {
     setStatus('โหลด IPO List ไม่สำเร็จ: ' + err.message, true);
-    document.getElementById('sb-list').innerHTML = '<div class="no-ipo" style="color:#f87171;">โหลดไม่สำเร็จ กรุณา Refresh</div>';
+    document.getElementById('sb-list').innerHTML = '<div class="no-ipo ipo-err">โหลดไม่สำเร็จ กรุณา Refresh</div>';
   }
 }
 
@@ -372,7 +372,7 @@ async function selectTicker(ticker) {
   destroyCharts();
   setBanner('NONE', '…');
   document.getElementById('cond-tbl').innerHTML =
-    '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:18px;"><span class="sp"></span> กำลังโหลด…</td></tr>';
+    '<tr><td colspan="3" class="ipo-empty"><span class="sp"></span> กำลังโหลด…</td></tr>';
 
   let bars = BARS_CACHE[ticker] || null;
 
@@ -388,7 +388,7 @@ async function selectTicker(ticker) {
       saveState();
       renderSidebar();
       document.getElementById('cond-tbl').innerHTML =
-        `<tr><td colspan="3" style="color:var(--muted);padding:16px;">ข้อมูลน้อยเกินไป — ต้องการ ≥ ${need} แท่ง (มี ${bars.length} แท่ง)</td></tr>`;
+        `<tr><td colspan="3" class="ipo-empty-sm">ข้อมูลน้อยเกินไป — ต้องการ ≥ ${need} แท่ง (มี ${bars.length} แท่ง)</td></tr>`;
       setStatus(`${ticker}: ข้อมูลน้อยเกินไป (${bars.length} แท่ง)`, true);
       return;
     }
@@ -408,7 +408,7 @@ async function selectTicker(ticker) {
     saveState();
     renderSidebar();
     document.getElementById('cond-tbl').innerHTML =
-      `<tr><td colspan="3" style="color:#f87171;padding:16px;">${esc(err.message)}</td></tr>`;
+      `<tr><td colspan="3" class="ipo-err-cell">${esc(err.message)}</td></tr>`;
     setStatus(`${ticker}: ${err.message}`, true);
   }
 }
@@ -552,7 +552,7 @@ function notifyUser(ticker, level, msg) {
   row.className = 'log-row';
   row.innerHTML =
     `<span class="log-time">${now}</span>` +
-    `<span class="log-lv" style="color:${LV_COLORS[level]||'var(--muted)'}">${level}</span>` +
+    `<span class="log-lv ${LV_COLORS[level] ? 'ipo-lv-'+level.toLowerCase() : 'ipo-lv-fallback'}">${level}</span>` +
     `<span class="log-msg">${esc(ticker)} · ${esc(msg)}</span>`;
   logEl.prepend(row);
 
@@ -573,7 +573,7 @@ function beep() {
 
 function clearLog() {
   document.getElementById('log-list').innerHTML =
-    '<div class="log-row" id="log-empty" style="justify-content:center;color:var(--muted);">ยังไม่มีการแจ้งเตือน</div>';
+    '<div class="log-row ipo-log-empty" id="log-empty">ยังไม่มีการแจ้งเตือน</div>';
   Object.keys(TK_STATE).forEach(k => { TK_STATE[k].prevLevel = 'NONE'; });
   localStorage.removeItem(LS_KEY);
 }
@@ -690,7 +690,7 @@ function startCD() {
   if (CD_TIMER) clearInterval(CD_TIMER);
   const pill = document.getElementById('cd-pill');
   const txt  = document.getElementById('cd-txt');
-  pill.style.display = '';
+  pill.classList.remove('ipo-hidden');
   CD_TIMER = setInterval(() => {
     const diff = Math.max(0, NEXT_SCAN - Date.now());
     const m = String(Math.floor(diff / 60000)).padStart(2, '0');

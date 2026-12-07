@@ -25,3 +25,6 @@
       .cd { break-inside: avoid; page-break-inside: avoid; }
     }
   
+
+/* ── inline-style → class (2026-12-07) ── */
+.rd-svg{min-width:680px;max-width:100%;background:#0d1117;border-radius:12px;}
