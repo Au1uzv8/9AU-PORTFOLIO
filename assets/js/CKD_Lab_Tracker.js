@@ -5,39 +5,7 @@ function showErr(m){var b=E('errbar');if(b){b.style.display='block';b.textConten
 try{
 
 /* ========== 1. รายการตรวจ ========== */
-var LABS=[
-{k:'egfr',g:'A',dp:'med',th:'eGFR (EPI)',en:'eGFR (EPI)',u:'mL/min',min:60,max:null,dec:2,key:1,alias:['egfr','gfr']},
-{k:'cr',g:'A',dp:'med',th:'ครีเอตินีน',en:'Creatinine',u:'mg/dL',min:0.51,max:0.95,dec:2,key:1,alias:['creatinine','ครีเอตินีน']},
-{k:'bun',g:'A',dp:'med',th:'ยูเรียไนโตรเจน (BUN)',en:'Blood Urea Nitrogen',u:'mg/dL',min:6,max:20,dec:0,alias:['bun','urea']},
-{k:'acr',g:'A',dp:'med',th:'ไมโครอัลบูมินปัสสาวะ',en:'Urine Microalbumin',u:'mgA/gC',min:0,max:20,dec:0,key:1,alias:['microalbumin','a/c ratio','acr']},
-{k:'uric',g:'A',dp:'med',th:'กรดยูริก',en:'Uric acid',u:'mg/dL',min:3,max:7,dec:1,alias:['uric','ยูริก']},
-{k:'k',g:'B',dp:'med',th:'โพแทสเซียม',en:'Potassium',u:'mmol/L',min:3.5,max:5.1,dec:2,key:1,alias:['potassium','โพแทสเซียม']},
-{k:'na',g:'B',dp:'med',th:'โซเดียม',en:'Sodium',u:'mmol/L',min:135,max:145,dec:0,alias:['sodium','โซเดียม']},
-{k:'p',g:'B',dp:'med',th:'ฟอสฟอรัส',en:'Phosphorus',u:'mg/dL',min:2.5,max:4.5,dec:2,alias:['phosphorus','phosphate']},
-{k:'ca',g:'B',dp:'med',th:'แคลเซียม',en:'Calcium',u:'mg/dL',min:8.6,max:10.3,dec:2,alias:['calcium']},
-{k:'hco3',g:'B',dp:'med',th:'ไบคาร์บอเนต',en:'Bicarbonate',u:'mmol/L',min:22,max:29,dec:0,alias:['bicarbonate','hco3']},
-{k:'hb',g:'C',dp:'med',th:'ฮีโมโกลบิน',en:'Hemoglobin',u:'g/dL',min:11,max:16,dec:1,alias:['hemoglobin']},
-{k:'alb',g:'C',dp:'med',th:'อัลบูมินในเลือด',en:'Serum Albumin',u:'g/dL',min:3.5,max:5.2,dec:1,alias:['serum albumin']},
-{k:'fbs',g:'C',dp:'med',th:'น้ำตาลหลังอดอาหาร',en:'Fasting Blood Sugar',u:'mg/dL',min:70,max:110,dec:0,alias:['fbs','glucose']},
-{k:'a1c',g:'C',dp:'med',th:'น้ำตาลสะสม HbA1c',en:'HbA1c',u:'%',min:null,max:7,dec:1,key:1,alias:['hba1c','a1c']},
-{k:'chol',g:'C',dp:'med',th:'คอเลสเตอรอล',en:'Cholesterol',u:'mg/dL',min:null,max:200,dec:0,alias:['cholesterol']},
-{k:'tg',g:'C',dp:'med',th:'ไตรกลีเซอไรด์',en:'Triglyceride',u:'mg/dL',min:null,max:150,dec:0,alias:['triglyceride']},
-{k:'hdl',g:'C',dp:'med',th:'ไขมันดี HDL',en:'HDL',u:'mg/dL',min:40,max:null,dec:0,alias:['hdl']},
-{k:'ldl',g:'C',dp:'med',th:'ไขมันเลว LDL',en:'LDL',u:'mg/dL',min:null,max:100,dec:0,alias:['ldl']},
-{k:'upro',g:'C',dp:'med',th:'โปรตีนในปัสสาวะ',en:'Urine Protein',u:'+',min:null,max:0,dec:0,alias:['urine protein']},
-{k:'uph',g:'C',dp:'med',th:'ความเป็นกรดปัสสาวะ',en:'Urine pH',u:'',min:5,max:8,dec:1,alias:['ph']},
-{k:'usg',g:'C',dp:'med',th:'ความถ่วงจำเพาะปัสสาวะ',en:'Specific Gravity',u:'',min:1.003,max:1.03,dec:3,alias:['specific gravity']},
-{k:'iop_od',g:'D',dp:'eye',th:'ความดันลูกตา ตาขวา (OD)',en:'Eye Pressure Right (OD)',u:'mmHg',min:10,max:21,dec:1,ekey:1,alias:['iop od','iop right']},
-{k:'iop_os',g:'D',dp:'eye',th:'ความดันลูกตา ตาซ้าย (OS)',en:'Eye Pressure Left (OS)',u:'mmHg',min:10,max:21,dec:1,ekey:1,alias:['iop os','iop left']},
-{k:'cdr_od',g:'D',dp:'eye',th:'สัดส่วนขั้วประสาทตา ขวา (CDR OD)',en:'Cup/Disc Ratio Right',u:'',min:null,max:0.6,dec:2,ekey:1,alias:['cdr od','c/d od']},
-{k:'cdr_os',g:'D',dp:'eye',th:'สัดส่วนขั้วประสาทตา ซ้าย (CDR OS)',en:'Cup/Disc Ratio Left',u:'',min:null,max:0.6,dec:2,ekey:1,alias:['cdr os','c/d os']},
-{k:'rnfl_od',g:'E',dp:'eye',th:'ความหนาเส้นประสาทตา ขวา (OCT RNFL)',en:'OCT RNFL Right',u:'um',min:80,max:null,dec:0,alias:['rnfl od']},
-{k:'rnfl_os',g:'E',dp:'eye',th:'ความหนาเส้นประสาทตา ซ้าย (OCT RNFL)',en:'OCT RNFL Left',u:'um',min:80,max:null,dec:0,alias:['rnfl os']},
-{k:'vf_od',g:'E',dp:'eye',th:'ลานสายตา ขวา (VF MD)',en:'Visual Field MD Right',u:'dB',min:-6,max:null,dec:1,alias:['vf md od']},
-{k:'vf_os',g:'E',dp:'eye',th:'ลานสายตา ซ้าย (VF MD)',en:'Visual Field MD Left',u:'dB',min:-6,max:null,dec:1,alias:['vf md os']},
-{k:'va_od',g:'E',dp:'eye',th:'ระดับสายตา ขวา (VA)',en:'Visual Acuity Right',u:'',min:0.5,max:null,dec:2,alias:['va od']},
-{k:'va_os',g:'E',dp:'eye',th:'ระดับสายตา ซ้าย (VA)',en:'Visual Acuity Left',u:'',min:0.5,max:null,dec:2,alias:['va os']},
-{k:'dr',g:'F',dp:'eye',th:'ระดับเบาหวานขึ้นจอตา (DR)',en:'Diabetic Retinopathy Stage',u:'0-4',min:null,max:0,dec:0,alias:['dr stage']}];
+var LABS = window.CKD_DATA.LABS;
 /* Fixed priority requested for the important LAB cards and history. */
 var KEY_LAB_ORDER=['k','na','egfr','cr','bun','acr','p'];
 for(var ko=0;ko<KEY_LAB_ORDER.length;ko++){for(var kl=0;kl<LABS.length;kl++){if(LABS[kl].k===KEY_LAB_ORDER[ko]){LABS[kl].key=1;LABS[kl].displayOrder=ko;LABS[kl].g='K';}}}
@@ -72,27 +40,7 @@ var SLOTS=[{k:'morning',th:'เช้า',en:'Morning'},{k:'noon',th:'กลา�
 var SCENARIO_DATA=[],SHEET_SCENARIO_DATA=[];
 
 /* ========== 2. คำแนะนำ ========== */
-var ADV={
-egfr:{lo:{th:'การกรองของไตลดลง ลดโปรตีนเหลือราว 0.6 ถึง 0.8 กรัมต่อน้ำหนักตัว 1 กิโลกรัมต่อวัน เน้นไข่ขาวและปลา งดอาหารเสริมและยาแก้ปวดกลุ่ม NSAIDs เด็ดขาด',en:'Kidney filtration declining. Limit protein to 0.6-0.8 g/kg/day and avoid NSAIDs.'}},
-cr:{hi:{th:'ของเสียจากกล้ามเนื้อคั่ง ดื่มน้ำตามที่แพทย์กำหนด เลี่ยงอาหารโปรตีนสูงมื้อใหญ่',en:'Creatinine high. Keep fluid as prescribed, avoid large high-protein meals.'}},
-bun:{hi:{th:'ของเสียไนโตรเจนสูง ลดเนื้อสัตว์แปรรูป เครื่องในสัตว์ และน้ำซุปกระดูก',en:'High nitrogen waste. Cut processed meat, organ meat and bone broth.'}},
-acr:{hi:{th:'มีโปรตีนรั่วในปัสสาวะมาก คุมความดันให้ต่ำกว่า 130/80 ลดโซเดียมให้ต่ำกว่า 2000 มิลลิกรัมต่อวัน ห้ามหยุดยาเอง',en:'Significant proteinuria. Keep BP below 130/80, sodium under 2000 mg/day.'}},
-uric:{hi:{th:'กรดยูริกสูง เลี่ยงเครื่องในสัตว์ ยอดผัก สัตว์ปีก และน้ำหวานฟรุกโตส',en:'High uric acid. Avoid organ meat, young shoots and fructose drinks.'}},
-k:{hi:{th:'โพแทสเซียมสูง อันตรายต่อหัวใจ งดกล้วย ส้ม มะละกอ ทุเรียน มะเขือเทศ ผักใบเขียวเข้ม น้ำผลไม้ และเกลือลดโซเดียม',en:'High potassium is dangerous. Avoid banana, orange, papaya, durian, tomato, dark greens and low-sodium salt.'}},
-na:{lo:{th:'โซเดียมต่ำ มักเกิดจากดื่มน้ำมากเกินไป จำกัดน้ำตามแผน และชั่งน้ำหนักทุกเช้า',en:'Low sodium often from excess fluid. Restrict fluid and weigh daily.'}},
-p:{hi:{th:'ฟอสฟอรัสสูง ทำให้คันและกระดูกบาง เลี่ยงนม ชีส ถั่ว เมล็ดพืช น้ำอัดลมสีดำ กินยาจับฟอสเฟตพร้อมมื้ออาหาร',en:'High phosphorus causes itching and bone loss. Avoid dairy, nuts, seeds and cola.'}},
-a1c:{hi:{th:'น้ำตาลสะสมสูงกว่าเป้า เป็นตัวเร่งทั้งไตเสื่อมและเบาหวานขึ้นจอตาพร้อมกัน ควรทบทวนยาเบาหวานกับแพทย์ เพราะยาบางตัวต้องลดขนาดเมื่อไตเสื่อม',en:'HbA1c above target accelerates both kidney decline and retinopathy. Review diabetes medication.'}},
-iop_od:{hi:{th:'ความดันลูกตาขวาสูงเกิน 21 mmHg เสี่ยงทำลายขั้วประสาทตาถาวร ห้ามขาดยาหยอดแม้แต่ครั้งเดียว และแจ้งจักษุแพทย์',en:'Right eye pressure above 21 mmHg. Never miss eye drops and inform your ophthalmologist.'}},
-iop_os:{hi:{th:'ความดันลูกตาซ้ายสูงเกิน 21 mmHg เสี่ยงทำลายขั้วประสาทตาถาวร ห้ามขาดยาหยอดแม้แต่ครั้งเดียว และแจ้งจักษุแพทย์',en:'Left eye pressure above 21 mmHg. Never miss eye drops and inform your ophthalmologist.'}},
-cdr_od:{hi:{th:'ขั้วประสาทตาขวากว้างกว่าเกณฑ์ บ่งชี้การลุกลามของต้อหิน ควรตรวจลานสายตาตามนัดอย่างเคร่งครัด',en:'Right cup/disc ratio above target suggests glaucoma progression.'}},
-cdr_os:{hi:{th:'ขั้วประสาทตาซ้ายกว้างกว่าเกณฑ์ บ่งชี้การลุกลามของต้อหิน ควรตรวจลานสายตาตามนัดอย่างเคร่งครัด',en:'Left cup/disc ratio above target suggests glaucoma progression.'}},
-rnfl_od:{lo:{th:'เส้นประสาทตาขวาบางลง เป็นความเสียหายที่ย้อนกลับไม่ได้ เป้าหมายคือคุมความดันตาไม่ให้บางลงอีก',en:'Right nerve fibre layer thinning is irreversible. Focus on pressure control.'}},
-rnfl_os:{lo:{th:'เส้นประสาทตาซ้ายบางลง เป็นความเสียหายที่ย้อนกลับไม่ได้ เป้าหมายคือคุมความดันตาไม่ให้บางลงอีก',en:'Left nerve fibre layer thinning is irreversible. Focus on pressure control.'}},
-vf_od:{lo:{th:'ลานสายตาขวาแคบลง ระวังการเดินชนสิ่งกีดขวางด้านข้าง จัดบ้านให้โล่งและมีแสงสว่างพอ',en:'Right visual field narrowing. Keep the home clear and well lit.'}},
-vf_os:{lo:{th:'ลานสายตาซ้ายแคบลง ระวังการเดินชนสิ่งกีดขวางด้านข้าง จัดบ้านให้โล่งและมีแสงสว่างพอ',en:'Left visual field narrowing. Keep the home clear and well lit.'}},
-va_od:{lo:{th:'ระดับการมองเห็นตาขวาลดลง ควรแจ้งจักษุแพทย์และตรวจประเมินแว่นใหม่',en:'Right visual acuity reduced. Inform your ophthalmologist.'}},
-va_os:{lo:{th:'ระดับการมองเห็นตาซ้ายลดลง ควรแจ้งจักษุแพทย์และตรวจประเมินแว่นใหม่',en:'Left visual acuity reduced. Inform your ophthalmologist.'}},
-dr:{hi:{th:'พบเบาหวานขึ้นจอตา ต้องคุมน้ำตาลและความดันให้เข้าเป้าอย่างเคร่งครัด และตรวจตาตามนัดทุกครั้ง',en:'Diabetic retinopathy present. Strict glucose and BP control, never miss eye follow-up.'}}};
+var ADV = window.CKD_DATA.ADV;
 
 /* ========== 3. ข้อความสองภาษา ========== */
 var I18N={th:{appName:'Health Tracker',appSub:'ผู้ช่วยติดตามสุขภาพโรคไตเรื้อรังและจักษุ',navDash:'แดชบอร์ด',navDaily:'บันทึกรายวัน',navHist:'ประวัติย้อนหลัง',navAdd:'กรอกผลตรวจ',navOcr:'อัปโหลดรูป (OCR)',navData:'ข้อมูล/สำรอง',riskSpecial:'เฝ้าระวังพิเศษ',riskWatch:'เฝ้าระวัง',riskNormal:'ปกติ',careLatest:'การรักษาทั่วไป / เหตุการณ์ล่าสุด',
