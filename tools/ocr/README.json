@@ -1,0 +1,63 @@
+{
+  "tool": "dsh-ocr-openthai",
+  "purpose": "OCR ภาษาไทย/อังกฤษบนเครื่อง lokal สำหรับสลิปและเอกสาร",
+  "installed": "2026-12-06",
+  "root": "D:\\#DEV_BOT\\DSH\\DSH-Tools\\ocr",
+  "model": {
+    "name": "iapp/OpenThai2.2-OCR-Text-20261127",
+    "type": "onnx-cpu",
+    "license": "Apache-2.0",
+    "files": ["det.onnx", "rec.onnx", "rec2.onnx", "judge9.onnx", "dewarp/dewarp_mask.onnx", "runtime/"],
+    "size_mb": 16.9,
+    "params": "2.02M"
+  },
+  "runtime": {
+    "backend": "openvino",
+    "backend_version": "2026.5.0",
+    "fallback_backend": "onnxruntime",
+    "fallback_status": "unavailable",
+    "fallback_reason": "DLL initialization failed (0xC0000005 / init routine)",
+    "python": "3.12.14",
+    "python_exe": "D:\\DSH-HOME\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe",
+    "libraries": {
+      "opencv-python-headless": "5.1.0.95",
+      "pyclipper": "1.4.0",
+      "numpy": "2.5.5",
+      "onnxruntime": "1.23.2"
+    },
+    "path_prepend": ["pylibs", "models/OpenThai2.2-OCR-Text"],
+    "env": {"OPENVINO_TELEMETRY_DISABLED": "1"},
+    "threads": 1
+  },
+  "entrypoints": {
+    "single_image": "test_ocr.py <image>",
+    "batch": "ocr_batch.py",
+    "installer": "install_wheels.py <target> <pkgs...>",
+    "model_download": "download_model.py"
+  },
+  "measured_2026_12_06": {
+    "images": 17,
+    "image_size": "720x1640",
+    "total_seconds": 44.26,
+    "avg_seconds_per_image": 2.6,
+    "lines_per_image": [40, 45],
+    "avg_confidence": [0.956, 0.972],
+    "lines_below_0.80": 0,
+    "share_number_match": "42/42"
+  },
+  "limits": [
+    "handwriting not supported (score 10.3)",
+    "no table/Markdown structure",
+    "Thai Buddhist-era dates and Thai digits must be normalised by parser",
+    "tall phone screenshots cost ~2.6s (A4 pages benchmark ~0.4s)"
+  ],
+  "known_issues": [
+    {"issue": "pip install PermissionError", "cause": "sandbox blocks temp writes", "workaround": "install_wheels.py"},
+    {"issue": "overwriting existing .pyd denied", "cause": "sandbox denies modifying executables", "workaround": "install into fresh directory"},
+    {"issue": "openvino telemetry warning", "cause": "AppData write denied", "workaround": "harmless"}
+  ],
+  "outputs": {
+    "raw_text_dir": "9AU-PORTFOLIO/Dime_Slip/KB/ocr_raw",
+    "quality_report": "9AU-PORTFOLIO/Dime_Slip/KB/ocr_raw/_ocr_quality.json"
+  }
+}

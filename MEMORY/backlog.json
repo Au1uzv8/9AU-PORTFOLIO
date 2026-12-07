@@ -95,7 +95,7 @@
     {
       "id": "O1",
       "status": "OPEN",
-      "title": "Parser 4 ประเภท + ด่าน REJECT",
+      "title": "ด่าน REJECT 'รอจับคู่'",
       "need_confirm": false,
       "note": "parser แยก BUY/SELL/DIVIDEND/WHT/FEE + CANCELLED ได้แล้ว เหลือด่าน REJECT รอจับคู่"
     },
@@ -121,25 +121,11 @@
       "note": "มีแค่ review_log.jsonl ในเครื่อง ยังไม่มี audit ฝั่งเซิร์ฟเวอร์"
     },
     {
-      "id": "O6",
-      "status": "OPEN",
-      "title": "ลบชีตเก่า MyAssets_HolyShit",
-      "need_confirm": true,
-      "note": "agent ไม่มีสิทธิ์ Google Drive ต้องให้ผู้ใช้ลบเอง"
-    },
-    {
       "id": "O7",
       "status": "OPEN",
       "title": "Backfill SNAPSHOT ย้อนหลัง",
       "need_confirm": true,
-      "note": "SNAPSHOT 66 แถว ต้องคำนวณราคา/FX ย้อนหลังต่อวัน"
-    },
-    {
-      "id": "O8",
-      "status": "OPEN",
-      "title": "สคริปต์ OCR + KB ขึ้น git",
-      "need_confirm": true,
-      "note": "DSH-Tools/ocr อยู่นอก repo · Dime_Slip ถูก gitignore"
+      "note": "เลือก B · US-only พร้อม apply หลัง deploy V9.7.2 · TH ย้อนหลังไม่ตรง TRADES จึงยังไม่แตะ"
     },
     {
       "id": "C1",
@@ -206,6 +192,18 @@
       "status": "DONE",
       "title": "ลบ .verify-playwright 36.6 MB",
       "evidence": "193 files deleted 2026-12-07"
+    },
+    {
+      "id": "D16",
+      "status": "DONE",
+      "title": "ลบชีตเก่า MyAssets_HolyShit",
+      "evidence": "ผู้ใช้ลบ 2026-12-07"
+    },
+    {
+      "id": "D17",
+      "status": "DONE",
+      "title": "สำเนาสคริปต์ OCR ขึ้น git",
+      "evidence": "tools/ocr 13 ไฟล์"
     }
   ]
 }
