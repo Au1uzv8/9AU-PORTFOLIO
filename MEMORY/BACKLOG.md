@@ -44,12 +44,12 @@
 | D21 | ด่าน REJECT "รอจับคู่" | `slip_scan.py` ปฏิเสธสลิปสถานะรอจับคู่ + ทดสอบ parse ผ่าน |
 | D22 | รองรับ screenshot หน้ารายการหลายแถว | ทดสอบ 86488_0.jpg: OCR 41 บรรทัด → parse 7 รายการ (FILLED 3 / CANCELLED 4) |
 | D23 | ยืนยันรูปแบบไฟล์ Folder Dime | PNG · 1 ไฟล์ = 1 รายการ · FX receipt ได้ 0 rows (NO_ROWS ปลอดภัย) |
+| D24 | ชีต AUDIT + auditAdd/List/Delete deploy | 9.7.4 · ทดสอบเพิ่ม/อ่าน/ลบผ่าน · slip_review เรียก auditAdd |
 
 ## 2) OPEN
 
 | ID | งาน | รายละเอียด | ต้องยืนยัน |
 |---|---|---|---|
-| O4 | Audit log ถาวรฝั่งเซิร์ฟเวอร์ | เลือกทำจริง · โค้ด V9.7.4 (ชีต AUDIT + auditAdd/List/Delete) พร้อม · รอ deploy | ใช่ |
 | O10 | วันที่ `THAI_TRADES` คลาดจาก Dime | เทียบทีละไม้แล้วใน `MEMORY/2026-12-07_THAI_TRADE_RECON.md` · วันที่คลาด 4 แถว · ราคา IVL คลาด 1 แถว · ขาด ONEE/DMT 2 แถว | ใช่ |
 
 ## 3) CLOSED (ปิดด้วยการตัดสินใจ)

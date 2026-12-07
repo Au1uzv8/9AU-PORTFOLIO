@@ -93,13 +93,6 @@
       "evidence": "folder not found"
     },
     {
-      "id": "O4",
-      "status": "OPEN",
-      "title": "Audit log ถาวรฝั่งเซิร์ฟเวอร์",
-      "need_confirm": false,
-      "note": "มีแค่ review_log.jsonl ในเครื่อง ยังไม่มี audit ฝั่งเซิร์ฟเวอร์"
-    },
-    {
       "id": "C1",
       "status": "CLOSED",
       "title": "UI Upload Slip บนมือถือ",
@@ -231,6 +224,12 @@
       "status": "DONE",
       "title": "ยืนยันรูปแบบไฟล์ Folder Dime",
       "evidence": "PNG 1:1 · FX receipt 0 rows"
+    },
+    {
+      "id": "D24",
+      "status": "DONE",
+      "title": "AUDIT sheet + actions deploy",
+      "evidence": "9.7.4 auditAdd/List/Delete tested"
     }
   ]
 }

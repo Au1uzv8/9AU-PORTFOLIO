@@ -1,7 +1,7 @@
 # PORTFOLIO_DB V9.7.4 — Release Note
 
 วันที่: 2026-12-07
-สถานะ: โค้ดพร้อม · **รอ deploy**
+สถานะ: **deploy แล้ว** (2026-12-07 · `?action=version` = 9.7.4 · ทดสอบ auditAdd/List/Delete ผ่าน)
 
 ## สิ่งที่เปลี่ยน
 
