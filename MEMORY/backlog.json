@@ -1,38 +1,211 @@
 {
   "updated": "2026-12-07",
   "source": "MEMORY/BACKLOG.md",
-  "states": ["DONE", "OPEN", "CLOSED", "DROPPED"],
+  "states": [
+    "DONE",
+    "OPEN",
+    "CLOSED",
+    "DROPPED"
+  ],
   "items": [
-    {"id": "D1", "status": "DONE", "title": "แยก CSS/JS 17 หน้าไป assets/", "evidence": "32ba00b"},
-    {"id": "D2", "status": "DONE", "title": "Fee engine + FIFO US/TH ตรง Dime", "evidence": "BE 9.6.1"},
-    {"id": "D3", "status": "DONE", "title": "OCR OpenThai 2.2.1 + วัด 229 ฟิลด์", "evidence": "100% normalized"},
-    {"id": "D4", "status": "DONE", "title": "SLIP pipeline + Memory + SITE_MAP", "evidence": "2a1586f"},
-    {"id": "D5", "status": "DONE", "title": "nav แหล่งเดียว 7 หน้า main", "evidence": "c0dec0a"},
-    {"id": "D6", "status": "DONE", "title": "วัด CSS ซ้ำ — ไม่คุ้ม dedupe เต็ม", "evidence": "128 KB / 4.7%"},
-    {"id": "D7", "status": "DONE", "title": "inline style 207 → class", "evidence": "a534fcd..85142b1"},
-    {"id": "D8", "status": "DONE", "title": "แยก data CKD + Analysis", "evidence": "assets/data"},
-    {"id": "D9", "status": "DONE", "title": "ย้าย CODE-GS เวอร์ชันเก่า", "evidence": "3a097b6"},
-    {"id": "D10", "status": "DONE", "title": "แก้ข้อมูลตามสลิป QQQ/ไม้ฟรี", "evidence": "fee 10.35 · free 3"},
-    {"id": "D11", "status": "DONE", "title": "README รู้จัก HolyShit", "evidence": "15 refs"},
-    {"id": "D12", "status": "DONE", "title": "PriceSync + REALTIME ราคาสด", "evidence": "PriceSync.gs"},
-    {"id": "D13", "status": "DONE", "title": "BE เก่า AKfycbzG2N9 เลิกใช้", "evidence": "README"},
-    {"id": "D14", "status": "DONE", "title": "clone ที่ 2 ถูกลบ", "evidence": "folder not found"},
-    {"id": "O1", "status": "OPEN", "title": "Parser 4 ประเภท + ด่าน REJECT", "need_confirm": false},
-    {"id": "O2", "status": "OPEN", "title": "ทดสอบ dewarp ภาพเอียง", "need_confirm": false},
-    {"id": "O3", "status": "OPEN", "title": "ทดสอบตัวเลขไทย ๐–๙", "need_confirm": false},
-    {"id": "O4", "status": "OPEN", "title": "Audit log ถาวรฝั่งเซิร์ฟเวอร์", "need_confirm": false},
-    {"id": "O5", "status": "OPEN", "title": "ลบ .verify-playwright 36.6 MB", "need_confirm": false},
-    {"id": "O6", "status": "OPEN", "title": "ลบชีตเก่า MyAssets_HolyShit", "need_confirm": true},
-    {"id": "O7", "status": "OPEN", "title": "Backfill SNAPSHOT ย้อนหลัง", "need_confirm": true},
-    {"id": "O8", "status": "OPEN", "title": "สคริปต์ OCR + KB ขึ้น git", "need_confirm": true},
-    {"id": "C1", "status": "CLOSED", "title": "UI Upload Slip บนมือถือ", "decision": "ปิดประเด็นแล้วใน Session ก่อน ห้ามเปิดใหม่โดยไม่ถาม", "date": "2026-12-07"},
-    {"id": "C2", "status": "CLOSED", "title": "ไม่เพิ่มหน้าใหม่ให้ตรวจสลิป", "decision": "ใช้ปุ่มบนหน้า Thai/US", "date": "2026-12-07"},
-    {"id": "C3", "status": "CLOSED", "title": "ไม่ย้าย ForexDoc", "decision": "File-Manager ใช้เป็น repository", "date": "2026-12-07"},
-    {"id": "C4", "status": "CLOSED", "title": "inline 13 จุดคงไว้", "decision": "ค่าคำนวณสด", "date": "2026-12-07"},
-    {"id": "C5", "status": "CLOSED", "title": "ไม่ทำ dedupe CSS เต็ม", "decision": "เสี่ยง cascade", "date": "2026-12-07"},
-    {"id": "C6", "status": "CLOSED", "title": "QQQI 6.96 คือ gross", "decision": "WHT 1.04 net 5.92", "date": "2026-12-07"},
-    {"id": "X1", "status": "DROPPED", "title": "หน้า MyAssets_Task.html แยก", "reason": "ยุบเข้า README"},
-    {"id": "X2", "status": "DROPPED", "title": "merge clone ที่ 2", "reason": "โฟลเดอร์ถูกลบ"},
-    {"id": "X3", "status": "DROPPED", "title": "ส่งสรุป P1–P3 เข้า Telegram", "reason": "ไม่มี P1–P3"}
+    {
+      "id": "D1",
+      "status": "DONE",
+      "title": "แยก CSS/JS 17 หน้าไป assets/",
+      "evidence": "32ba00b"
+    },
+    {
+      "id": "D2",
+      "status": "DONE",
+      "title": "Fee engine + FIFO US/TH ตรง Dime",
+      "evidence": "BE 9.6.1"
+    },
+    {
+      "id": "D3",
+      "status": "DONE",
+      "title": "OCR OpenThai 2.2.1 + วัด 229 ฟิลด์",
+      "evidence": "100% normalized"
+    },
+    {
+      "id": "D4",
+      "status": "DONE",
+      "title": "SLIP pipeline + Memory + SITE_MAP",
+      "evidence": "2a1586f"
+    },
+    {
+      "id": "D5",
+      "status": "DONE",
+      "title": "nav แหล่งเดียว 7 หน้า main",
+      "evidence": "c0dec0a"
+    },
+    {
+      "id": "D6",
+      "status": "DONE",
+      "title": "วัด CSS ซ้ำ — ไม่คุ้ม dedupe เต็ม",
+      "evidence": "128 KB / 4.7%"
+    },
+    {
+      "id": "D7",
+      "status": "DONE",
+      "title": "inline style 207 → class",
+      "evidence": "a534fcd..85142b1"
+    },
+    {
+      "id": "D8",
+      "status": "DONE",
+      "title": "แยก data CKD + Analysis",
+      "evidence": "assets/data"
+    },
+    {
+      "id": "D9",
+      "status": "DONE",
+      "title": "ย้าย CODE-GS เวอร์ชันเก่า",
+      "evidence": "3a097b6"
+    },
+    {
+      "id": "D10",
+      "status": "DONE",
+      "title": "แก้ข้อมูลตามสลิป QQQ/ไม้ฟรี",
+      "evidence": "fee 10.35 · free 3"
+    },
+    {
+      "id": "D11",
+      "status": "DONE",
+      "title": "README รู้จัก HolyShit",
+      "evidence": "15 refs"
+    },
+    {
+      "id": "D12",
+      "status": "DONE",
+      "title": "PriceSync + REALTIME ราคาสด",
+      "evidence": "PriceSync.gs"
+    },
+    {
+      "id": "D13",
+      "status": "DONE",
+      "title": "BE เก่า AKfycbzG2N9 เลิกใช้",
+      "evidence": "README"
+    },
+    {
+      "id": "D14",
+      "status": "DONE",
+      "title": "clone ที่ 2 ถูกลบ",
+      "evidence": "folder not found"
+    },
+    {
+      "id": "O1",
+      "status": "OPEN",
+      "title": "Parser 4 ประเภท + ด่าน REJECT",
+      "need_confirm": false,
+      "note": "parser แยก BUY/SELL/DIVIDEND/WHT/FEE + CANCELLED ได้แล้ว เหลือด่าน REJECT รอจับคู่"
+    },
+    {
+      "id": "O2",
+      "status": "OPEN",
+      "title": "ทดสอบ dewarp ภาพเอียง",
+      "need_confirm": false,
+      "note": "โมเดลมี dewarp แต่ยังไม่ทดสอบภาพเอียง"
+    },
+    {
+      "id": "O3",
+      "status": "OPEN",
+      "title": "ทดสอบตัวเลขไทย ๐–๙",
+      "need_confirm": false,
+      "note": "ยังไม่มีชุดทดสอบเลขไทย ๐–๙"
+    },
+    {
+      "id": "O4",
+      "status": "OPEN",
+      "title": "Audit log ถาวรฝั่งเซิร์ฟเวอร์",
+      "need_confirm": false,
+      "note": "มีแค่ review_log.jsonl ในเครื่อง ยังไม่มี audit ฝั่งเซิร์ฟเวอร์"
+    },
+    {
+      "id": "O6",
+      "status": "OPEN",
+      "title": "ลบชีตเก่า MyAssets_HolyShit",
+      "need_confirm": true,
+      "note": "agent ไม่มีสิทธิ์ Google Drive ต้องให้ผู้ใช้ลบเอง"
+    },
+    {
+      "id": "O7",
+      "status": "OPEN",
+      "title": "Backfill SNAPSHOT ย้อนหลัง",
+      "need_confirm": true,
+      "note": "SNAPSHOT 66 แถว ต้องคำนวณราคา/FX ย้อนหลังต่อวัน"
+    },
+    {
+      "id": "O8",
+      "status": "OPEN",
+      "title": "สคริปต์ OCR + KB ขึ้น git",
+      "need_confirm": true,
+      "note": "DSH-Tools/ocr อยู่นอก repo · Dime_Slip ถูก gitignore"
+    },
+    {
+      "id": "C1",
+      "status": "CLOSED",
+      "title": "UI Upload Slip บนมือถือ",
+      "decision": "ปิดประเด็นแล้วใน Session ก่อน ห้ามเปิดใหม่โดยไม่ถาม",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "C2",
+      "status": "CLOSED",
+      "title": "ไม่เพิ่มหน้าใหม่ให้ตรวจสลิป",
+      "decision": "ใช้ปุ่มบนหน้า Thai/US",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "C3",
+      "status": "CLOSED",
+      "title": "ไม่ย้าย ForexDoc",
+      "decision": "File-Manager ใช้เป็น repository",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "C4",
+      "status": "CLOSED",
+      "title": "inline 13 จุดคงไว้",
+      "decision": "ค่าคำนวณสด",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "C5",
+      "status": "CLOSED",
+      "title": "ไม่ทำ dedupe CSS เต็ม",
+      "decision": "เสี่ยง cascade",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "C6",
+      "status": "CLOSED",
+      "title": "QQQI 6.96 คือ gross",
+      "decision": "WHT 1.04 net 5.92",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "X1",
+      "status": "DROPPED",
+      "title": "หน้า MyAssets_Task.html แยก",
+      "reason": "ยุบเข้า README"
+    },
+    {
+      "id": "X2",
+      "status": "DROPPED",
+      "title": "merge clone ที่ 2",
+      "reason": "โฟลเดอร์ถูกลบ"
+    },
+    {
+      "id": "X3",
+      "status": "DROPPED",
+      "title": "ส่งสรุป P1–P3 เข้า Telegram",
+      "reason": "ไม่มี P1–P3"
+    },
+    {
+      "id": "D15",
+      "status": "DONE",
+      "title": "ลบ .verify-playwright 36.6 MB",
+      "evidence": "193 files deleted 2026-12-07"
+    }
   ]
 }
