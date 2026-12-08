@@ -292,6 +292,12 @@
       "status": "DONE",
       "title": "P2.2 slip_scan gate",
       "evidence": "DONE_NOT_TICKED/CANCELLED/PARTIAL/OVER_FILL"
+    },
+    {
+      "id": "O20",
+      "status": "OPEN",
+      "title": "TELEGRAM_LOG + listTelegramLog",
+      "note": "ทำพร้อม P5"
     }
   ]
 }

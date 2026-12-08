@@ -59,6 +59,7 @@
 | O12 | action `dayTradeStats` (PF / win rate / expectancy / maxDD) | อนุมัติแล้ว · แยกสถิติ MODE=PAPER | Session เทคนิค |
 | O13 | บรรทัดวงเงินเสี่ยงคงเหลือใน Telegram 08:45 | อนุมัติแล้ว · งานเล็ก | Session เทคนิค |
 | O19 | Paper 20 ไม้ก่อนใช้เงินจริง | ทำหลัง Phase-I · แยก MODE=PAPER · ต้องมี expectancy เป็นบวกก่อนใช้เงินจริง | พี่อู |
+| O20 | TELEGRAM_LOG ให้ Session อ่านข้อความที่บอทส่ง | `sendTelegram_` บันทึกทุกข้อความ + action `listTelegramLog` · ทำพร้อม P5 | Session เทคนิค |
 
 ## 3) CLOSED (ปิดด้วยการตัดสินใจ)
 
