@@ -29,3 +29,7 @@
 | 2026-12-07 | `2026-12-07_Session_Handover_2.md` | Handover 2 | active |
 | 2026-12-07 | `2026-12-07_Session_Handover_3.md` | Handover 3 | active |
 | 2026-12-07 | `2026-12-07_Session_Handover_4.md` | Handover 4 | active |
+| 2026-12-07 | `2026-12-07_Context_Summary_DayTrade_PhaseI_Setup.md` | DayTrade Phase-I Setup | active |
+| 2026-12-08 | `2026-12-08_Context_Summary_DayTrade_Tech_Handoff.md` | DayTrade Tech Handoff | active |
+| 2026-12-08 | `2026-12-08_Context_Summary_DayTrade_Tech_PhaseI.md` | DayTrade Tech Phase-I | active |
+| 2026-12-08 | `2026-12-08_Session_Handover.md` | Handover | active |
