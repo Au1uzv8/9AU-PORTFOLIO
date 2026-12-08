@@ -252,15 +252,10 @@
       "title": "Telegram วงเงินเสี่ยง"
     },
     {
-      "id": "O15",
-      "status": "OPEN",
-      "title": "parser สลิปหน้ารายละเอียดคำสั่ง"
-    },
-    {
       "id": "O17",
       "status": "OPEN",
       "title": "Checkbox แหล่งความจริง + deadline",
-      "note": "BE เสร็จ · เหลือ slip_scan gate ทำพร้อม P3"
+      "note": "BE เสร็จ · เหลือ slip_scan DONE gate"
     },
     {
       "id": "C7",
@@ -291,6 +286,12 @@
       "status": "DONE",
       "title": "O18 holiday deadline gate",
       "evidence": "9.7.10 · TH/US holiday tested"
+    },
+    {
+      "id": "D28",
+      "status": "DONE",
+      "title": "P3 parser + DELTA slip",
+      "evidence": "SPCX dup 1 unknown 0 · DELTA net 3679.30"
     }
   ]
 }
