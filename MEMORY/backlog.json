@@ -229,6 +229,66 @@
       "status": "DONE",
       "title": "แก้ราคา IVL 22.00 -> 22.60",
       "evidence": "netTHB 2263.79 · thaiCost +60.10"
+    },
+    {
+      "id": "O18",
+      "status": "OPEN",
+      "title": "ด่านตรวจ DEADLINE ก่อนรับแผน",
+      "note": "ตรวจวันหยุดไทย/สหรัฐ · ใช้ไฟล์ POLICY"
+    },
+    {
+      "id": "O19",
+      "status": "OPEN",
+      "title": "Paper 20 ไม้ก่อนใช้เงินจริง",
+      "note": "หลัง Phase-I · MODE=PAPER"
+    },
+    {
+      "id": "O11",
+      "status": "OPEN",
+      "title": "DAY_TRADE +MODE/ENTRY/EXIT/R_MULTIPLE/RULE_BREAK"
+    },
+    {
+      "id": "O12",
+      "status": "OPEN",
+      "title": "action dayTradeStats"
+    },
+    {
+      "id": "O13",
+      "status": "OPEN",
+      "title": "Telegram วงเงินเสี่ยง"
+    },
+    {
+      "id": "O15",
+      "status": "OPEN",
+      "title": "parser สลิปหน้ารายละเอียดคำสั่ง"
+    },
+    {
+      "id": "O16",
+      "status": "OPEN",
+      "title": "Net Worth รวมกระเป๋าชั้นใน"
+    },
+    {
+      "id": "O17",
+      "status": "OPEN",
+      "title": "Checkbox แหล่งความจริง + deadline"
+    },
+    {
+      "id": "C7",
+      "status": "CLOSED",
+      "title": "สัดส่วนเป้า 12/25/63",
+      "decision": "อนุมัติ 2026-12-08"
+    },
+    {
+      "id": "C8",
+      "status": "CLOSED",
+      "title": "ต้นทุนรอบ 0.636% เป้ากำไร 3%",
+      "decision": "อนุมัติ 2026-12-08"
+    },
+    {
+      "id": "C9",
+      "status": "CLOSED",
+      "title": "กฎถือหุ้นไทย",
+      "decision": "นอก sleeve 1-3 วัน · ใน sleeve intraday 16:25"
     }
   ]
 }

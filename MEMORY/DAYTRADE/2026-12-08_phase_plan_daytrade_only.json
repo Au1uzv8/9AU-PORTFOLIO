@@ -1,0 +1,165 @@
+{
+  "schema": "daytrade.phase_plan.v1",
+  "generated_at": "2026-12-08",
+  "status": "draft",
+  "source_doc": "Day_Trader_Thai_Study_Notes.md",
+  "human_doc": "MEMORY/DAYTRADE/2026-12-08_Phase_Plan_DayTradeOnly.md",
+  "diagram": {
+    "svg": "SVG/2026-12-08_DayTrade_Only_Blueprint.svg",
+    "png": "SVG/2026-12-08_DayTrade_Only_Blueprint.png"
+  },
+  "portfolio_snapshot": {
+    "as_of": "2026-12-08",
+    "total_thb": 246463.86,
+    "us_etf_thb": 193736.86,
+    "thai_thb": 40703,
+    "cash_thb": 12024
+  },
+  "target_2x_thb": 493000,
+  "cost_model": {
+    "commission_pct": 0.157,
+    "vat_pct": 7,
+    "slippage_pct_per_side": 0.15,
+    "round_trip_pct": 0.636
+  },
+  "breakeven_winrate": [
+    { "rr": 1.2, "target_pct": 1.8, "net_win_pct": 1.16, "net_loss_pct": 2.14, "winrate_pct": 64.7 },
+    { "rr": 1.5, "target_pct": 2.25, "net_win_pct": 1.61, "net_loss_pct": 2.14, "winrate_pct": 57.0 },
+    { "rr": 2.0, "target_pct": 3.0, "net_win_pct": 2.36, "net_loss_pct": 2.14, "winrate_pct": 47.5 },
+    { "rr": 2.5, "target_pct": 3.75, "net_win_pct": 3.11, "net_loss_pct": 2.14, "winrate_pct": 40.7 }
+  ],
+  "allocation_options": [
+    {
+      "id": "A",
+      "label": "สมดุล (แนะนำ)",
+      "thai_sleeve_pct": 25,
+      "us_core_pct": 63,
+      "cash_pct": 12,
+      "months_to_2x": { "at_2pct": 66, "at_3pct": 48 },
+      "policy_phase1_compliant": true
+    },
+    {
+      "id": "B",
+      "label": "เอียงไทย",
+      "thai_sleeve_pct": 40,
+      "us_core_pct": 48,
+      "cash_pct": 12,
+      "months_to_2x": { "at_2pct": 55, "at_3pct": 39 },
+      "policy_phase1_compliant": false
+    },
+    {
+      "id": "C",
+      "label": "ตามเอกสารเป๊ะ",
+      "thai_sleeve_pct": 90,
+      "us_core_pct": 10,
+      "cash_pct": 0,
+      "months_to_2x": null,
+      "policy_phase1_compliant": false
+    }
+  ],
+  "phases": [
+    {
+      "id": "P0",
+      "name": "Calibrate",
+      "start": "2026-12-09",
+      "end": "2026-12-31",
+      "size_mode": "paper + 1 board lot",
+      "risk_per_trade_pct_of_sleeve": 0,
+      "max_exposure_pct": 0,
+      "exit_gate": { "trades_logged": 20, "expectancy_min_r": 0 }
+    },
+    {
+      "id": "P1",
+      "name": "Ramp",
+      "start": "2027-01-01",
+      "end": "2027-03-31",
+      "size_mode": "real, 50% sleeve max",
+      "risk_per_trade_pct_of_sleeve": 0.5,
+      "max_exposure_pct": 50,
+      "exit_gate": { "consecutive_positive_months": 3, "profit_factor_min": 1.3, "max_drawdown_pct": 8 }
+    },
+    {
+      "id": "P2",
+      "name": "Full",
+      "start": "2027-04-01",
+      "end": "until_gate",
+      "size_mode": "real, 70% sleeve max",
+      "risk_per_trade_pct_of_sleeve": 0.75,
+      "max_exposure_pct": 70,
+      "exit_gate": { "portfolio_thb_min": 493000, "profit_factor_min": 1.4, "max_drawdown_pct": 10, "trades_logged": 100 }
+    },
+    {
+      "id": "P3",
+      "name": "Hybrid",
+      "start": "after_gate",
+      "end": "open",
+      "size_mode": "trade 25% / invest the rest",
+      "risk_per_trade_pct_of_sleeve": 0.75,
+      "max_exposure_pct": 70,
+      "exit_gate": { "months_positive_blended": 6 }
+    }
+  ],
+  "entry_rules": {
+    "universe": ["SET50", "SET100"],
+    "min_avg_daily_value_thb": 100000000,
+    "max_spread_pct": 0.3,
+    "min_price_thb": 5,
+    "timeframes": ["daily_bias", "60m_zone", "15m_trigger", "5m_confirm"],
+    "confirmations": ["engulfing_or_pinbar_15m", "volume_surge_1_5x", "macd_histogram_turn_5m"],
+    "min_rr": 2.0
+  },
+  "exit_rules": {
+    "hard_stop_pct": [1.0, 1.5],
+    "partial_take_profit_r": 2.0,
+    "partial_size_pct": 50,
+    "trailing": "EMA9 on 5m",
+    "time_stop_hours": 2,
+    "eod_flat_time": "16:25",
+    "overnight_allowed": false,
+    "weekend_hold_allowed": false
+  },
+  "sizing": {
+    "formula": "position = min(risk_budget / stop_pct, max_position_pct_of_sleeve)",
+    "max_position_pct_of_sleeve": 35,
+    "risk_budget_pct_of_sleeve": { "P1": 0.5, "P2": 0.75 },
+    "sleeve_thb_at_option_A": 61616,
+    "example": { "stop_pct": 1.5, "position_thb": 21560, "loss_thb": 323 }
+  },
+  "daily_limits": {
+    "max_concurrent_positions": 2,
+    "max_daily_trades": { "P1": 2, "P2": 3 },
+    "max_daily_loss_pct_of_sleeve": 2,
+    "max_weekly_loss_pct_of_sleeve": 5,
+    "weekly_loss_action": "stop_1_week"
+  },
+  "profit_policy": {
+    "sweep_pct_to_cash": 30,
+    "reinvest_pct_to_sleeve": 70,
+    "sleeve_cap_pct_of_portfolio": 25,
+    "post_gate_split": { "invest": 50, "trade": 50 }
+  },
+  "kill_switch": [
+    { "trigger": "sleeve_drawdown_pct", "value": -15, "action": "cut_size_50pct" },
+    { "trigger": "sleeve_drawdown_pct", "value": -20, "action": "stop_trading_1_month" },
+    { "trigger": "rule_breaks_per_month", "value": 3, "action": "stop_1_week" },
+    { "trigger": "months_without_2x", "value": 36, "action": "review_plan" }
+  ],
+  "timeline_months_to_2x": [
+    { "sleeve_return_monthly_pct": 1.0, "months": 100 },
+    { "sleeve_return_monthly_pct": 2.0, "months": 66 },
+    { "sleeve_return_monthly_pct": 3.0, "months": 48 },
+    { "sleeve_return_monthly_pct": 4.0, "months": 38 }
+  ],
+  "open_questions": [
+    "เลือก allocation A หรือ B",
+    "รับกรอบเวลา 4-5.5 ปีได้หรือไม่",
+    "เริ่ม P0 2026-12-09 หรือรอปีใหม่",
+    "วงเงินจริงต่อไม้ ~20,000 บาท ยอมรับได้หรือไม่"
+  ],
+  "technical_backlog": [
+    "เพิ่มคอลัมน์ DAY_TRADE: ENTRY, EXIT, R_MULTIPLE, RULE_BREAK",
+    "เพิ่ม action dayTradeStats (PF / winrate / expectancy / maxDD)",
+    "บังคับ RR >= 2 ใน addDayTrade (Phase-II)",
+    "Telegram 08:45 เพิ่มบรรทัดวงเงินเสี่ยงคงเหลือ"
+  ]
+}

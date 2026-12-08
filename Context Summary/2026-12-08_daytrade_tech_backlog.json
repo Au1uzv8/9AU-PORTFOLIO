@@ -1,0 +1,154 @@
+{
+  "schema": "daytrade.tech_handoff.v1",
+  "date": "2026-12-08",
+  "from": "session_daytrade",
+  "human_doc": "Context Summary/2026-12-08_Context_Summary_DayTrade_Tech_Handoff.md",
+  "system": {
+    "be_version": "9.7.7",
+    "be_file": "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.7.gs",
+    "api": "https://script.google.com/macros/s/AKfycbw_P74pybIzkQ0SSa0RuO8lFgjbgDh5KSerIoL9NcNR1IVAOJ0Jyz3Vb4-khVlsEfNN/exec",
+    "token_file": ".secrets/portfolio_token.txt",
+    "cron": ["08:45", "20:15"]
+  },
+  "snapshot": {
+    "net_worth_shown_thb": 219539.55,
+    "wallets": { "sell_usd": 660.02, "div_usd": 35.98, "sell_thb": 0, "div_thb": 0 },
+    "wallets_total_usd": 696.0,
+    "fx": 33.84,
+    "wallets_total_thb": 23552.64,
+    "net_worth_correct_thb": 243092.19,
+    "mix_correct_pct": { "cash_g1": 4.95, "wallets": 9.69, "th": 16.74, "us": 68.62 }
+  },
+  "tasks": [
+    {
+      "id": "P1",
+      "title": "Net Worth ต้องนับกระเป๋าชั้นใน 4 ใบ",
+      "priority": 1,
+      "size": "M",
+      "files": ["PORTFOLIO_DB_Code_V9.7.7.gs", "MyAssets_Dashboard.html"],
+      "api_add": ["walletsTotalUSD", "walletsTotalTHB", "netWorthTHB"],
+      "keep_for_compat": ["grandTotalTHB"],
+      "rules": [
+        "ห้ามเรียกกระเป๋าว่า เงินสดคงเหลือ (AGENTS §10)",
+        "Group-1 แยกจาก wallets",
+        "ทุกหน้าใช้ netWorthTHB เป็นฐานหาร %"
+      ],
+      "acceptance": [
+        "netWorthTHB = 243092 ±1",
+        "donut 4 slices sum 100",
+        "dashboard shows wallets line"
+      ]
+    },
+    {
+      "id": "P2",
+      "title": "Checkbox เป็นแหล่งความจริง + deadline เลื่อนเอง",
+      "priority": 2,
+      "size": "M",
+      "files": ["PORTFOLIO_DB_Code_V9.7.7.gs", "SLIP_TOOLS/slip_scan.py"],
+      "rules": [
+        { "id": "R1", "rule": "DONE=FALSE -> no RECORDED, no TRADES insert" },
+        { "id": "R2", "rule": "DONE=FALSE and past deadline -> EFFECTIVE_DEADLINE +1 trading day (computed, not written)" },
+        { "id": "R3", "rule": "skip Thai market holidays, not just weekends" },
+        { "id": "R4", "rule": "STATUS=CANCELLED stops all pipelines" },
+        { "id": "R5", "rule": "slip found but DONE=FALSE -> PENDING with note DONE_NOT_TICKED + telegram" },
+        { "id": "R6", "rule": "DONE=TRUE without slip >24h -> telegram warn" },
+        { "id": "R7", "rule": "slip < plan shares -> record actual, PARTIAL=TRUE" },
+        { "id": "R8", "rule": "slip > plan shares -> OVER_FILL, manual review only" },
+        { "id": "R9", "rule": "RECORDED rows cannot be deleted" }
+      ],
+      "acceptance": [
+        "T3 deadline rolls and telegram shows new date",
+        "T4 slip without tick does not become RECORDED",
+        "T6 cancelled row creates nothing",
+        "T9 holiday not used as next trading day"
+      ]
+    },
+    {
+      "id": "P3",
+      "title": "parser อ่านสลิปหน้า รายละเอียดคำสั่ง",
+      "priority": 3,
+      "size": "S",
+      "files": ["SLIP_TOOLS/slip_scan.py"],
+      "bug": { "file": "SELL SPCX_5_SHARE.jpg", "date": null, "price": null, "state": "unknown" },
+      "patterns_to_add": [
+        "date: \\d{1,2}\\s*ธ\\.ค\\.\\s*\\d{2}\\s*-\\s*\\d{1,2}:\\d{2}",
+        "price: two-column 'ราคาที่ได้จริง' then value on next line",
+        "commission offset: 'รายการฟรีของเดือน' cancels commission"
+      ],
+      "acceptance": ["--recheck reports SPCX as dup 1, not unknown 1"]
+    },
+    {
+      "id": "P4",
+      "title": "คอลัมน์วัดผล + dayTradeStats",
+      "priority": 4,
+      "size": "M",
+      "new_columns": ["MODE", "ENTRY", "EXIT", "R_MULTIPLE", "RULE_BREAK"],
+      "new_action": "dayTradeStats",
+      "params": { "mode": ["PAPER", "LIVE", "ALL"], "from": "date", "to": "date" },
+      "outputs": ["trades", "winRate", "avgR", "expectancy", "profitFactor", "maxDrawdownPct", "ruleBreaks"],
+      "acceptance": ["mode=PAPER returns 0 rows without error", "mode=ALL returns 1 row (SPCX)"]
+    },
+    {
+      "id": "P5",
+      "title": "Telegram เพิ่มบรรทัดวงเงินเสี่ยง",
+      "priority": 5,
+      "size": "S",
+      "format": "วงเงินเสี่ยงวันนี้: <X> บาท (ใช้ไป <Y> · เหลือ <Z>)",
+      "acceptance": ["message shows when triggered manually"]
+    },
+    {
+      "id": "P6",
+      "title": "ตัดเวลา 00:00:00 ออกจาก deadline ในข้อความ",
+      "priority": 6,
+      "size": "S",
+      "acceptance": ["telegram shows 2026-12-08 not 2026-12-08 00:00:00"]
+    }
+  ],
+  "teaching": {
+    "title": "TradingView จับมือทำ",
+    "app_path": "C:\\Program Files\\WindowsApps\\TradingView.Desktop_3.0.0.7652_x64__n534cwy3pjxzj\\TradingView.exe",
+    "steps": [
+      "open app",
+      "add SET:BDMS (exchange SET)",
+      "layout 4 charts D/60/15/5",
+      "add VWAP session",
+      "add EMA 9/21/50",
+      "volume + MA20",
+      "save layout DT-SET-4TF",
+      "watchlist 10 symbols",
+      "alert ORB high",
+      "walk through 4 decision points with user"
+    ],
+    "note": "SET lunch break 12:30-14:00 makes VWAP less reliable in the afternoon"
+  },
+  "decisions_2026_12_08": {
+    "Q1_pending_when_done_false": "write TRADES as PENDING with DONE_NOT_TICKED, and filter PENDING out of summary/positions/stats at the same time",
+    "Q2_thai_holding": "outside sleeve 1-3 days, inside sleeve intraday EOD 16:25",
+    "Q3_holiday_source": "single source POLICY/*holidays*.json with verified/source fields, fallback to weekends when unverified",
+    "Q4_sleeve_base": "25% of netWorthTHB, risk 0.5% P1 / 0.75% P2, daily cap 2% of sleeve",
+    "Q5_maxdd": "cumulative realized P/L of RECORDED trades (valid because sleeve is EOD flat)",
+    "Q6_snapshot": "add netWorthTHB column, never overwrite grandTotalTHB",
+    "Q7_commission": "engine computes, slip verifies, coupon stored as couponUSD/feeWaived",
+    "Q8_order": ["P1", "P6", "P2", "P3", "P4", "P5"]
+  },
+  "new_task": {
+    "id": "O18",
+    "title": "deadline trading-day validation gate",
+    "files": ["POLICY/thai_market_holidays_2026_2027.json", "POLICY/us_market_holidays_2026_2027.json"],
+    "checkpoints": ["addDayTrade", "EFFECTIVE_DEADLINE"],
+    "acceptance": ["plan with DEADLINE 2026-12-10 is rejected"]
+  },
+  "order_of_work": ["P1", "P6", "P2", "P3", "P4", "P5"],
+  "constraints": [
+    "keep grandTotalTHB meaning unchanged",
+    "never delete RECORDED rows",
+    "bump Code.gs version and archive file",
+    "node --check on syntax",
+    "no Thai text written via PowerShell",
+    "snapshot sheets before deploy"
+  ],
+  "out_of_scope": [
+    "intraday vs 1-3 day holding rule (open question O14)",
+    "FE work for Phase-II"
+  ]
+}

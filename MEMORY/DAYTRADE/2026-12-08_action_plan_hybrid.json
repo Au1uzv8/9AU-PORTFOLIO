@@ -1,0 +1,167 @@
+{
+  "schema": "daytrade.action_plan.v1",
+  "date": "2026-12-08",
+  "status": "awaiting_approval",
+  "human_doc": "MEMORY/DAYTRADE/2026-12-08_Action_Plan_Hybrid.md",
+  "diagram": {
+    "svg": "D:\\#DEV_BOT\\DSH\\SVG\\2026-12-08_ActionPlan_Hybrid_Swimlane.svg",
+    "png": "D:\\#DEV_BOT\\DSH\\SVG\\2026-12-08_ActionPlan_Hybrid_Swimlane.png"
+  },
+  "principles": [
+    "existing holdings follow POLICY unchanged, no forced buying",
+    "growth engine limited to sleeve, capped at 25% of portfolio",
+    "no real money before 20 fully logged paper trades with positive expectancy"
+  ],
+  "portfolio": {
+    "as_of": "2026-12-08",
+    "total_thb": 246464,
+    "allocation_target": { "us_core_pct": 63, "th_sleeve_pct": 25, "cash_pct": 12 },
+    "allocation_target_thb": { "us_core": 155272, "th_sleeve": 61616, "cash": 29576 },
+    "current_thb": { "us_core": 193737, "th_sleeve": 40703, "cash": 12024 }
+  },
+  "sleeve_rules": {
+    "max_position_pct_of_sleeve": 35,
+    "max_position_thb": 21566,
+    "max_concurrent": 2,
+    "max_exposure_pct": 70,
+    "risk_per_trade_pct": { "P1": 0.5, "P2": 0.75 },
+    "risk_per_trade_thb": { "P1": 308, "P2": 462 },
+    "max_trades_per_day": { "P0": 2, "P1": 2, "P2": 3 },
+    "max_daily_loss_thb": 1232,
+    "max_weekly_loss_thb": 3081,
+    "min_rr": 2.0,
+    "round_trip_cost_pct": 0.636
+  },
+  "actors": {
+    "operator": "พี่อู",
+    "analyst": "เจมส์ (session DAYTRADE)",
+    "system": "Apps Script cron + Sheet",
+    "tech": "Session เทคนิค"
+  },
+  "phases": [
+    {
+      "id": "R0",
+      "name": "เตรียมระบบ",
+      "start": "2026-12-08",
+      "end": "2026-12-12",
+      "owner": ["analyst", "operator"],
+      "deliverables": ["allocation locked", "universe of 10", "sizing table", "journal form"]
+    },
+    {
+      "id": "P0",
+      "name": "Paper 20 trades",
+      "start": "2026-12-15",
+      "end": "2026-12-31",
+      "owner": ["operator", "analyst"],
+      "deliverables": ["20 rows MODE=PAPER", "expectancy", "scorecard"]
+    },
+    {
+      "id": "G1",
+      "name": "Gate 1",
+      "start": "2026-12-31",
+      "end": "2026-12-31",
+      "owner": ["operator"],
+      "rules": [
+        { "if": "expectancy_r >= 0.25", "then": "go_live_50pct" },
+        { "if": "0 <= expectancy_r < 0.25", "then": "paper_20_more" },
+        { "if": "expectancy_r < 0", "then": "pause_30_days" },
+        { "if": "expectancy_r < -0.2", "then": "abandon_trading_plan" }
+      ]
+    },
+    {
+      "id": "P1",
+      "name": "Ramp",
+      "start": "2027-01-01",
+      "end": "2027-03-31",
+      "owner": ["operator", "analyst"],
+      "size_mode": "live, exposure <= 50% sleeve, risk 0.5%/trade",
+      "exit_gate": { "consecutive_positive_months": 3, "profit_factor_min": 1.3, "max_drawdown_pct": 8 }
+    },
+    {
+      "id": "P2",
+      "name": "Full",
+      "start": "2027-04-01",
+      "end": "until_gate2",
+      "owner": ["operator", "analyst"],
+      "size_mode": "live, exposure <= 70% sleeve, risk 0.75%/trade",
+      "monthly_actions": ["sweep 30% of net profit to cash", "recalc sleeve cap 25%"]
+    },
+    {
+      "id": "G2",
+      "name": "Gate 2 (2x)",
+      "trigger_thb": 493000,
+      "conditions": {
+        "positive_months": 3,
+        "profit_factor_min": 1.4,
+        "max_drawdown_pct": 10,
+        "trades_logged": 100,
+        "rule_free_trades": 30
+      }
+    },
+    {
+      "id": "P3",
+      "name": "Hybrid",
+      "start": "2028-01-01",
+      "owner": ["operator", "analyst"],
+      "size_mode": "trade 25% / invest the rest"
+    }
+  ],
+  "daily_schedule": [
+    { "time": "07:30", "owner": "operator", "task": "อ่านข่าวไทย+ต่างประเทศ", "tool": "ข่าว" },
+    { "time": "08:00", "owner": "analyst", "task": "คัด 3-5 setup พร้อม entry/stop/target", "tool": "แชท + Sheet" },
+    { "time": "08:45", "owner": "system", "task": "Telegram แผนค้าง + สัดส่วน + วงเงินเสี่ยง", "tool": "cron" },
+    { "time": "09:15", "owner": "operator", "task": "ตรวจ watchlist / สภาพคล่อง", "tool": "SET + Dime" },
+    { "time": "09:45-10:15", "owner": "operator", "task": "ORB30 + VWAP ยืนยัน แล้วตัดสินใจ", "tool": "Dime" },
+    { "time": "10:15", "owner": "analyst", "task": "บันทึกแถว PLANNED/DONE", "tool": "Sheet" },
+    { "time": "10:30-16:20", "owner": "operator", "task": "ดูแลไม้ +2R/trailing/time stop", "tool": "Dime" },
+    { "time": "16:25", "owner": "operator", "task": "ปิดทุกไม้", "tool": "Dime" },
+    { "time": "16:30", "owner": "operator", "task": "แนบสลิป", "tool": "SLIP_INBOX" },
+    { "time": "17:00", "owner": "analyst", "task": "OCR + RECORDED + R + สัดส่วน", "tool": "slip_scan.py + API" },
+    { "time": "20:15", "owner": "system", "task": "Telegram สรุป US", "tool": "cron" }
+  ],
+  "tools": [
+    { "name": "Dime", "exists": true, "owner": "operator" },
+    { "name": "Google Sheet DAY_TRADE", "exists": true, "owner": "analyst" },
+    { "name": "Apps Script BE 9.7.7", "exists": true, "owner": "tech" },
+    { "name": "Telegram cron", "exists": true, "owner": "system" },
+    { "name": "slip_scan.py OCR", "exists": true, "owner": "analyst" },
+    { "name": "TradingView free", "exists": false, "owner": "operator", "effort": "1h" },
+    { "name": "column MODE", "exists": false, "owner": "tech", "effort": "S" },
+    { "name": "columns ENTRY/EXIT/R_MULTIPLE/RULE_BREAK", "exists": false, "owner": "tech", "effort": "M" },
+    { "name": "action dayTradeStats", "exists": false, "owner": "tech", "effort": "M" },
+    { "name": "telegram risk line", "exists": false, "owner": "tech", "effort": "S" },
+    { "name": "journal form", "exists": false, "owner": "operator", "effort": "S" }
+  ],
+  "journal_fields": [
+    "DATE", "TIME_IN", "MODE", "TICKER", "SETUP", "ENTRY", "STOP", "TARGET",
+    "SHARES", "EXIT", "EXIT_TIME", "R", "RULE_BREAK", "NOTE"
+  ],
+  "r_formula": "R = net_pnl_thb / (shares * (entry - stop))",
+  "sizing_examples": [
+    { "price": 20.0, "budget_thb": 20533, "shares": 1000, "lots": 10, "value_thb": 20000, "risk_thb": 300 },
+    { "price": 45.0, "budget_thb": 20533, "shares": 400, "lots": 4, "value_thb": 18000, "risk_thb": 270 },
+    { "price": 120.0, "budget_thb": 20533, "shares": 100, "lots": 1, "value_thb": 12000, "risk_thb": 180 },
+    { "price": 250.0, "budget_thb": 20533, "shares": 0, "lots": 0, "value_thb": 25000, "risk_thb": 0, "action": "skip" }
+  ],
+  "risk_exits": [
+    { "risk": "overtrade", "action": "stop_1_day" },
+    { "risk": "revenge_trade", "action": "mandatory_30min_break" },
+    { "risk": "sleeve_over_25pct", "action": "sweep_excess_to_cash" },
+    { "risk": "journal_incomplete", "action": "start_tech_session_before_P1" }
+  ],
+  "first_7_days": [
+    { "date": "2026-12-08", "task": "ยืนยันอัตราส่วน + งบต่อไม้", "owner": "operator" },
+    { "date": "2026-12-08", "task": "อัปเดต STATUS + universe 10 ตัว", "owner": "analyst" },
+    { "date": "2026-12-09", "task": "สร้างฟอร์ม Journal + ตาราง sizing", "owner": "analyst" },
+    { "date": "2026-12-10", "task": "วันหยุด รีวิวกฎ", "owner": "operator" },
+    { "date": "2026-12-11", "task": "ซ้อม 3 ไม้ย้อนหลัง", "owner": "both" },
+    { "date": "2026-12-12", "task": "ทดสอบบันทึกเข้า-ออก", "owner": "analyst" },
+    { "date": "2026-12-15", "task": "เริ่ม P0 ไม้ที่ 1", "owner": "operator" }
+  ],
+  "approvals_required": [
+    "allocation 12/25/63",
+    "max position 21566 THB",
+    "risk per trade P1 = 308 THB",
+    "tech session: MODE, ENTRY/EXIT/R/RULE_BREAK, dayTradeStats, telegram risk line"
+  ]
+}
