@@ -68,12 +68,20 @@ def find_shares(block):
     return None
 
 def find_price(block):
-    for ln in block:
+    for idx, ln in enumerate(block):
         s = norm(ln)
+        if "ราคาที่ได้จริง" not in s:
+            continue
         m = re.search(r"ราคาที่ได้จริง\s*([\d.]+)", s)
         if m:
             try: return float(m.group(1))
             except: pass
+        # v9.7.12: ราคาอยู่บรรทัดถัดไป (หน้าจอสองคอลัมน์)
+        for nxt in block[idx + 1: idx + 4]:
+            m = re.search(r"^([\d.]+)$", norm(nxt).strip())
+            if m:
+                try: return float(m.group(1))
+                except: pass
     return None
 
 def ticker_of(line):
@@ -142,13 +150,13 @@ def parse(lines, known=None):
 
         block, status = [], "FILLED"
         j = i
-        while j < n and j < i + 8:
+        while j < n and j < i + 30:
             t2 = lines[j]["text"].strip()
             block.append(t2)
             if "ยกเลิก" in t2: status = "CANCELLED"
             if "หมดอายุ" in t2: status = "EXPIRED"
             if "รอจับคู่" in t2: status = "REJECTED"
-            if j > i and re.match(r"^(ซื้อ|ชื้อ|ชือ|ซือ|ขาย|ปันผล|ปัuผล|ปนผล|ภาษี|ค่าธรรมเนียม)", t2):
+            if j > i and re.match(r"^(ซื้อ|ชื้อ|ชือ|ซือ|ขาย|ปันผล|ปัuผล|ปนผล)", t2):
                 break
             j += 1
 

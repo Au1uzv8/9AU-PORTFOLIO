@@ -61,12 +61,12 @@ def show(tr, th, cf):
             "-", "$%.2f" % float(c.get("amountUSD") or 0), (c.get("note") or "")[:34]))
     return pt, pth, pc
 
-def rotation_exists(cf, date, ticker, wallet, typ, amt):
+def rotation_exists(cf, date, ticker, wallet, typ, amt, field="amountUSD"):
     for c in cf:
         if str(c.get("wallet")) != wallet or str(c.get("type")) != typ: continue
         if str(c.get("ticker") or "").upper() != str(ticker).upper(): continue
         if str(c.get("date"))[:10] != str(date)[:10]: continue
-        if abs(float(c.get("amountUSD") or 0) - amt) <= 0.02: return True
+        if abs(float(c.get(field) or 0) - amt) <= 0.02: return True
     return False
 
 def audit(rec):
@@ -101,7 +101,8 @@ def approve(p, cf, do_write):
     typ = "out" if str(r.get("side")) == "BUY" else "in"
     amt = float(r.get("netUSD") or 0) if kind == "trade" else float(r.get("netTHB") or 0)
     made = False
-    if amt > 0 and not rotation_exists(cf, r.get("date"), r.get("ticker"), wallet, typ, amt):
+    if amt > 0 and not rotation_exists(cf, r.get("date"), r.get("ticker"), wallet, typ, amt,
+                                       "amountUSD" if kind == "trade" else "amountTHB"):
         if do_write:
             call("addCashflow", {
                 "date": str(r.get("date"))[:10], "type": typ, "wallet": wallet,
@@ -117,7 +118,14 @@ def approve(p, cf, do_write):
         made = True
     if not do_write:
         return "จะล้างธง%s" % (" + สร้าง rotation" if made else " (มี rotation แล้ว)")
-    call("updateTrade" if kind == "trade" else "updateThaiTrade", {"id": rid, "reviewStatus": "OK"})
+    if kind == "trade":
+        call("updateTrade", {"id": rid, "reviewStatus": "OK"})
+    else:
+        call("updateThaiTrade", {
+            "id": rid, "ticker": r.get("ticker"), "side": r.get("side"),
+            "shares": r.get("shares"), "price": r.get("price"),
+            "date": str(r.get("date"))[:10], "reviewStatus": "OK",
+        })
     audit({"at": datetime.now().isoformat(timespec="seconds"), "action": "approve_trade",
            "kind": kind, "id": rid, "ticker": r.get("ticker"), "side": r.get("side"),
            "amount": amt, "rotation_created": made})
