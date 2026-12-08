@@ -1,0 +1,117 @@
+{
+  "market": "TH",
+  "range": {
+    "from": "2026-12-08",
+    "to": "2027-12-31"
+  },
+  "verified": true,
+  "source": "ปฏิทินวันหยุด SET/mai/TFEX ที่ผู้ใช้อนุมัติ 2026-12-08",
+  "generated": "2026-12-08",
+  "holidays": [
+    {
+      "date": "2026-12-10",
+      "name": "วันรัฐธรรมนูญ",
+      "earlyClose": false
+    },
+    {
+      "date": "2026-12-16",
+      "name": "วันหยุดพิเศษ พระราชพิธีถวายพระเพลิงพระบรมศพ สมเด็จพระพันปีหลวง",
+      "earlyClose": false
+    },
+    {
+      "date": "2026-12-31",
+      "name": "วันสิ้นปี",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-01-01",
+      "name": "วันขึ้นปีใหม่",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-02-22",
+      "name": "ชดเชยวันมาฆบูชา",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-04-06",
+      "name": "วันจักรี",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-04-13",
+      "name": "วันสงกรานต์",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-04-14",
+      "name": "วันสงกรานต์",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-04-15",
+      "name": "วันสงกรานต์",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-05-03",
+      "name": "ชดเชยวันแรงงานแห่งชาติ",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-05-04",
+      "name": "วันฉัตรมงคล",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-05-20",
+      "name": "วันวิสาขบูชา",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-06-03",
+      "name": "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสุทิดา",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-07-19",
+      "name": "ชดเชยวันอาสาฬหบูชา",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-07-28",
+      "name": "วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-08-12",
+      "name": "วันแม่แห่งชาติ",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-10-13",
+      "name": "วันนวมินทรมหาราช",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-10-25",
+      "name": "ชดเชยวันปิยมหาราช",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-12-06",
+      "name": "ชดเชยวันพ่อแห่งชาติ",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-12-10",
+      "name": "วันรัฐธรรมนูญ",
+      "earlyClose": false
+    },
+    {
+      "date": "2027-12-31",
+      "name": "วันสิ้นปี",
+      "earlyClose": false
+    }
+  ]
+}
