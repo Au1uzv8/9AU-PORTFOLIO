@@ -231,12 +231,6 @@
       "evidence": "netTHB 2263.79 · thaiCost +60.10"
     },
     {
-      "id": "O18",
-      "status": "OPEN",
-      "title": "ด่านตรวจ DEADLINE ก่อนรับแผน",
-      "note": "ตรวจวันหยุดไทย/สหรัฐ · ใช้ไฟล์ POLICY"
-    },
-    {
       "id": "O19",
       "status": "OPEN",
       "title": "Paper 20 ไม้ก่อนใช้เงินจริง",
@@ -265,7 +259,8 @@
     {
       "id": "O17",
       "status": "OPEN",
-      "title": "Checkbox แหล่งความจริง + deadline"
+      "title": "Checkbox แหล่งความจริง + deadline",
+      "note": "BE เสร็จ · เหลือ slip_scan gate ทำพร้อม P3"
     },
     {
       "id": "C7",
@@ -290,6 +285,12 @@
       "status": "DONE",
       "title": "P1 Net Worth + PENDING filter",
       "evidence": "9.7.8 · netWorth 243491.76"
+    },
+    {
+      "id": "D27",
+      "status": "DONE",
+      "title": "O18 holiday deadline gate",
+      "evidence": "9.7.10 · TH/US holiday tested"
     }
   ]
 }

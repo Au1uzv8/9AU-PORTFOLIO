@@ -47,6 +47,7 @@
 | D24 | ชีต AUDIT + auditAdd/List/Delete deploy | 9.7.4 · ทดสอบเพิ่ม/อ่าน/ลบผ่าน · slip_review เรียก auditAdd |
 | D25 | แก้ราคา IVL 22.00 → 22.60 | 2026-12-07 · netTHB 2,263.79 · thaiCost +60.10 |
 | D26 | P1 Net Worth รวมกระเป๋า + กรอง PENDING | 9.7.8 · netWorth 243,491.76 · wallets 696 USD |
+| D27 | O18 ด่านตรวจ DEADLINE + ปฏิทินวันหยุด | 9.7.10 · ไทย 21 วัน · สหรัฐ 11+2 · ทดสอบปฏิเสธ 10/25 ธ.ค. ผ่าน |
 
 ## 2) OPEN
 
@@ -56,8 +57,7 @@
 | O12 | action `dayTradeStats` (PF / win rate / expectancy / maxDD) | อนุมัติแล้ว · แยกสถิติ MODE=PAPER | Session เทคนิค |
 | O13 | บรรทัดวงเงินเสี่ยงคงเหลือใน Telegram 08:45 | อนุมัติแล้ว · งานเล็ก | Session เทคนิค |
 | O15 | parser อ่านสลิป Dime หน้าจอ "รายละเอียดคำสั่ง" ไม่ได้ | date/price = null → ทุกครั้งได้ unknown แม้บันทึกแล้ว (สลิป SELL SPCX 5) · ต้องเพิ่ม pattern วันที่ "7 ธ.ค. 69 - 21:50" และราคาแบบสองคอลัมน์ | Session เทคนิค |
-| O17 | Checkbox = แหล่งความจริง + deadline เลื่อนเอง | DONE=FALSE ห้ามบันทึกไม้ · เลย deadline เลื่อนเป็นวันทำการถัดไป · ดักยกเลิก/เปลี่ยนแปลงก่อนบันทึก | Session เทคนิค |
-| O18 | ด่านตรวจ DEADLINE ก่อนรับแผนซื้อ-ขาย | ตรวจว่าวันที่ DEADLINE เป็นวันทำการของตลาดนั้นจริง (ไทย + สหรัฐ) ก่อน addDayTrade · ใช้ไฟล์วันหยุดเป็นแหล่งเดียว | Session เทคนิค |
+| O17 | Checkbox = แหล่งความจริง + deadline เลื่อนเอง | ฝั่ง BE เสร็จ (EFFECTIVE_DEADLINE · clear guard · cron) · เหลือ gate `slip_scan` ทำพร้อม P3 | Session เทคนิค |
 | O19 | Paper 20 ไม้ก่อนใช้เงินจริง | ทำหลัง Phase-I · แยก MODE=PAPER · ต้องมี expectancy เป็นบวกก่อนใช้เงินจริง | พี่อู |
 
 ## 3) CLOSED (ปิดด้วยการตัดสินใจ)
