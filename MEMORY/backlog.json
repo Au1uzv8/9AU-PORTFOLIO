@@ -252,12 +252,6 @@
       "title": "Telegram วงเงินเสี่ยง"
     },
     {
-      "id": "O17",
-      "status": "OPEN",
-      "title": "Checkbox แหล่งความจริง + deadline",
-      "note": "BE เสร็จ · เหลือ slip_scan DONE gate"
-    },
-    {
       "id": "C7",
       "status": "CLOSED",
       "title": "สัดส่วนเป้า 12/25/63",
@@ -292,6 +286,12 @@
       "status": "DONE",
       "title": "P3 parser + DELTA slip",
       "evidence": "SPCX dup 1 unknown 0 · DELTA net 3679.30"
+    },
+    {
+      "id": "D29",
+      "status": "DONE",
+      "title": "P2.2 slip_scan gate",
+      "evidence": "DONE_NOT_TICKED/CANCELLED/PARTIAL/OVER_FILL"
     }
   ]
 }

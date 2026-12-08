@@ -50,6 +50,36 @@ def find_date(block):
             return "%04d-%02d-%02d" % (yy + 2500 - 543, mon, d)
     return None
 
+def _tk(v):
+    return str(v or "").upper().replace("BKK:", "").strip()
+
+def match_plan(r, plans):
+    """v9.7.15: จับคู่แผน DAY_TRADE ด้วย ticker + วันที่ (หรือจำนวนหุ้น)."""
+    tk = _tk(r.get("ticker"))
+    if not tk:
+        return None
+    cands = [p for p in plans if _tk(p.get("TICKER")) == tk]
+    if not cands:
+        return None
+    d = str(r.get("date") or "")[:10]
+    if d:
+        exact = [p for p in cands
+                 if str(p.get("DATE") or "")[:10] == d
+                 or str(p.get("DEADLINE") or "")[:10] == d]
+        if exact:
+            return exact[0]
+    sh = float(r.get("shares") or 0)
+    for p in cands:
+        try:
+            if abs(float(p.get("SHARES") or 0) - sh) <= 0.01:
+                return p
+        except Exception:
+            pass
+    return cands[0] if len(cands) == 1 else None
+
+def plan_done(p):
+    return p.get("DONE") is True or str(p.get("DONE")).upper() == "TRUE"
+
 def find_amount(block):
     # v9.7.12: หน้าจอรายละเอียดคำสั่ง — ยอดสุทธิอยู่หลังหัวข้อ "ยอดที่จะได้รับคืน/ยอดที่ต้องชำระ"
     for idx, ln in enumerate(block):
@@ -374,20 +404,46 @@ def main():
 
 
     # ---------- เขียนจริง (เฉพาะ --apply) ----------
-    written = {"trade": 0, "thai": 0, "cash": 0, "error": 0}
+    written = {"trade": 0, "thai": 0, "cash": 0, "error": 0, "skipped": 0, "flagged": 0}
     thai_tickers = {str(t["ticker"]).upper().replace("BKK:", "") for t in th}
+    plans = []
     if APPLY:
+        try:
+            plans = call("listDayTrade") or []
+        except Exception as e:
+            print("WARN อ่าน DAY_TRADE ไม่ได้: %s" % str(e)[:100])
         for rep in report:
             for r in rep["rows"]:
                 if r["state"] != "new":
                     continue
+                plan = match_plan(r, plans)
+                note = "จากสลิป " + rep["file"]
+                if plan:
+                    if str(plan.get("STATUS") or "").upper() == "CANCELLED":
+                        written["skipped"] += 1
+                        print("SKIP แผนถูกยกเลิก: %s %s" % (r["kind"], r.get("ticker")))
+                        continue
+                    if not plan_done(plan):
+                        note += " · DONE_NOT_TICKED"
+                        written["flagged"] += 1
+                    try:
+                        psh = float(plan.get("SHARES") or 0)
+                        sh  = float(r.get("shares") or 0)
+                        if psh > 0 and sh < psh - 0.01:
+                            note += " · PARTIAL"
+                            written["flagged"] += 1
+                        elif psh > 0 and sh > psh + 0.01:
+                            note += " · OVER_FILL"
+                            written["flagged"] += 1
+                    except Exception:
+                        pass
                 try:
                     if r["kind"] in ("BUY", "SELL"):
                         tk = str(r["ticker"]).upper()
                         payload = {
                             "ticker": tk, "side": r["kind"], "shares": r["shares"],
                             "price": r["price"], "date": r["date"],
-                            "note": "จากสลิป " + rep["file"],
+                            "note": note,
                             "reviewStatus": "PENDING", "syncWallet": False,
                         }
                         if tk in thai_tickers:
@@ -408,8 +464,8 @@ def main():
                 except Exception as e:
                     written["error"] += 1
                     print("ERR %s %s %s: %s" % (rep["file"], r["kind"], r.get("ticker"), str(e)[:110]))
-        print("เขียนจริง: trade %d · thai %d · cashflow %d · error %d" % (
-            written["trade"], written["thai"], written["cash"], written["error"]))
+        print("เขียนจริง: trade %d · thai %d · cashflow %d · skipped %d · flagged %d · error %d" % (
+            written["trade"], written["thai"], written["cash"], written["skipped"], written["flagged"], written["error"]))
 
     # ---------- บันทึก state ----------
     for rep in report:

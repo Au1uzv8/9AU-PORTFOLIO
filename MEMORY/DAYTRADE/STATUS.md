@@ -46,7 +46,6 @@
 
 | ลำดับ | งาน |
 |---|---|
-| 1 | P2.2 gate slip_scan: DONE=FALSE → PENDING `DONE_NOT_TICKED` |
-| 2 | P4 คอลัมน์วัดผล + dayTradeStats |
-| 3 | P5 วงเงินเสี่ยงใน Telegram |
-| 4 | Paper 20 ไม้ (O19) หลัง Phase-I |
+| 1 | P4 คอลัมน์วัดผล + dayTradeStats |
+| 2 | P5 วงเงินเสี่ยงใน Telegram |
+| 3 | Paper 20 ไม้ (O19) หลัง Phase-I |
