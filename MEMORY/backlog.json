@@ -237,21 +237,6 @@
       "note": "หลัง Phase-I · MODE=PAPER"
     },
     {
-      "id": "O11",
-      "status": "OPEN",
-      "title": "DAY_TRADE +MODE/ENTRY/EXIT/R_MULTIPLE/RULE_BREAK"
-    },
-    {
-      "id": "O12",
-      "status": "OPEN",
-      "title": "action dayTradeStats"
-    },
-    {
-      "id": "O13",
-      "status": "OPEN",
-      "title": "Telegram วงเงินเสี่ยง"
-    },
-    {
       "id": "C7",
       "status": "CLOSED",
       "title": "สัดส่วนเป้า 12/25/63",
@@ -294,10 +279,16 @@
       "evidence": "DONE_NOT_TICKED/CANCELLED/PARTIAL/OVER_FILL"
     },
     {
-      "id": "O20",
-      "status": "OPEN",
-      "title": "TELEGRAM_LOG + listTelegramLog",
-      "note": "ทำพร้อม P5"
+      "id": "D30",
+      "status": "DONE",
+      "title": "P4 columns + dayTradeStats",
+      "evidence": "9.7.15 · PAPER 0 · ALL 2"
+    },
+    {
+      "id": "D31",
+      "status": "DONE",
+      "title": "P5 risk + TELEGRAM_LOG",
+      "evidence": "9.7.16 · log OK · maxDD 0.67%"
     }
   ]
 }

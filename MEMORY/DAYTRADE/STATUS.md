@@ -7,7 +7,7 @@
 | รายการ | ค่า |
 |---|---|
 | Phase | I (07/12/2026 – 31/12/2026) |
-| BE deployed | 9.7.14 |
+| BE deployed | 9.7.16 |
 | Net Worth (รวมกระเป๋า) | 231,639.56 บาท |
 | grandTotal | 204,351.94 บาท |
 | กระเป๋าชั้นใน | 27,287.62 บาท |
@@ -40,12 +40,14 @@
 | DONE หน้า TICKER | 9.7.9 |
 | O18 holiday deadline gate | 9.7.10 |
 | clear/delete guard | 9.7.11 |
-| DELTA slip + parser + reviewStatus | 9.7.12 |
+| P2.2 gate slip_scan | ทำแล้ว |
+| P4 คอลัมน์วัดผล + dayTradeStats | 9.7.15 |
+| P5 วงเงินเสี่ยง + TELEGRAM_LOG | 9.7.16 |
 
 ## ขั้นถัดไป
 
 | ลำดับ | งาน |
 |---|---|
-| 1 | P4 คอลัมน์วัดผล + dayTradeStats |
-| 2 | P5 วงเงินเสี่ยงใน Telegram |
-| 3 | Paper 20 ไม้ (O19) หลัง Phase-I |
+| 1 | Paper 20 ไม้ (O19) หลัง Phase-I |
+| 2 | ตรวจ dayTradeCron รอบ 08:45 / 20:15 พรุ่งนี้ |
+| 3 | เก็บสถิติต่อเนื่องก่อน Phase-II |

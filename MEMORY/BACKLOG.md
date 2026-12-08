@@ -50,16 +50,14 @@
 | D27 | O18 ด่านตรวจ DEADLINE + ปฏิทินวันหยุด | 9.7.10 · ไทย 21 วัน · สหรัฐ 11+2 · ทดสอบปฏิเสธ 10/25 ธ.ค. ผ่าน |
 | D28 | P3 parser Dime หน้า "รายละเอียดคำสั่ง" + DELTA slip | date/price/amount ถูก · SPCX recheck dup 1 unknown 0 · DELTA net 3,679.30 |
 | D29 | P2.2 gate `slip_scan` ตาม DONE/CANCELLED/PARTIAL | DONE=FALSE → PENDING `DONE_NOT_TICKED` · CANCELLED skip · PARTIAL/OVER_FILL flag |
+| D30 | P4 คอลัมน์วัดผล + dayTradeStats | 9.7.15 · PAPER 0 · ALL 2 · maxDD แก้ใน 9.7.16 |
+| D31 | P5 วงเงินเสี่ยง + TELEGRAM_LOG | 9.7.16 · log ทำงาน · maxDD 0.67% ของ sleeve |
 
 ## 2) OPEN
 
 | ID | งาน | รายละเอียด | ต้องยืนยัน |
 |---|---|---|---|
-| O11 | เพิ่มคอลัมน์ DAY_TRADE: MODE / ENTRY / EXIT / R_MULTIPLE / RULE_BREAK | อนุมัติแล้ว 2026-12-08 · ต้องทำก่อนขึ้น P1 | Session เทคนิค |
-| O12 | action `dayTradeStats` (PF / win rate / expectancy / maxDD) | อนุมัติแล้ว · แยกสถิติ MODE=PAPER | Session เทคนิค |
-| O13 | บรรทัดวงเงินเสี่ยงคงเหลือใน Telegram 08:45 | อนุมัติแล้ว · งานเล็ก | Session เทคนิค |
 | O19 | Paper 20 ไม้ก่อนใช้เงินจริง | ทำหลัง Phase-I · แยก MODE=PAPER · ต้องมี expectancy เป็นบวกก่อนใช้เงินจริง | พี่อู |
-| O20 | TELEGRAM_LOG ให้ Session อ่านข้อความที่บอทส่ง | `sendTelegram_` บันทึกทุกข้อความ + action `listTelegramLog` · ทำพร้อม P5 | Session เทคนิค |
 
 ## 3) CLOSED (ปิดด้วยการตัดสินใจ)
 
