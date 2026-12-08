@@ -51,6 +51,14 @@ def find_date(block):
     return None
 
 def find_amount(block):
+    # v9.7.12: หน้าจอรายละเอียดคำสั่ง — ยอดสุทธิอยู่หลังหัวข้อ "ยอดที่จะได้รับคืน/ยอดที่ต้องชำระ"
+    for idx, ln in enumerate(block):
+        if ("ยอดที่จะได้รับคืน" in ln) or ("ยอดที่ต้องชำระ" in ln) or ("ยอดชำระ" in ln):
+            for nxt in block[idx + 1: idx + 3]:
+                s = norm(nxt)
+                m = re.search(r"(-?\d+\.\d{2})\s*(USD|บาท)", s)
+                if m:
+                    return float(m.group(1)), ("THB" if "บาท" in m.group(2) else "USD")
     for ln in block:
         s = norm(ln)
         m = re.search(r"(-?\d+\.\d{2})\s*(USD|บาท)", s)
@@ -78,7 +86,7 @@ def find_price(block):
             except: pass
         # v9.7.12: ราคาอยู่บรรทัดถัดไป (หน้าจอสองคอลัมน์)
         for nxt in block[idx + 1: idx + 4]:
-            m = re.search(r"^([\d.]+)$", norm(nxt).strip())
+            m = re.search(r"^([\d.]+)(?:\s*(?:USD|บาท))?$", norm(nxt).strip())
             if m:
                 try: return float(m.group(1))
                 except: pass
@@ -150,7 +158,7 @@ def parse(lines, known=None):
 
         block, status = [], "FILLED"
         j = i
-        while j < n and j < i + 30:
+        while j < n and j < i + 80:
             t2 = lines[j]["text"].strip()
             block.append(t2)
             if "ยกเลิก" in t2: status = "CANCELLED"
