@@ -7,6 +7,7 @@
 | PLAN_ID | รหัสแผน `J-…` (สร้างอัตโนมัติ) |
 | DATE | วันที่สร้างแผน |
 | MARKET | TH / US |
+| **DONE** | checkbox — พี่อูติ๊กเมื่อทำใน Dime (อยู่หน้า TICKER) |
 | TICKER | เช่น BKK:BDMS หรือ SPCX |
 | ACTION | BUY · SELL · TRIM · EXIT · HOLD |
 | SHARES | จำนวนหุ้น |
@@ -16,9 +17,8 @@
 | DEADLINE | วันสุดท้าย (ข้อมูล Phase-I · บังคับ Phase-II) |
 | MOAT / VERDICT | พื้นฐาน + คำตัดสิน |
 | REASON | เหตุผลสั้น |
-| **DONE** | checkbox — พี่อูติ๊กเมื่อทำใน Dime |
-| DONE_DATE | วันที่ติ๊ก |
 | STATUS | PLANNED → RECORDED / CANCELLED |
+| DONE_DATE | วันที่ติ๊ก |
 | SLIP_FILE | ชื่อไฟล์สลิปที่บันทึกแล้ว |
 | SCORE | 0–10 (Phase-I ใช้อ้างอิง) |
 | NOTE | หมายเหตุ |
