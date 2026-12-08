@@ -393,13 +393,21 @@ function renderDashboard() {
   setPnl('valFxPnlTHB','fxPnlPct', fxPnlUSD*fx, fxPct, '฿');
   setText('valFxPnlUSD', (fxPnlUSD>=0?'+':'')+fmtN(fxPnlUSD));
 
-  const nw          = (sum.totalGroup1THB||0) + thaiMarket + usMarketTHB + fxEqUSD*fx;
+  const walletsTHB = (sum.walletsTotalTHB != null)
+    ? Number(sum.walletsTotalTHB)
+    : ((((sum.wallets||{}).sellUSD||0) + ((sum.wallets||{}).divUSD||0)) * fx
+       + ((sum.wallets||{}).sellTHB||0) + ((sum.wallets||{}).divTHB||0));
+  const nw          = (sum.netWorthTHB != null)
+    ? Number(sum.netWorthTHB)
+    : ((sum.totalGroup1THB||0) + thaiMarket + usMarketTHB + fxEqUSD*fx + walletsTHB);
   const totalCostNw = (sum.totalGroup1THB||0) + thaiCost   + usCostTHB  + (fxBalUSD*fx);
   const nwPnl = nw - totalCostNw;
   const nwPct = totalCostNw > 0 ? (nwPnl / totalCostNw * 100) : 0;
 
   setText('valNetWorthTHB', fmtN(nw)+' ฿');
   setText('valNetWorthUSD', fmtN(nw/fx));
+  const walletEl = document.getElementById('valWalletTHB');
+  if (walletEl) walletEl.textContent = 'ในกระเป๋า ' + fmtN(walletsTHB) + ' ฿ (' + fmtN(nw > 0 ? walletsTHB/nw*100 : 0, 1) + '%)';
   setText('valNwCost',    fmtN(totalCostNw)+' ฿');
   setText('valNwCostUSD', fmtN(totalCostNw/fx));
 
@@ -410,7 +418,7 @@ function renderDashboard() {
   const pnlUsdEl = document.getElementById('valNwPnlUSD');
   if (pnlUsdEl) { pnlUsdEl.textContent='≈ $'+(nwPnl>=0?'+':'')+fmtN(nwPnl/fx)+' USD'; pnlUsdEl.className='text-xs fn '+(nwPnl>=0?'text-emerald-400':'text-rose-400'); }
 
-  renderAllocPie(sum, usMarketTHB, fxEqUSD*fx, fx, thaiMarket);
+  renderAllocPie(sum, usMarketTHB, fxEqUSD*fx, fx, thaiMarket, walletsTHB);
   renderForexChart(terms);
   renderTrendChart(appData?.snapshot||[]);
   lastCalc = { fx, nw, terms, fxBalUSD, fxEqUSD, fxPnlUSD, fxPct };
@@ -672,11 +680,12 @@ function exportMonthlyCSV() {
   URL.revokeObjectURL(url);
 }
 
-const PIE_COLORS = ['#3b82f6','#10b981','#f59e0b','#a855f7'];
+const PIE_COLORS = ['#3b82f6','#10b981','#f59e0b','#a855f7','#ef4444'];
 
-function renderAllocPie(sum, usMarketTHB, fxEqTHB, fx, thaiMarketLive) {
-  const data   = [(thaiMarketLive != null ? thaiMarketLive : (sum.thaiMarketTHB||0)), usMarketTHB||0, fxEqTHB, sum.totalGroup1THB||0];
-  const rawLbl = ['หุ้นไทย','หุ้นสหรัฐ','ตลาดค่าเงิน','สภาพคล่อง'];
+function renderAllocPie(sum, usMarketTHB, fxEqTHB, fx, thaiMarketLive, walletsTHB) {
+  const walletVal = Number(walletsTHB) || 0;
+  const data   = [(thaiMarketLive != null ? thaiMarketLive : (sum.thaiMarketTHB||0)), usMarketTHB||0, fxEqTHB, sum.totalGroup1THB||0, walletVal];
+  const rawLbl = ['หุ้นไทย','หุ้นสหรัฐ','ตลาดค่าเงิน','สภาพคล่อง','เงินรอลงทุน (Wallet)'];
   const labels = rawLbl.map(l => typeof window.t === 'function' ? window.t(l) : l);
   const total  = data.reduce((a,b)=>a+b,0)||1;
   const ctx    = document.getElementById('chartAlloc');
@@ -687,7 +696,7 @@ function renderAllocPie(sum, usMarketTHB, fxEqTHB, fx, thaiMarketLive) {
     options:{ responsive:true, maintainAspectRatio:false, animation:false, cutout:'65%', plugins:{ legend:{ display:false } } }
   });
   const leg  = document.getElementById('allocLegend');
-  const urls = ['MyAssets_Thai.html','MyAssets_US.html','MyAssets_Forex.html','MyAssets.html'];
+  const urls = ['MyAssets_Thai.html','MyAssets_US.html','MyAssets_Forex.html','MyAssets.html','MyAssets_Cashflow.html'];
   leg.innerHTML = labels.map((l,i)=>`
     <a href="${urls[i]}" class="flex items-center gap-2 p-3 rounded-xl bg-[#0d1117] border border-[#30363d] hover:border-[${PIE_COLORS[i]}] transition cursor-pointer">
       <div class="w-3 h-3 rounded-full flex-shrink-0 pie-bg-${i}"></div>
