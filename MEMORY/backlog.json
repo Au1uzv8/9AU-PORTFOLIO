@@ -263,11 +263,6 @@
       "title": "parser สลิปหน้ารายละเอียดคำสั่ง"
     },
     {
-      "id": "O16",
-      "status": "OPEN",
-      "title": "Net Worth รวมกระเป๋าชั้นใน"
-    },
-    {
       "id": "O17",
       "status": "OPEN",
       "title": "Checkbox แหล่งความจริง + deadline"
@@ -289,6 +284,12 @@
       "status": "CLOSED",
       "title": "กฎถือหุ้นไทย",
       "decision": "นอก sleeve 1-3 วัน · ใน sleeve intraday 16:25"
+    },
+    {
+      "id": "D26",
+      "status": "DONE",
+      "title": "P1 Net Worth + PENDING filter",
+      "evidence": "9.7.8 · netWorth 243491.76"
     }
   ]
 }
