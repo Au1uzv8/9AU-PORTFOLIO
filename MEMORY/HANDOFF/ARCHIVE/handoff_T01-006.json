@@ -1,0 +1,98 @@
+﻿{
+  "schema": "9au.handoff.v1",
+  "baton_id": "T01-006",
+  "scope": "code",
+  "from": "code_03",
+  "to": "code_03",
+  "at": "2026-12-11T00:05:00+07:00",
+  "system_version": "9.7.34",
+  "deployed": true,
+  "headline": [
+    "9.7.34 live: 3 slots, single telegram message per round, HS scan before holiday check",
+    "slip check now starts from DAY_TRADE DONE checkbox and requires 10 complete fields before moving files",
+    "next: verify the 20:15 Telegram round for 2026-12-10"
+  ],
+  "next_tasks": [
+    {
+      "id": "N5",
+      "task": "verify 2026-12-10 20:15 Telegram round",
+      "check": "listTelegramLog / TELEGRAM_LOG",
+      "gate": "one message with HS line, no duplicate agent message"
+    },
+    {
+      "id": "N1",
+      "task": "watch advisory reach 3 runs",
+      "check": "alertAgent dry-run sizing.runs",
+      "gate": "ready = true"
+    },
+    {
+      "id": "N2",
+      "task": "verify first written plans match advisory",
+      "check": "DAY_TRADE TIER/SHARES/STOP/RISK_THB/SIZE_STATUS",
+      "gate": "identical"
+    },
+    {
+      "id": "O25",
+      "task": "R-H52 once per day in 9.7.35",
+      "check": "cooldown 1440 or day guard",
+      "gate": "max one per day"
+    },
+    {
+      "id": "O26",
+      "task": "align fee engine with slips",
+      "check": "compare slips vs engine",
+      "gate": "diff <= 0.01"
+    }
+  ],
+  "open_questions": [],
+  "measured": {
+    "api_version": "9.7.34",
+    "api_version_at": "2026-12-10 11:17:37",
+    "diagnostics_version": "9.7.34",
+    "day_trade_plans": 5,
+    "spcx_shares": 3.8303,
+    "sell_usd": 1238.65,
+    "net_worth_thb": 232066.6,
+    "tests_passed": 192,
+    "git_head": "bf0676c",
+    "slip_inbox": 0,
+    "slip_valid": 25
+  },
+  "decisions": [
+    "three concurrent slots",
+    "single Telegram message per round capped at 4000 chars",
+    "HS scan runs before holiday check, digest skipped on holiday",
+    "US notify window stays 90 minutes",
+    "R_MULTIPLE stays blank per O31",
+    "slip check starts from DAY_TRADE DONE and needs 10 fields before moving files",
+    "O30 parser closed as WONTFIX"
+  ],
+  "traps": [
+    "red label on Dime card is the side; confirm before recording",
+    "engine fee differs from slip by 0.02 (rounding and TAF)",
+    "sheetRows limit slices trailing blank rows",
+    "action=dayTrade is not a route; use listDayTrade",
+    "R-H52 can repeat within a day until O25",
+    "Thai holiday morning round is skipped but HS scan still runs"
+  ],
+  "files_touched": [
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.32.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.33.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.34.gs",
+    "POLICY/VERDICT_SIZING_2026-12-09.md",
+    "POLICY/verdict_sizing_2026-12-09.json",
+    "MEMORY/BACKLOG.md",
+    "MEMORY/DAYTRADE/RULES.md",
+    "SLIP_TOOLS/README.md",
+    "SLIP_TOOLS/README.json",
+    "Context Summary/2026-12-10_Context_Summary_HolidayGate_SlipRules.md",
+    "Context Summary/INDEX.md"
+  ],
+  "pickup_checks": [
+    "action=version is 9.7.34 or newer",
+    "baton scope is code",
+    "files in files_touched exist",
+    "open questions count is zero",
+    "first next task is N5"
+  ]
+}

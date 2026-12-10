@@ -1,4 +1,4 @@
-﻿# INDEX — Context Summary
+# INDEX — Context Summary
 
 > ทะเบียนทุกฉบับ · ฉบับเก่ากว่า 30 วันย้ายไป `_ARCHIVE/` (ไม่ลบ)
 
@@ -39,3 +39,4 @@
 | 2026-12-09 | `2026-12-09_Context_Summary_VerdictSizing_S2-S4.md` | Verdict Sizing S2–S4 | active |
 | 2026-12-10 | `2026-12-10_Context_Summary_Obsidian_KB.md` | Obsidian KB (7 สาขา · 84 note) | active |
 | 2026-12-10 | `2026-12-10_Context_Summary_HolidayGate_SlipRules.md` | Holiday gate + slip rules | active |
+| 2026-12-11 | `2026-12-11_Context_Summary_AlertQueue_Watchlist_Rebalance.md` | Alert queue + Watchlist master + Rebalance 2 ทาง | active |
