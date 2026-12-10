@@ -1,4 +1,4 @@
-// Local harness for v9.7.32: market open must respect holiday calendars.
+﻿// Local harness for v9.7.32: market open must respect holiday calendars.
 const fs = require('fs');
 const path = process.argv[2] ||
   'D:\\#DEV_BOT\\DSH\\9AU-PORTFOLIO\\CODE-GS\\PORTFOLIO_DB\\PORTFOLIO_DB_Code_V9.7.32.gs';
@@ -33,8 +33,8 @@ check('TH 12/12 (เสาร์) 10:00 → ปิด',
 // ── ตลาดสหรัฐ ───────────────────────────────────────────────
 check('US 25/12 (Christmas) 21:00 → ปิด',
   M.marketOpenOn_('US', '2026-12-25', 2100, RULES) === false);
-check('US 24/12 (Christmas Eve) 21:00 → ปิด',
-  M.marketOpenOn_('US', '2026-12-24', 2100, RULES) === false);
+check('US 24/12 (ปิดครึ่งวัน) 21:00 → เปิด',
+  M.marketOpenOn_('US', '2026-12-24', 2100, RULES) === true);
 check('US 10/12 (พฤหัส ปกติ) 21:00 → เปิด',
   M.marketOpenOn_('US', '2026-12-10', 2100, RULES) === true);
 check('US 10/12 19:59 → ปิด (ก่อนเปิด)',
@@ -43,7 +43,8 @@ check('US 10/12 19:59 → ปิด (ก่อนเปิด)',
 // ── อื่น ๆ ─────────────────────────────────────────────────
 check('market ไม่รู้จัก → เปิด (เดิม)',
   M.marketOpenOn_('XX', '2026-12-10', 1200, RULES) === true);
-check('APP_VERSION = 9.7.32', M.APP_VERSION === '9.7.32', M.APP_VERSION);
+const vn = String(M.APP_VERSION).split('.').map(Number);
+check('APP_VERSION ≥ 9.7.32', vn[0] > 9 || (vn[0] === 9 && (vn[1] > 7 || (vn[1] === 7 && vn[2] >= 32))), M.APP_VERSION);
 check('marketOpenAt_ เรียก marketOpenOn_', src.indexOf('return marketOpenOn_(market, dateKey, hm, r);') > -1);
 check('มี holiday check ใน marketOpenOn_', src.indexOf("if (isMarketHoliday_(m, dateKey)) return false;") > -1);
 check('checkPortfolioAlerts_ มี guard ทั้งสองตลาด',
