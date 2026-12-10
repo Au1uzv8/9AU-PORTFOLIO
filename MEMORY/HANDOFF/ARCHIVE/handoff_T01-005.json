@@ -1,0 +1,76 @@
+{
+  "schema": "9au.handoff.v1",
+  "baton_id": "T01-005",
+  "scope": "code",
+  "from": "code_01",
+  "to": "code_01",
+  "at": "2026-12-10T08:05:00+07:00",
+  "system_version": "9.7.31",
+  "deployed": true,
+  "headline": [
+    "9.7.31 live and verified; advisory still 0 of 3",
+    "KB baton K01-001 moved to MEMORY/HANDOFF/KB and no longer owns HANDOFF.md",
+    "Thai market holiday on 2026-12-10 means no 08:45 message"
+  ],
+  "next_tasks": [
+    { "id": "N1", "task": "watch advisory reach 3 runs (only rounds with P1)", "check": "alertAgent dry-run sizing.runs / sizing.ready", "gate": "ready = true" },
+    { "id": "N2", "task": "verify first written plans match advisory", "check": "DAY_TRADE TIER/SHARES/STOP/RISK_THB/SIZE_STATUS", "gate": "identical to sizing row" },
+    { "id": "N5", "task": "O29 split Telegram rounds already deployed in 9.7.31; observe one real PM message", "check": "20:15 Telegram digest", "gate": "market heading, 747/1733 caps, HS line" }
+  ],
+  "closed": [
+    { "id": "N4", "reason": "POLICY TISCO risk corrected 128 to 191 in md and json" },
+    { "id": "O31", "reason": "R_MULTIPLE left blank recorded in BACKLOG" }
+  ],
+  "open_questions": [],
+  "measured": {
+    "api_version": "9.7.31",
+    "api_version_at": "2026-12-10 00:32:16",
+    "day_trade_rows": 4,
+    "day_trade_columns": 28,
+    "hs_scan_2026_12_09": { "rows": 2, "P1": 0, "P2": 2 },
+    "advisory_runs": 0,
+    "advisory_limit": 3,
+    "tests_passed": 141,
+    "git_head": "30ef5ac",
+    "git_head_contains_code": false
+  },
+  "scopes": {
+    "code": "MEMORY/HANDOFF/HANDOFF.md",
+    "trade": "uses the same baton while TRADE owns it",
+    "kb": "MEMORY/HANDOFF/KB/HANDOFF_K01-001.md"
+  },
+  "decisions": [
+    "SYNC only for CODE to TRADE baton passing",
+    "each scope keeps its own handoff file",
+    "WARN_COUNT means slot-full",
+    "plans written only when sizing.ready",
+    "single APP_VERSION constant",
+    "Telegram rounds split TH 08:45 / US 20:15",
+    "R_MULTIPLE stays blank per O31"
+  ],
+  "traps": [
+    "refuse SYNC when baton scope does not match the session",
+    "sheetRows limit slices the tail of the sheet",
+    "action=dayTrade is not a route",
+    "push with docs only does not back up code",
+    "do not spam apply=true",
+    "Thai holiday skips the whole morning round including HS scan"
+  ],
+  "files_touched": [
+    "MEMORY/HANDOFF/HANDOFF.md",
+    "MEMORY/HANDOFF/handoff.json",
+    "MEMORY/HANDOFF/HANDOFF_LOG.md",
+    "MEMORY/HANDOFF/KB/HANDOFF_K01-001.md",
+    "MEMORY/HANDOFF/KB/handoff_K01-001.json",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.31.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_V9.7.31_ReleaseNote.md",
+    "CODE-GS/PORTFOLIO_DB/portfolio_db_v9_7_31_release.json"
+  ],
+  "pickup_checks": [
+    "action=version is 9.7.31 or newer",
+    "baton scope is code",
+    "files in files_touched exist",
+    "open questions count is zero",
+    "first next task is N1 advisory runs"
+  ]
+}

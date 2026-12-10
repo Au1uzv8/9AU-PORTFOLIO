@@ -1,76 +1,98 @@
-{
+﻿{
   "schema": "9au.handoff.v1",
-  "baton_id": "T01-005",
+  "baton_id": "T01-006",
   "scope": "code",
-  "from": "code_01",
-  "to": "code_01",
-  "at": "2026-12-10T08:05:00+07:00",
-  "system_version": "9.7.31",
+  "from": "code_03",
+  "to": "code_03",
+  "at": "2026-12-11T00:05:00+07:00",
+  "system_version": "9.7.34",
   "deployed": true,
   "headline": [
-    "9.7.31 live and verified; advisory still 0 of 3",
-    "KB baton K01-001 moved to MEMORY/HANDOFF/KB and no longer owns HANDOFF.md",
-    "Thai market holiday on 2026-12-10 means no 08:45 message"
+    "9.7.34 live: 3 slots, single telegram message per round, HS scan before holiday check",
+    "slip check now starts from DAY_TRADE DONE checkbox and requires 10 complete fields before moving files",
+    "next: verify the 20:15 Telegram round for 2026-12-10"
   ],
   "next_tasks": [
-    { "id": "N1", "task": "watch advisory reach 3 runs (only rounds with P1)", "check": "alertAgent dry-run sizing.runs / sizing.ready", "gate": "ready = true" },
-    { "id": "N2", "task": "verify first written plans match advisory", "check": "DAY_TRADE TIER/SHARES/STOP/RISK_THB/SIZE_STATUS", "gate": "identical to sizing row" },
-    { "id": "N5", "task": "O29 split Telegram rounds already deployed in 9.7.31; observe one real PM message", "check": "20:15 Telegram digest", "gate": "market heading, 747/1733 caps, HS line" }
-  ],
-  "closed": [
-    { "id": "N4", "reason": "POLICY TISCO risk corrected 128 to 191 in md and json" },
-    { "id": "O31", "reason": "R_MULTIPLE left blank recorded in BACKLOG" }
+    {
+      "id": "N5",
+      "task": "verify 2026-12-10 20:15 Telegram round",
+      "check": "listTelegramLog / TELEGRAM_LOG",
+      "gate": "one message with HS line, no duplicate agent message"
+    },
+    {
+      "id": "N1",
+      "task": "watch advisory reach 3 runs",
+      "check": "alertAgent dry-run sizing.runs",
+      "gate": "ready = true"
+    },
+    {
+      "id": "N2",
+      "task": "verify first written plans match advisory",
+      "check": "DAY_TRADE TIER/SHARES/STOP/RISK_THB/SIZE_STATUS",
+      "gate": "identical"
+    },
+    {
+      "id": "O25",
+      "task": "R-H52 once per day in 9.7.35",
+      "check": "cooldown 1440 or day guard",
+      "gate": "max one per day"
+    },
+    {
+      "id": "O26",
+      "task": "align fee engine with slips",
+      "check": "compare slips vs engine",
+      "gate": "diff <= 0.01"
+    }
   ],
   "open_questions": [],
   "measured": {
-    "api_version": "9.7.31",
-    "api_version_at": "2026-12-10 00:32:16",
-    "day_trade_rows": 4,
-    "day_trade_columns": 28,
-    "hs_scan_2026_12_09": { "rows": 2, "P1": 0, "P2": 2 },
-    "advisory_runs": 0,
-    "advisory_limit": 3,
-    "tests_passed": 141,
-    "git_head": "30ef5ac",
-    "git_head_contains_code": false
-  },
-  "scopes": {
-    "code": "MEMORY/HANDOFF/HANDOFF.md",
-    "trade": "uses the same baton while TRADE owns it",
-    "kb": "MEMORY/HANDOFF/KB/HANDOFF_K01-001.md"
+    "api_version": "9.7.34",
+    "api_version_at": "2026-12-10 11:17:37",
+    "diagnostics_version": "9.7.34",
+    "day_trade_plans": 5,
+    "spcx_shares": 3.8303,
+    "sell_usd": 1238.65,
+    "net_worth_thb": 232066.6,
+    "tests_passed": 192,
+    "git_head": "bf0676c",
+    "slip_inbox": 0,
+    "slip_valid": 25
   },
   "decisions": [
-    "SYNC only for CODE to TRADE baton passing",
-    "each scope keeps its own handoff file",
-    "WARN_COUNT means slot-full",
-    "plans written only when sizing.ready",
-    "single APP_VERSION constant",
-    "Telegram rounds split TH 08:45 / US 20:15",
-    "R_MULTIPLE stays blank per O31"
+    "three concurrent slots",
+    "single Telegram message per round capped at 4000 chars",
+    "HS scan runs before holiday check, digest skipped on holiday",
+    "US notify window stays 90 minutes",
+    "R_MULTIPLE stays blank per O31",
+    "slip check starts from DAY_TRADE DONE and needs 10 fields before moving files",
+    "O30 parser closed as WONTFIX"
   ],
   "traps": [
-    "refuse SYNC when baton scope does not match the session",
-    "sheetRows limit slices the tail of the sheet",
-    "action=dayTrade is not a route",
-    "push with docs only does not back up code",
-    "do not spam apply=true",
-    "Thai holiday skips the whole morning round including HS scan"
+    "red label on Dime card is the side; confirm before recording",
+    "engine fee differs from slip by 0.02 (rounding and TAF)",
+    "sheetRows limit slices trailing blank rows",
+    "action=dayTrade is not a route; use listDayTrade",
+    "R-H52 can repeat within a day until O25",
+    "Thai holiday morning round is skipped but HS scan still runs"
   ],
   "files_touched": [
-    "MEMORY/HANDOFF/HANDOFF.md",
-    "MEMORY/HANDOFF/handoff.json",
-    "MEMORY/HANDOFF/HANDOFF_LOG.md",
-    "MEMORY/HANDOFF/KB/HANDOFF_K01-001.md",
-    "MEMORY/HANDOFF/KB/handoff_K01-001.json",
-    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.31.gs",
-    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_V9.7.31_ReleaseNote.md",
-    "CODE-GS/PORTFOLIO_DB/portfolio_db_v9_7_31_release.json"
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.32.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.33.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.34.gs",
+    "POLICY/VERDICT_SIZING_2026-12-09.md",
+    "POLICY/verdict_sizing_2026-12-09.json",
+    "MEMORY/BACKLOG.md",
+    "MEMORY/DAYTRADE/RULES.md",
+    "SLIP_TOOLS/README.md",
+    "SLIP_TOOLS/README.json",
+    "Context Summary/2026-12-10_Context_Summary_HolidayGate_SlipRules.md",
+    "Context Summary/INDEX.md"
   ],
   "pickup_checks": [
-    "action=version is 9.7.31 or newer",
+    "action=version is 9.7.34 or newer",
     "baton scope is code",
     "files in files_touched exist",
     "open questions count is zero",
-    "first next task is N1 advisory runs"
+    "first next task is N5"
   ]
 }
