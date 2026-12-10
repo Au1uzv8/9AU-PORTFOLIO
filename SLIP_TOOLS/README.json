@@ -15,6 +15,7 @@
     "no_rows": "stay in INBOX",
     "rejected_or_unknown": "stay in INBOX",
   "manual_recorded": "order-summary slip or OCR cannot parse rows, owner confirms details and trade is recorded by hand -> move to SLIP_VALID with note 'บันทึกด้วยมือจากคำสั่งขาย' and status MOVED; never leave files in INBOX (owner rule 2026-12-10)",
+  "move_gate": "before moving any file out of INBOX, verify the edited DAY_TRADE row is complete: STATUS=RECORDED, SHARES, ENTRY, EXIT, AMOUNT_THB, DONE_DATE, SLIP_FILE, NOTE; fill missing fields first (owner rule 2026-12-10)",
     "move_trigger": "slip_review approve (auto) or slip_flow/monitor --finalize",
     "status": {
       "SEEN": "dry-run only, not written",
