@@ -333,6 +333,28 @@ function openThaiWatchlist() {
   openModal('modalThaiWatchlist');
 }
 
+/* v9.7.36 — เพิ่มหุ้นเข้า WATCHLIST (master) → BE sync ลง ALERT_TARGETS + REALTIME */
+function addThaiWatchlist() {
+  const input = document.getElementById('thaiWLNew');
+  const btn   = document.getElementById('btnAddThaiWL');
+  let t = (input?.value || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!t) return;
+  if (t.indexOf('BKK:') !== 0) t = 'BKK:' + t;
+  if (btn) { btn.textContent = 'กำลังบันทึก...'; btn.disabled = true; }
+  apiCall('watchlistAdd', { ticker: t, market: 'TH' }, res => {
+    if (btn) { btn.textContent = '+ เพิ่ม'; btn.disabled = false; }
+    if (res.ok) {
+      if (input) input.value = '';
+      invalidateCache();
+      loadBootstrap();
+      if (res.data && res.data.error) showToast('เพิ่มแล้ว แต่ราคายังไม่มา: ' + res.data.error, 'err');
+      else showToast('เพิ่ม ' + t + ' แล้ว — ราคาจะมาที่รอบ PriceSync ถัดไป', 'ok');
+    } else {
+      showToast('ผิดพลาด: ' + (res.error || 'unknown'), 'err');
+    }
+  });
+}
+
 /* ── Thai Target Price (double-click row) ────────────────────── */
 let _thaiTargetTicker = '';
 function openThaiTargetModal(ticker, buyP, sellP) {

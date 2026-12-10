@@ -211,6 +211,13 @@
       <h3 class="text-sm font-bold text-white fb">Watchlist — หุ้นไทย</h3>
       <button onclick="closeModal('modalThaiWatchlist')" class="text-gray-400 hover:text-white text-lg">&times;</button>
     </div>
+    <div class="p-3 border-b border-[#30363d] flex gap-2">
+      <input id="thaiWLNew" type="text" placeholder="เพิ่มหุ้นไทย เช่น ADVANC (เติม BKK: ให้เอง)"
+             oninput="this.value=this.value.toUpperCase();"
+             class="flex-1 bg-[#161b22] border border-[#30363d] rounded-xl px-3 py-2 text-xs text-white font-num uppercase focus:border-teal-500 focus:outline-none">
+      <button onclick="addThaiWatchlist()" id="btnAddThaiWL"
+              class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold whitespace-nowrap">+ เพิ่ม</button>
+    </div>
     <div class="overflow-x-auto">
       <table class="w-full text-left text-xs fn">
         <thead class="bg-[#21262d] text-gray-400 font-semibold border-b border-[#30363d]">

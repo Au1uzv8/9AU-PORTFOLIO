@@ -322,6 +322,27 @@ function openUSWatchlist() {
   openModal('modalUSWatchlist');
 }
 
+/* v9.7.36 — เพิ่มหุ้นเข้า WATCHLIST (master) → BE sync ลง ALERT_TARGETS + REALTIME */
+function addUSWatchlist() {
+  const input = document.getElementById('usWLNew');
+  const btn   = document.getElementById('btnAddUSWL');
+  const t = (input?.value || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!t) return;
+  if (btn) { btn.textContent = 'กำลังบันทึก...'; btn.disabled = true; }
+  apiCall('watchlistAdd', { ticker: t, market: 'US' }, res => {
+    if (btn) { btn.textContent = '+ เพิ่ม'; btn.disabled = false; }
+    if (res.ok) {
+      if (input) input.value = '';
+      invalidateCache();
+      loadBootstrap();
+      if (res.data && res.data.error) showToast('เพิ่มแล้ว แต่ราคายังไม่มา: ' + res.data.error, 'err');
+      else showToast('เพิ่ม ' + t + ' แล้ว — ราคาจะมาที่รอบ PriceSync ถัดไป', 'ok');
+    } else {
+      showToast('ผิดพลาด: ' + (res.error || 'unknown'), 'err');
+    }
+  });
+}
+
 /* ── US Target Price (double-click row) ─────────────────────── */
 let _usTargetTicker = '';
 function openUSTargetModal(ticker, buyP, sellP) {
