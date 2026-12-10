@@ -1,0 +1,60 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.35",
+  "date": "2026-12-11",
+  "based_on": "9.7.34",
+  "file": "PORTFOLIO_DB_Code_V9.7.35.gs",
+  "tasks": ["ALERT-QUEUE-B", "O25"],
+  "decision": {
+    "topic": "Telegram 2 messages per day",
+    "options_considered": ["A batch all", "B batch info only", "C keep instant"],
+    "chosen": "B",
+    "rules": {
+      "immediate": ["R-SL20", "R-SL15", "R-SL12", "R-TP40", "R-TP50", "R-TP60", "R-BUYHIT", "R-SELLHIT", "R-TEST", "R-AGENT"],
+      "queued": ["R-H52", "R-WATCH10", "R-WEIGHT", "R-ALLOC", "R-DTDL", "R-WLBUY", "R-WLSELL", "R-BREAK52", "R-HS"]
+    }
+  },
+  "changed": [
+    { "symbol": "TELEGRAM_LOG", "change": "add columns STATUS, SENT_AT, MARKET (no new sheet)" },
+    { "symbol": "alertSend_", "change": "routes actionable rules to sendTelegram_, others to queueTelegram_" },
+    { "symbol": "dayTradeCron", "change": "drains queue into the round message, then marks SENT" },
+    { "symbol": "alertRulesMerged_", "change": "7-day counter skips PENDING rows" },
+    { "symbol": "runAlertAgent_", "change": "skips PENDING events, forwards market to HS scan" },
+    { "symbol": "runHsScan_", "change": "optional market filter (AM=TH, PM=US)" },
+    { "symbol": "checkPortfolioAlerts_ R-ALLOC", "change": "fixed 7-argument call that sent only the value text" },
+    { "symbol": "ALERT_RULES_DEF_ R-SL20", "change": "cooldown 60 -> 240" },
+    { "symbol": "ALERT_RULES_DEF_ R-H52", "change": "cooldown 60 -> 1440 (closes O25)" }
+  ],
+  "added": [
+    { "symbol": "queueTelegram_", "kind": "function", "purpose": "append PENDING row to TELEGRAM_LOG" },
+    { "symbol": "drainQueue_", "kind": "function", "purpose": "collect PENDING rows for a market, dedupe, cap chars" },
+    { "symbol": "markQueueSent_", "kind": "function", "purpose": "flip STATUS to SENT and OK to TRUE after send" },
+    { "symbol": "alertQueueList_", "kind": "action", "purpose": "inspect pending queue" },
+    { "symbol": "alertQueueSetup_", "kind": "action", "purpose": "write agreed cooldowns into ALERTS once after deploy" }
+  ],
+  "queue": {
+    "storage": "TELEGRAM_LOG",
+    "status_values": ["PENDING", "SENT", "EXPIRED", "MERGED"],
+    "ttl_hours": 72,
+    "section_cap_chars": 1200,
+    "round_cap_chars": 4000,
+    "market_map": { "AM": ["TH"], "PM": ["US", "ALL"] }
+  },
+  "tests": {
+    "v9735": { "runner": "tools/test_v9735.js", "passed": 54, "failed": 0 },
+    "v9731_on_9735": { "passed": 35 }, "v9732_on_9735": { "passed": 15 }, "v9733_on_9735": { "passed": 19 },
+    "v9734_on_9735": { "passed": 15, "failed": 1, "note": "fails only the pinned APP_VERSION = 9.7.34 assertion" },
+    "syntax": "node --check passed"
+  },
+  "known_effects": {
+    "messages_per_day": { "2026-12-08": 19, "2026-12-09": 14, "2026-12-10": 6, "after": { "2026-12-08": 6, "2026-12-09": 3, "2026-12-10": 1 } },
+    "delay": "informational alerts wait for the next round of their market (US events 21:30-04:00 arrive next 20:15)",
+    "emergency": "only SL -20% and other stop/target rules stay instant"
+  },
+  "open": [
+    "deploy 9.7.35 and verify action=version",
+    "run action=alertQueueSetup once after deploy",
+    "O26 fee engine alignment with slips"
+  ]
+}

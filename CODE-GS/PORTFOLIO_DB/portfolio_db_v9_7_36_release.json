@@ -1,0 +1,79 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.36",
+  "date": "2026-12-11",
+  "based_on": "9.7.35",
+  "file": "PORTFOLIO_DB_Code_V9.7.36.gs",
+  "tasks": ["WATCHLIST-MASTER", "CASH-PCT", "REBALANCE-2WAY", "RR-US"],
+  "decisions": {
+    "watchlist_master": "WATCHLIST sheet, one-way sync to ALERT_TARGETS",
+    "realtime": "system creates rows automatically from watchlist, user never edits",
+    "thai_buy": "only when price <= target (no market-price buying)",
+    "rr": "US only, sell/rebuy from HOLYSHIT, rebuy must be <= sell*0.95",
+    "plans": "created automatically as PLANNED, reported in the round message",
+    "deadlock": "every blocked decision prints a reason"
+  },
+  "changed": [
+    { "symbol": "dtDigest_", "change": "cash pct = totalGroup1THB + walletsTotalTHB + source line" },
+    { "symbol": "API_computeSummary_ watchlist", "change": "filter by type WATCHLIST only" },
+    { "symbol": "setTargetPrice_", "change": "writes back to WATCHLIST when the ticker is master" },
+    { "symbol": "runAlertAgent_", "change": "GUARD_ALLOC blocks TRIM plans for underweight markets" },
+    { "symbol": "dayTradeCron", "change": "runs rebalancePlan_, appends 'แผนอัตโนมัติ' block, budgets queue chars" },
+    { "symbol": "SHEET_READ_WHITELIST_", "change": "adds REALTIME and WATCHLIST" }
+  ],
+  "added": [
+    { "symbol": "ensureWatchlistSheet_", "kind": "function" },
+    { "symbol": "watchlistAdd_ / watchlistRemove_ / watchlistImport_", "kind": "action" },
+    { "symbol": "syncWatchlist_", "kind": "function", "purpose": "WATCHLIST -> ALERT_TARGETS one way" },
+    { "symbol": "ensureRealtimeRow_ / clearRealtimeRow_", "kind": "function" },
+    { "symbol": "seedWatchlistTargets_", "kind": "action", "purpose": "buy = low52*1.05, sell = high52*0.95" },
+    { "symbol": "rebalancePlan_", "kind": "function", "purpose": "six-state 2-way planner" },
+    { "symbol": "rrMap_", "kind": "function", "purpose": "sell/rebuy/moat from HOLYSHIT" }
+  ],
+  "schemas": {
+    "WATCHLIST": ["TICKER", "MARKET", "GROUP", "TARGET_BUY", "TARGET_SELL", "MOAT", "PRIORITY", "ACTIVE", "NOTE", "UPDATED_AT"],
+    "REALTIME": { "us": "K-O rows 2-20", "th": "Q-U rows 2-20", "capacity_per_market": 19 }
+  },
+  "rebalance": {
+    "tolerance_pts": 5,
+    "targets_pct": { "cash": 12, "thai": 25, "us": 63 },
+    "states": ["RISK_OVERRIDE", "GUARD_ALLOC", "RR_PAIR", "REBAL_BUY", "ROTATE_SELL", "HOLD"],
+    "slots": 3
+  },
+  "tests": {
+    "v9736": { "runner": "tools/test_v9736.js", "passed": 55, "failed": 0 },
+    "v9731_on_9736": { "passed": 35 }, "v9732_on_9736": { "passed": 15 }, "v9733_on_9736": { "passed": 19 },
+    "v9735_on_9736": { "passed": 53, "failed": 2, "note": "version pin 9.7.35 and queue-budget string (now includes rbText)" },
+    "syntax": "node --check passed for .gs and both FE js files"
+  },
+  "rev2": {
+    "reason": "issues found by dry-run after the first deploy",
+    "fixes": [
+      "RR skips BKK: tickers (US only)",
+      "RR pair is atomic: created + 2 <= max",
+      "blocked message includes the deviation in points",
+      "new action realtimeClear"
+    ]
+  },
+  "fe_push": {
+    "commit": "7deddd2",
+    "branch": "main",
+    "verified_on_pages": true,
+    "pages_files": ["MyAssets_Thai.html", "MyAssets_Thai.js"]
+  },
+  "post_deploy": [
+    "watchlistImport",
+    "watchlistRemove BKK:PYLON, EWY, NBIS + deleteAlert RKLB",
+    "watchlistAdd 8 Thai names with MOAT",
+    "refreshPrices",
+    "watchlistSeedTargets",
+    "watchlistSync then verify watchlistList / summary / rebalance dry-run"
+  ],
+  "open": [
+    "deploy 9.7.36 to Apps Script",
+    "push FE changes (html + js) to GitHub Pages with approval",
+    "confirm MOAT values for the 8 Thai names",
+    "O26 fee engine"
+  ]
+}
