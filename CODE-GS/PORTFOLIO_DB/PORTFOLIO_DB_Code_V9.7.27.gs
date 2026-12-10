@@ -1,0 +1,4393 @@
+/* ============================================================
+ *  Code.gs — Full Version 9.7.27 (Dime Fee Engine + Task Tracker + Market Hours Window + Verdict Sizing)
+ *  รวม: REALTIME HUB + Thai Stocks (Group-4 Gross Cost) + US Stocks Average Cost
+ *       + Central Wallet Auto-Hook (TRADES/THAI_TRADES -> CASHFLOW)
+ *       + SNAPSHOT NaN Fix + pushToFirebase_ + ss_ SSID Fix
+ *       + IPO: getIPOList / getIPOChart / sendIPOAlert (v9.4.0)
+ *       + MARKET tab cleanup: ลบ fallback reads ทั้ง 4 จุด
+ *  วันที่: 2026-11-25
+ *
+ *  ── ประวัติเวอร์ชัน ──────────────────────────────────────────
+ *  v9.7.27 (2026-12-09): S2 VERDICT → SIZING (POLICY/VERDICT_SIZING_2026-12-09)
+ *                        · sizePlan_() pure function + SIZE_CFG_ (Tier A/B/C · risk 0.75% · lot · US)
+ *                        · dtBaseResolve_ / dtBaseToday_ ล็อกฐานไทยต้นวัน (T7)
+ *                        · ยังไม่ต่อสายเข้า runAlertAgent_/addDayTrade (S3/S4)
+ *  v9.7.26 (2026-12-09): action อ่านอย่างเดียว 3 ตัว (ไม่มีการเขียนข้อมูล)
+ *                        · hsScanRows  — อ่านชีต HS_SCAN
+ *                        · hsPlans     — อ่านชีต HOLYSHIT (ค่าที่สูตรคำนวณแล้ว)
+ *                        · sheetRows   — อ่านชีตใน whitelist เท่านั้น
+ *  v9.7.25 (2026-12-09): HS Scan Log — บันทึก verdict P1–P3 ลงชีต HS_SCAN
+ *                        · SIGNAL: BUY / WATCH_BUY / OVERBOUGHT / DOWNTREND
+ *                        · VERDICT: P1 / P2 / P3 · 1 แถว/หุ้น/วัน (อัปเดตทับ)
+ *                        · สร้างแผน DAY_TRADE เฉพาะ P1 · action hsScan
+ *  v9.7.24 (2026-12-09): HolyShit P1 ตรวจด้วยเงื่อนไขของเราเอง (ไม่พึ่ง signalKey)
+ *                        · เกณฑ์: MOAT>=4 · RSI<=hsRsiMax · ราคา<EMA50 · MACD<Signal
+ *                          · RSI กำลังขึ้น · dd<=hsDdMax
+ *                        · dedupe แผน 7 วัน (เดิมกันแค่วันเดียว)
+ *  v9.7.23 (2026-12-09): แก้บั๊กจากของจริง
+ *                        · hsBuildSummary_ คืน {ok, items} — Agent เคยอ่านเป็น array จึงเงียบ
+ *                        · ตัด R-TEST ออกจากเมทริกซ์แม้แถวเก่าไม่มี IS_TEST
+ *  v9.7.22 (2026-12-09): Alert Agent + HolyShit P1 (WO-HS-01)
+ *                        · กฎ R-HS · ตรวจ HS P1 (BUY_CONFIRMED/BUY_PENDING) รอบ 20:15
+ *                        · สร้างแผน BUY ใน DAY_TRADE · digan เข้าเมทริกซ์ชุดเดียว
+ *  v9.7.21 (2026-12-09): Alert Agent — เฝ้าพฤติกรรมแจ้งเตือน
+ *                        · TELEGRAM_LOG +PRICE/COOLDOWN_MIN/MARKET_OPEN/IS_TEST
+ *                        · runAlertAgent_() วิเคราะห์ 7 วัน + สร้างแผน PLANNED ใน DAY_TRADE
+ *                        · เรียกอัตโนมัติท้าย dayTradeCron (08:45 / 20:15)
+ *                        · action alertAgent {apply,days} สำหรับสั่งมือ/dry-run
+ *  v9.7.20 (2026-12-08): แก้ตัวเลขวัดผลและค่าธรรมเนียม
+ *                        · O22 dayTradeStats แปลง PNL เป็นบาททุกแถว (US × FX)
+ *                        · O21 เปิดให้ไม้ขายใช้สิทธิ์เทรดฟรีรายเดือนได้ (ตามสลิป Dime จริง)
+ *                        · action feeRecalc {apply} — สำรองชีตอัตโนมัติก่อนเขียนจริง
+ *  v9.7.19 (2026-12-08): แก้ 2 จุดจากของจริง
+ *                        · R-ALLOC นับเงินสด = Group-1 + กระเป๋าชั้นใน (เงินรอลงทุน)
+ *                        · alertRules อ่านชีตครั้งเดียว (19.2 วิ → ~4 วิ)
+ *  v9.7.18 (2026-12-08): ALERT RULES 2 ชีต + DST อัตโนมัติ + log RULE_ID
+ *                        · แยก ALERTS (ทะเบียนกฎ 20 ข้อ) / ALERT_TARGETS (เป้ารายตัว)
+ *                        · เงื่อนไขใหม่ R-BREAK52 R-WEIGHT R-ALLOC R-DTDL
+ *                        · หน้าต่างตลาด US คำนวณจากกฎ DST (usDstAuto)
+ *                        · TELEGRAM_LOG +RULE_ID/TICKER/VALUE
+ *                        · action: alertRules/saveAlertRule/alertTargets/saveAlertTarget
+ *                          /setTargetPrice/alertDiagnostics/testAlertRule/migrateAlerts
+ *                        · data-safety: migrateAlerts เก็บ snapshot ก่อนล้าง
+ *  v9.7.17 (2026-12-08): แก้ข้อความเป้าสัดส่วนใน dayTradeCron ให้ตรง POLICY (C7)
+ *                        · เปลี่ยน "(เป้า 12/22/66)" → "(เป้า 12/25/63)"
+ *                        · ไม่แตะตรรกะคำนวณสัดส่วน/ฐาน netWorth
+ *  v9.7.16 (2026-12-08): O20 TELEGRAM_LOG + P5 วงเงินเสี่ยง + maxDD
+ *                        · บันทึกทุกข้อความ Telegram ลงชีต TELEGRAM_LOG
+ *                        · action listTelegramLog ให้ Session อื่นอ่านได้
+ *                        · dayTradeCron แสดงวงเงินเสี่ยงวันนี้
+ *                        · maxDrawdown คิดจาก sleeve 25% ของ netWorth
+ *  v9.7.15 (2026-12-08): P4 คอลัมน์วัดผล + dayTradeStats
+ *                        · DAY_TRADE +MODE/ENTRY/EXIT/R_MULTIPLE/RULE_BREAK
+ *                        · action dayTradeStats (PAPER/LIVE/ALL)
+ *                        · คำนวณ winRate/avgR/expectancy/PF/maxDD
+ *  v9.7.14 (2026-12-08): มาตรฐานวันที่ DAY_TRADE = yyyy-mm-dd
+ *                        · DATE / DEADLINE / DONE_DATE ตั้ง number format
+ *                        · ใช้ ISO 8601 เพื่อเรียงและเทียบข้ามระบบ
+ *  v9.7.13 (2026-12-08): DONE_DATE อัตโนมัติ
+ *                        · onEdit: ติ๊ก DONE → ประทับวันที่ · ยกเลิก → ล้าง
+ *                        · updateDayTrade: done=true + ไม่มีวันที่ → วันนี้
+ *  v9.7.12 (2026-12-08): updateThaiTrade_ รับ reviewStatus
+ *                        · ensureReviewColumns_('THAI_TRADES')
+ *                        · map reviewStatus จาก payload
+ *  v9.7.11 (2026-12-08): fix router clearDayTrade ส่ง payload + deleteDayTrade
+ *                        · clearDayTrade_(payload) เพื่อรับ force=true ได้จริง
+ *                        · action deleteDayTrade {id} · ห้ามลบ RECORDED
+ *  v9.7.10 (2026-12-08): O18 + P2
+ *                        · ปฏิทินวันหยุดไทย/สหรัฐ (2026-12-08..2027-12-31)
+ *                        · addDayTrade ปฏิเสธ DEADLINE ที่ตรงวันหยุด
+ *                        · listDayTrade เพิ่ม EFFECTIVE_DEADLINE / IS_OVERDUE
+ *                        · clearDayTrade ห้ามลบถ้ามี RECORDED (ต้อง force)
+ *                        · cron เตือน DONE แล้วแต่ยังไม่มีสลิป + แผนตกวันหยุด
+ *  v9.7.9 (2026-12-08): ย้าย checkbox DONE ไว้หน้า TICKER
+ *                        · DAYTRADE_COLS เรียงใหม่: DONE อยู่คอลัมน์ D
+ *                        · ensureDayTradeSheet_ migrate คอลัมน์เดิมโดยรักษาข้อมูล
+ *                        · checkbox validation ที่คอลัมน์ D
+ *  v9.7.8 (2026-12-08): P1 Net Worth รวมกระเป๋าชั้นใน + กรอง PENDING
+ *                        · summary เพิ่ม walletsTotalUSD/THB, netWorthTHB/USD
+ *                        · กรอง reviewStatus=PENDING ออกจาก positions/สรุป
+ *                        · SNAPSHOT เพิ่ม grandTotalTHB และเก็บ netWorthTHB ใหม่
+ *                        · dayTradeCron ใช้ netWorthTHB เป็นฐาน %
+ *  v9.7.7 (2026-12-07): fix DAY_TRADE แผนใหม่ไปอยู่ท้ายชีต
+ *                        · addDayTrade เขียนแถวว่างแรก (คอลัมน์ A ว่าง) ไม่ใช้ lastRow
+ *                        · ลด checkbox เป็น 200 แถว กันแถวผี
+ *                        · Telegram แสดง deadline เฉพาะวันที่
+ *  v9.7.6 (2026-12-07): fix clearDayTrade — Sheets ห้ามลบแถวที่ไม่ frozen ทั้งหมด
+ *                        · เปลี่ยนจาก deleteRows เป็น clearContent
+ *                        · listDayTrade กรองเฉพาะแถวที่มี PLAN_ID
+ *  v9.7.5 (2026-12-07): Phase-I Day Trade (background ไม่มี FE)
+ *                        · ชีต DAY_TRADE 20 คอลัมน์ + checkbox DONE
+ *                        · actions: listDayTrade / addDayTrade / updateDayTrade / clearDayTrade
+ *                        · dayTradeCron(): แผนค้าง + สัดส่วน + อายุถือไทย → Telegram
+ *                        · installDayTradeTriggers(): 08:45 / 20:15 วันทำการ
+ *  v9.7.4 (2026-12-07): Audit log ฝั่งเซิร์ฟเวอร์ (ชีต AUDIT)
+ *                        · ensureAuditSheet_() สร้างชีต AUDIT 9 คอลัมน์
+ *                        · actions: auditAdd / auditList / auditDelete
+ *                        · slip_review.py เรียก auditAdd ทุกครั้งที่อนุมัติ/ปฏิเสธ
+ *  v9.7.3 (2026-12-07): เพิ่ม action clearSnapshotBefore สำหรับตัดประวัติ SNAPSHOT
+ *                        · payload {date:'YYYY-MM-DD'} ลบทุกแถวที่ date น้อยกว่าค่านั้น
+ *                        · ใช้ครั้งเดียวเพื่อเริ่มนับ SNAPSHOT ใหม่ตั้งแต่ ธ.ค. 2026
+ *                        · คืนค่า {deleted, kept, cutoff}
+ *  v9.7.2 (2026-12-07): เพิ่ม action updateSnapshot สำหรับ backfill SNAPSHOT (เลือก B)
+ *                        · case 'updateSnapshot' → updateRow_('SNAPSHOT', payload)
+ *                        · ใช้แก้เฉพาะ marketUSD / pnlUSD / thaiMarketTHB / thaiPnlTHB / netWorthTHB
+ *                        · ไม่แตะ cashTHB / forex / ต้นทุน / fxRate
+ *  v9.5.9 (2026-12-06): แยกอัตราค่าคอมขาย US ออกจากขาซื้อ + ไม้ฟรีเฉพาะ BUY + setConfig API
+ *                        · feeRules_ อ่าน usSellCommissionRate (ว่าง = ใช้ stdUS เดิม)
+ *                        · calcFeeCore_ ไม่ให้สิทธิ์ไม้ฟรีกับฝั่ง SELL
+ *                        · recalcAllFees_ ไม่รักษาสถานะฟรีของไม้ขาย
+ *                        · action setConfig {key,value} เขียน CONFIG (SETTINGS)
+ *                        · action feeRulesInfo อ่านค่าที่ระบบใช้จริง
+ *  v9.6.1 (2026-12-06): ต้นทุนหุ้นไทยเปลี่ยนเป็น FIFO netTHB ให้ตรง Dime (เดิม avg)
+ *  v9.7.1 (2026-12-06): ชีต Memory — ทะเบียนคำสั่งที่บันทึกลงหน่วยความจำ
+ *                        · ensureMemorySheet_() สร้างชีต Memory (ไม่ลิงก์กับหน้าเว็บ)
+ *                        · memoryAdd / memoryList / memorySetActive
+ *  v9.7.0 (2026-12-06): เฟส 1 ของ SLIP_INBOX — คอลัมน์ reviewStatus
+ *                        · ensureReviewColumns_() เพิ่มคอลัมน์ใน TRADES / THAI_TRADES / CASHFLOW
+ *                        · addTrade / addThaiTrade / addCashflow รับค่า reviewStatus
+ *                        · ค่าว่าง = อนุมัติแล้ว · "PENDING" = รอตรวจจากสลิป
+ *  v9.6.0 (2026-12-06): แก้ต้นทุน US ให้ตรง Dime
+ *                        · เรียงรายการตามวันที่ก่อนคำนวณ (กันบั๊กลำดับแถวจาการนำเข้า)
+ *                        · เปลี่ยนต้นทุน US จาก average cost+ค่าธรรมเนียม เป็น FIFO gross
+ *                        · THAI_TRADES เรียงตามวันที่เช่นกัน (ค่าคงเดิมถ้าข้อมูลเรียงอยู่แล้ว)
+ *  v9.5.8 (2026-12-05): ปรับช่วงเวลาแจ้งเตือนให้ตรงเวลาเปิดทำการ
+ *                       · ไทย 09:30–16:30 · สหรัฐ 20:00–22:00 · จันทร์–ศุกร์
+ *                       · อ่านค่าจาก CONFIG: mktTHStart/mktTHEnd/mktUSStart/mktUSEnd (HHMM)
+ *                       · แยก marketOpenAt_(market, date) เพื่อทดสอบได้
+ *                       · มีผลทั้ง 3 ระบบ: ราคาเป้าหมาย / SL-TP อัตโนมัติ / ใกล้เป้า
+ *  v9.5.7 (2026-12-05): เพิ่มระบบ Automation Key สำหรับงานอัตโนมัติ
+ *                       · ตั้ง AUTOMATION_KEY ใน Script Properties (ครั้งเดียว)
+ *                       · action=loginKey&key=... คืน token อายุ 365 วัน (ไม่ต้องกรอก PIN)
+ *                       · makeToken_(days) รองรับกำหนดอายุเอง
+ *                       · เปลี่ยน AUTOMATION_KEY = token เก่าใช้ไม่ได้ทันที (rotate ได้)
+ *  v9.5.6 (2026-12-05): เพิ่ม action "addTask" เขียนแถวลงแท็บ TASK (Task Tracker)
+ *                       ใช้บันทึกงานอัตโนมัติตอน End Session · กันซ้ำด้วย ADD DATE + DESCRIPTION
+ *                       payload: addDate, priority, description, hardLevel, effected, version, aiEditor, finishDate, status
+ *  v9.5.5 (2026-12-04): เพิ่มชื่อฟังก์ชันแบบไม่มี underscore ท้ายชื่อ เพราะ Apps Script
+ *                       ไม่แสดงฟังก์ชันที่ลงท้ายด้วย "_" ใน dropdown ของหน้า Editor
+ *                       · backupTradeSheets() → เรียก backupTradeSheets_()
+ *                       · seedFeeSettings()   → เรียก seedFeeSettingsV952_()
+ *  v9.5.4 (2026-12-04): เพิ่ม CONFIG key "freeTradePicks" — ระบุ id ของไม้ที่ได้เทรดฟรีจริง
+ *                       คั่นด้วยจุลภาค เช่น T-260909152645-864,T-261001212448-940
+ *                       ไม้ที่ระบุจะถูกบังคับเป็นฟรี (feeRule = free-manual) และกินโควต้าเดือนนั้น
+ *  v9.5.3 (2026-12-04): เพิ่มตัวช่วยรันจากหน้า Editor (รับ argument ไม่ได้จาก UI)
+ *                       · previewFeeRecalc()  = dry-run แล้วเขียนผลลงแท็บ FEE_CHECK
+ *                       · applyFeeRecalc()    = เขียนจริง (บังคับ backup ก่อน)
+ *                       · feeReportToSheet_() = แปลง report เป็นตารางในชีต
+ *  v9.5.2 (2026-12-04): Dime Fee Engine — ค่าธรรมเนียมตรงตามประกาศ KKP Dime
+ *                       · US: 0.15% (ราคา ≥ $6.67) หรือ $0.01/หุ้น (ราคา < $6.67) · ปิด SEC/TAF
+ *                       · TH: แยก SET Trading 0.005% + TSD Clearing 0.001% + Regulatory 0.001%
+ *                       · เทรดฟรีไม้แรกของเดือน (auto-detect จากประวัติ) + เพดาน Freebie
+ *                       · Dime! Club: ระดับ 1 ฟรีค่าคอมขาซื้อตาม clubFreeBuyDates (Mid-Month/Payday)
+ *                         ระดับ 2-3 ใช้อัตราซื้อพิเศษ clubBuyUSRate/clubBuyTHRate · ขายคง 0.15%
+ *                       · [FIX] ต้นทุนหุ้นไทยใช้ netTHB (เดิมใช้ gross → ต่ำกว่าจริง ~0.15%)
+ *                       · recalcAllFees_(false) บังคับต้อง backupTradeSheets_() ภายใน 24 ชม. ก่อนเขียน
+ *                       · recalc รักษาไม้ฟรีเดิม (แถวที่ fee = 0 อยู่แล้ว) ไม่ย้ายสิทธิ์ไปไม้ใหม่
+ *                       · เพิ่ม seedFeeSettingsV952_() / backupTradeSheets_() / recalcAllFees_()
+ *  v9.5.1 (2026-12-03): pushToFirebase_() เรียก refreshRealtimePrices_() ก่อนอ่านชีต
+ *                       เพื่อดึงราคาตลาดจริงจาก Yahoo (PriceSync.gs) แทนราคาที่ค้าง
+ *  v9.5.0 (2026-11-25): baseline — CONFIG Tab Consolidation
+ * ============================================================ */
+
+const TZ           = 'Asia/Bangkok';
+const TOKEN_HOURS  = 72;   /* re-login ทุก 3 วัน — Local PIN verify ใช้ hash แทน */
+const MAX_ATTEMPT  = 5;
+const LOCK_MINUTES = 15;
+
+const RT = {
+  SHEET:           'REALTIME',
+  FOREX_RANGE:     'A1:F17',
+  FOREX_TERM_ROWS: [2, 6, 10, 14],
+  FOREX_TERM_KEY:  ['Terminal-01','Terminal-02','Terminal-03','Terminal-04'],
+  FOREX_START:     '2026-08-01',
+  MISC_RANGE:      'I1:I4',   // I1=fxRate, I2=BTC/USD, I3=Gold Spot (USD/oz), I4=Thai Gold (THB/baht-weight)
+  US_RANGE:        'K2:O20',
+  US_COL:          { GROUP:0, TICKER:1, PRICE:2, LOW52:3, HIGH52:4 },
+  THAI_RANGE:      'Q2:U20',
+  THAI_COL:        { GROUP:0, TICKER:1, PRICE:2, LOW52:3, HIGH52:4 },
+  GUARD_USD:       1.0,
+  GUARD_THB:       0.1
+};
+
+/* ── doGet / doPost ──────────────────────────────────────── */
+function jsonResp_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+                       .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  const p      = (e && e.parameter) || {};
+  const cb     = p.callback || '';
+  const action = p.action   || '';
+
+  /* ── IPO endpoints: ไม่ผ่าน requireToken_ (auth ที่ FE G-Sheet) ── */
+  if (action === 'getIPOList') {
+    try   { return jsonResp_({ ok: true, items: getIPOList_() }); }
+    catch (err) { return jsonResp_({ ok: false, error: err.message }); }
+  }
+  if (action === 'getIPOChart') {
+    try {
+      const ticker = String(e.parameter.ticker || '').trim().toUpperCase();
+      if (!ticker) return jsonResp_({ ok: false, error: 'ticker required' });
+      return jsonResp_({ ok: true, data: getIPOChartData_(ticker) });
+    } catch (err) { return jsonResp_({ ok: false, error: err.message }); }
+  }
+  if (action === 'sendIPOAlert') {
+    try {
+      sendIPOTelegramAlert_(
+        String(e.parameter.symbol || ''),
+        String(e.parameter.level  || ''),
+        String(e.parameter.msg    || '')
+      );
+      return jsonResp_({ ok: true });
+    } catch (err) { return jsonResp_({ ok: false, error: err.message }); }
+  }
+
+  let out;
+  try { out = { ok: true, data: route_(p) }; }
+  catch (err) { out = { ok: false, error: String(err && err.message ? err.message : err) }; }
+  const body = JSON.stringify(out);
+  if (cb) return ContentService.createTextOutput(cb + '(' + body + ');')
+                               .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) { return doGet(e); }
+
+/* ── Router ──────────────────────────────────────────────── */
+function route_(p) {
+  const action  = p.action || '';
+  const payload = p.payload ? JSON.parse(p.payload) : {};
+
+  if (action === 'ping')        return { time: nowStr_(), version: '9.7.26' };
+  if (action === 'version')     return { version: '9.7.26', time: nowStr_() };
+  if (action === 'pinStatus')   return { hasPin: !!prop_().getProperty('PIN_HASH') };
+  if (action === 'login')       return login_(payload.pin);
+  if (action === 'loginKey')    return loginKey_(payload.key || p.key);  /* automation key */
+  if (action === 'renewToken')  return renewToken_(p.token);   /* ต้องอยู่ก่อน requireToken_ */
+
+  requireToken_(p.token);
+
+  switch (action) {
+    case 'bootstrap':         return bootstrap_();
+    case 'summary':           return API_computeSummary_();
+    case 'ensureColumns':     return ensureColumnsAll_();
+    case 'memoryAdd':         return memoryAdd_(payload);
+    case 'memoryList':        return readTable_('Memory') || [];
+    case 'memorySetActive':   return memorySetActive_(payload);
+    case 'setConfig':         return setConfig_(payload);
+    case 'feeRulesInfo':      return feeRules_();
+    case 'listTrades':        return readTable_('TRADES');
+    case 'addTrade':          return addTrade_(payload);
+    case 'executeOrder':      return executeOrder_(payload.id);
+    case 'updateTrade':       return updateRow_('TRADES', payload);
+    case 'deleteTrade':       return deleteRow_('TRADES', payload.id);
+    case 'addThaiTrade':      return addThaiTrade_(payload);
+    case 'updateThaiTrade':   return updateThaiTrade_(payload);
+    case 'deleteThaiTrade':   return deleteRow_('THAI_TRADES', payload.id);
+    case 'listCashflow':      return readTable_('CASHFLOW');
+    case 'addCashflow':       return addCashflow_(payload);
+    case 'updateCashflow':    return updateRow_('CASHFLOW', payload);
+    case 'deleteCashflow':    return deleteRow_('CASHFLOW', payload.id);
+    case 'listAccounts':      return readTable_('ACCOUNTS');
+    case 'updateAccount':     return updateRow_('ACCOUNTS', payload);
+    case 'addAccount':        return addAccount_(payload);
+    case 'listMarket':        return [];  /* MARKET tab removed v9.4.0 */
+    case 'addTicker':         return addTicker_(payload.ticker);
+    case 'listSnapshot':      return readTable_('SNAPSHOT');
+    case 'saveSnapshot':      return saveDailySnapshot();
+    case 'updateSnapshot':    return updateRow_('SNAPSHOT', payload);   /* v9.7.2 backfill */
+    case 'clearSnapshotBefore': return clearSnapshotBefore_(String((payload || {}).date || ''));   /* v9.7.3 */
+    case 'listDayTrade':      return listDayTrade_();               /* v9.7.5 */
+    case 'addDayTrade':       return addDayTrade_(payload);         /* v9.7.5 */
+    case 'updateDayTrade':    return updateDayTrade_(payload);      /* v9.7.5 */
+    case 'dayTradeStats':     return dayTradeStats_(payload);       /* v9.7.15 */
+    case 'listTelegramLog':   return listTelegramLog_(payload);     /* v9.7.16 */
+    case 'clearDayTrade': return clearDayTrade_(payload);              /* v9.7.5 */
+    case 'deleteDayTrade':    return deleteDayTrade_(payload);     /* v9.7.11 */
+    case 'auditAdd':          return auditAdd_(payload);          /* v9.7.4 */
+    case 'auditList':         return auditList_();                 /* v9.7.4 */
+    case 'auditDelete':       return deleteRow_('AUDIT', payload.id); /* v9.7.4 */
+    case 'listAlerts':        return listAlertTargets_();             /* v9.7.18: เป้ารายตัว */
+    case 'alertRules':        return alertRulesMerged_();            /* v9.7.18 */
+    case 'saveAlertRule':     return saveAlertRule_(payload);        /* v9.7.18 */
+    case 'alertTargets':      return listAlertTargets_();            /* v9.7.18 */
+    case 'saveAlertTarget':   return saveAlertTarget_(payload);      /* v9.7.18 */
+    case 'setTargetPrice':    return setTargetPrice_(payload);       /* v9.7.18 */
+    case 'alertDiagnostics':  return alertDiagnostics_();            /* v9.7.18 */
+    case 'testAlertRule':     return testAlertRule_(payload);        /* v9.7.18 */
+    case 'migrateAlerts':     return migrateAlerts_(payload);        /* v9.7.18 */
+    case 'saveAlert':         return saveAlert_(payload);
+    case 'deleteAlert':       return deleteAlert_(payload.id);
+    case 'testTelegram':      return testTelegramAlert_(payload);
+    case 'previewFee':        return calcFee_(payload);
+    case 'feeRecalc':         return feeRecalc_(payload);           /* v9.7.20 */
+    case 'alertAgent':        return runAlertAgent_(payload);       /* v9.7.21 */
+    case 'hsScan':            return runHsScan_(payload);           /* v9.7.25 */
+    case 'hsScanRows':        return hsScanRows_(payload);          /* v9.7.26 */
+    case 'hsPlans':           return hsPlans_(payload);             /* v9.7.26 */
+    case 'sheetRows':         return sheetRows_(payload);           /* v9.7.26 */
+    case 'changePin':         return changePin_(payload.oldPin, payload.newPin);
+    case 'hsSummary':         return hsBuildSummary_();
+    case 'hsSavePlan':        return hsAppendPlan_(payload);
+    case 'hsSendSummary':     return hsSendSummaryTelegram_();
+    case 'listTasks':         return readTable_('TASK');
+    case 'addTask':           return addTask_(payload);
+    default: throw new Error('ไม่รู้จักคำสั่ง: ' + action);
+  }
+}
+
+/* ── Auth Helpers ────────────────────────────────────────── */
+function prop_() { return PropertiesService.getScriptProperties(); }
+
+function hash_(txt) {
+  return Utilities.base64Encode(
+    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, txt, Utilities.Charset.UTF_8)
+  );
+}
+
+function login_(pin) {
+  const ps  = prop_();
+  const now = Date.now();
+  const until = Number(ps.getProperty('LOCK_UNTIL') || 0);
+  if (now < until) throw new Error('ถูกระงับชั่วคราว กรุณารออีก ' + Math.ceil((until - now) / 60000) + ' นาที');
+  if (!/^\d{6}$/.test(String(pin || ''))) throw new Error('รูปแบบรหัสไม่ถูกต้อง');
+
+  const ok = hash_(pin + ps.getProperty('PIN_SALT')) === ps.getProperty('PIN_HASH');
+  if (!ok) {
+    const fail = Number(ps.getProperty('FAIL_COUNT') || 0) + 1;
+    ps.setProperty('FAIL_COUNT', String(fail));
+    if (fail >= MAX_ATTEMPT) {
+      ps.setProperty('LOCK_UNTIL', String(now + LOCK_MINUTES * 60000));
+      ps.setProperty('FAIL_COUNT', '0');
+      throw new Error('กรอกผิดครบ ' + MAX_ATTEMPT + ' ครั้ง ระงับ ' + LOCK_MINUTES + ' นาที');
+    }
+    throw new Error('รหัสไม่ถูกต้อง เหลืออีก ' + (MAX_ATTEMPT - fail) + ' ครั้ง');
+  }
+  ps.setProperty('FAIL_COUNT', '0');
+  return { token: makeToken_(), expiresIn: TOKEN_HOURS * 3600 };
+}
+
+function makeToken_(days) {
+  const hours = Number(days) > 0 ? Number(days) * 24 : TOKEN_HOURS;
+  const exp = Date.now() + hours * 3600000;
+  return exp + '.' + hash_(exp + '|' + prop_().getProperty('APP_SECRET')).slice(0, 32);
+}
+
+/* ── Automation Key (สำหรับงานอัตโนมัติ ไม่ต้องกรอก PIN) ──────
+ *  ตั้งค่า: Project Settings → Script Properties → AUTOMATION_KEY = <ข้อความสุ่มยาว>
+ *  เรียก:   action=loginKey&payload={"key":"<AUTOMATION_KEY>"}  → token อายุ 365 วัน
+ *  เปลี่ยน key = token ที่ออกไปแล้วยังใช้ได้จนหมดอายุ ถ้าต้องตัดสิทธิ์ทันทีให้เปลี่ยน APP_SECRET
+ * ───────────────────────────────────────────────────────────── */
+const AUTO_TOKEN_DAYS = 365;
+
+function loginKey_(key) {
+  const expected = String(prop_().getProperty('AUTOMATION_KEY') || '').trim();
+  if (!expected) {
+    throw new Error('ยังไม่ได้ตั้ง AUTOMATION_KEY ใน Script Properties — ตั้งก่อนใช้งาน');
+  }
+  if (String(key || '').trim() !== expected) {
+    throw new Error('Automation key ไม่ถูกต้อง');
+  }
+  return { token: makeToken_(AUTO_TOKEN_DAYS), expiresIn: AUTO_TOKEN_DAYS * 86400, kind: 'automation' };
+}
+
+function requireToken_(token) {
+  if (!token) throw new Error('กรุณาเข้าสู่ระบบ');
+  const parts = String(token).split('.');
+  const exp   = Number(parts[0]);
+  const sig   = parts[1];
+  if (!exp || Date.now() > exp) throw new Error('บัตรผ่านหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+  if (sig !== hash_(exp + '|' + prop_().getProperty('APP_SECRET')).slice(0, 32))
+    throw new Error('บัตรผ่านไม่ถูกต้อง');
+  return true;
+}
+
+function renewToken_(oldToken) {
+  if (!oldToken) throw new Error('ไม่มี token — กรุณาเข้าสู่ระบบ');
+
+  const parts = String(oldToken).split('.');
+  if (parts.length !== 2) throw new Error('รูปแบบ token ไม่ถูกต้อง');
+
+  const exp = Number(parts[0]);
+  const sig = parts[1];
+  if (!exp) throw new Error('token ไม่มีข้อมูลวันหมดอายุ');
+
+  const secret  = prop_().getProperty('APP_SECRET');
+  const expect  = hash_(exp + '|' + secret).slice(0, 32);
+  if (sig !== expect) throw new Error('token signature ไม่ถูกต้อง');
+
+  const GRACE_MS = 24 * 3600 * 1000;
+  const now      = Date.now();
+  if (now > exp + GRACE_MS) {
+    throw new Error('token หมดอายุเกิน 24 ชั่วโมง — กรุณาเข้าสู่ระบบใหม่');
+  }
+
+  return { token: makeToken_(), expiresIn: TOKEN_HOURS * 3600 };
+}
+
+function changePin_(oldPin, newPin) {
+  const ps = prop_();
+  if (hash_(oldPin + ps.getProperty('PIN_SALT')) !== ps.getProperty('PIN_HASH'))
+    throw new Error('รหัสเดิมไม่ถูกต้อง');
+  if (!/^\d{6}$/.test(String(newPin))) throw new Error('รหัสใหม่ต้องเป็นตัวเลข 6 หลัก');
+  const salt = Utilities.getUuid();
+  ps.setProperties({ PIN_SALT: salt, PIN_HASH: hash_(newPin + salt), APP_SECRET: Utilities.getUuid() });
+  return { changed: true };
+}
+
+/* ── Sheet Utilities ─────────────────────────────────────── */
+function ss_() {
+  const ssid = PropertiesService.getScriptProperties().getProperty('SSID');
+  return ssid ? SpreadsheetApp.openById(ssid) : SpreadsheetApp.getActiveSpreadsheet();
+}
+
+function setupSSID() {
+  const id = SpreadsheetApp.getActiveSpreadsheet().getId();
+  PropertiesService.getScriptProperties().setProperty('SSID', id);
+  Logger.log('SSID saved: ' + id);
+}
+
+function ensureAlertsSheet_() {
+  const ssc = ss_();
+
+  /* ── v9.7.18: ALERT_TARGETS = เป้าราคารายตัว (ชื่อคอลัมน์เดิมเพื่อ FE compat) ── */
+  let tg = ssc.getSheetByName('ALERT_TARGETS');
+  if (!tg) {
+    tg = ssc.insertSheet('ALERT_TARGETS');
+    tg.appendRow(ALERT_TARGET_COLS_);
+    tg.getRange(1, 1, 1, ALERT_TARGET_COLS_.length).setFontWeight('bold');
+    tg.setFrozenRows(1);
+  } else {
+    const head = tg.getRange(1, 1, 1, Math.max(tg.getLastColumn(), 1)).getValues()[0]
+                   .map(function(h) { return String(h || '').trim(); });
+    let changed = false;
+    ALERT_TARGET_COLS_.forEach(function(col) {
+      if (head.indexOf(col) === -1) { tg.getRange(1, head.length + 1).setValue(col); head.push(col); changed = true; }
+    });
+    if (changed) tg.getRange(1, 1, 1, head.length).setFontWeight('bold');
+  }
+
+  /* ── ALERTS = ทะเบียนกฎ (ต้องมีคอลัมน์ RULE_ID) ── */
+  const sh = ssc.getSheetByName('ALERTS');
+  if (!sh) {
+    const n = ssc.insertSheet('ALERTS');
+    n.appendRow(ALERT_RULE_COLS_);
+    n.getRange(1, 1, 1, ALERT_RULE_COLS_.length).setFontWeight('bold');
+    n.setFrozenRows(1);
+    return;
+  }
+  const rh = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0]
+               .map(function(h) { return String(h || '').trim(); });
+  if (rh.indexOf('RULE_ID') === -1) {
+    /* ชีตแบบเก่า (รายหุ้น) — ห้ามล้างเอง ต้องรัน migrateAlerts */
+    Logger.log('[ensureAlertsSheet_] ALERTS ยังเป็น schema เก่า — ต้องรัน action migrateAlerts');
+    return;
+  }
+  let ch = false;
+  ALERT_RULE_COLS_.forEach(function(col) {
+    if (rh.indexOf(col) === -1) { sh.getRange(1, rh.length + 1).setValue(col); rh.push(col); ch = true; }
+  });
+  if (ch) sh.getRange(1, 1, 1, rh.length).setFontWeight('bold');
+
+  /* v9.7.21 — เติมกฎที่ยังไม่มีในชีต (เช่น R-AGENT) ให้อัตโนมัติ */
+  try {
+    const last = sh.getLastRow();
+    const ids  = last > 1
+      ? sh.getRange(2, 1, last - 1, 1).getDisplayValues().map(function(r) { return String(r[0] || '').trim(); })
+      : [];
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]
+                   .map(function(h) { return String(h || '').trim(); });
+    ALERT_RULES_DEF_().forEach(function(d) {
+      if (ids.indexOf(d.RULE_ID) > -1) return;
+      sh.appendRow(head.map(function(h) { return d[h] === undefined ? '' : d[h]; }));
+      resetRuleCache_();
+    });
+  } catch (e) {}
+}
+
+/* ══════════════════════════════════════════════════════════════
+ *  ALERT RULES v9.7.18
+ *  ALERTS = ทะเบียนกฎ (1 แถว = 1 เงื่อนไข) · ALERT_TARGETS = เป้ารายตัว
+ *  แก้ค่าในชีตแล้วมีผลรอบถัดไป · ช่องว่าง = ใช้ default ในโค้ด
+ * ══════════════════════════════════════════════════════════════ */
+
+const ALERT_RULE_COLS_ = ['RULE_ID','CATEGORY','CONDITION','APPLY_TO','TICKER','THRESHOLD',
+                          'COMPARE','COOLDOWN_MIN','REPEAT','ENABLED','SENT_7D','LAST_SENT_AT','NOTE'];
+
+const ALERT_TARGET_COLS_ = ['id','ticker','type','targetBuyPrice','targetSellPrice',
+                            'isBuyAlertActive','isSellAlertActive','pauseAutoAlert','note',
+                            'lastAlertSentAt','updatedAt',
+                            'SL20_AT','SL15_FLAG','SL12_FLAG','WATCH_FLAG','TP_AT','WL_AT','BRK52_AT'];
+
+/* รายชื่อที่คงไว้ตอน migrate (16 ตัว: ถืออยู่ 13 + เฝ้าอยู่ 3) */
+const ALERT_KEEP_TARGETS_ = ['BRK.B','SCHD','SPGP','QQQI','TSLA','SPCX','JEPI','RKLB',
+                             'BKK:BDMS','BKK:TISCO','BKK:SVT','BKK:RCL','BKK:IVL',
+                             'BKK:PYLON','EWY','NBIS'];
+
+function ALERT_RULES_DEF_() {
+  function r(id, cat, cond, applyTo, th, cmp, cd, rep, note) {
+    return { RULE_ID: id, CATEGORY: cat, CONDITION: cond, APPLY_TO: applyTo, TICKER: '',
+             THRESHOLD: th, COMPARE: cmp, COOLDOWN_MIN: cd, REPEAT: rep, ENABLED: true,
+             NOTE: note || '' };
+  }
+  return [
+    r('R-SL20',    'STOP_LOSS',    'SL_20',            'ALL_HOLDINGS',  -20, '<=', 60,   'REPEAT', 'ตัดขาดทุน -20% · ย้ำทุก 60 นาที'),
+    r('R-SL15',    'STOP_LOSS',    'SL_15',            'ALL_HOLDINGS',  -15, '<=', 0,    'ONCE',   'ตัดขาดทุน -15% · ครั้งเดียว (rearm > -12%)'),
+    r('R-SL12',    'STOP_LOSS',    'SL_12',            'ALL_HOLDINGS',  -12, '<=', 0,    'ONCE',   'ตัดขาดทุน -12% · ครั้งเดียว (rearm > -10%)'),
+    r('R-WATCH10', 'STOP_LOSS',    'WATCH_10',         'ALL_HOLDINGS',  -10, '<=', 0,    'ONCE',   'เฝ้าระวัง -10% · ครั้งเดียว (rearm > -8%)'),
+    r('R-TP40',    'TAKE_PROFIT',  'TP_40',            'ALL_HOLDINGS',   40, '>=', 60,   'REPEAT', 'ทำกำไร +40%'),
+    r('R-TP50',    'TAKE_PROFIT',  'TP_50',            'ALL_HOLDINGS',   50, '>=', 60,   'REPEAT', 'ทำกำไร +50%'),
+    r('R-TP60',    'TAKE_PROFIT',  'TP_60',            'ALL_HOLDINGS',   60, '>=', 60,   'REPEAT', 'ทำกำไร +60%'),
+    r('R-H52',     'TAKE_PROFIT',  'NEAR_52W_HIGH',    'ALL_HOLDINGS',    5, '<=', 60,   'REPEAT', 'ห่าง 52W High ≤5% และกำไร <40%'),
+    r('R-BUYHIT',  'TARGET',       'BUY_TARGET_HIT',   'ALL_WATCHLIST',   0, '<=', 1440, 'REPEAT', 'ราคาถึงเป้าซื้อ'),
+    r('R-SELLHIT', 'TARGET',       'SELL_TARGET_HIT',  'ALL_WATCHLIST',   0, '>=', 1440, 'REPEAT', 'ราคาถึงเป้าขาย'),
+    r('R-WLBUY',   'WATCHLIST',    'WL_NEAR_BUY',      'ALL_WATCHLIST',   5, '<=', 60,   'REPEAT', 'เหนือเป้าซื้อไม่เกิน 5%'),
+    r('R-WLSELL',  'WATCHLIST',    'WL_NEAR_SELL',     'ALL_WATCHLIST',   5, '<=', 60,   'REPEAT', 'ต่ำกว่าเป้าขายไม่เกิน 5%'),
+    r('R-BREAK52', 'BREAKOUT',     'BREAK_52W_HIGH',   'ALL_HOLDINGS',    0, '>=', 1440, 'REPEAT', 'ราคาทะลุ 52W High'),
+    r('R-WEIGHT',  'ALLOCATION',   'POSITION_WEIGHT',  'ALL_HOLDINGS',   10, '>=', 1440, 'REPEAT', 'น้ำหนักหุ้นตัวเดียว ≥10% ของ grandTotal'),
+    r('R-ALLOC',   'ALLOCATION',   'BAND_BREACH',      'SYSTEM',          5, '>=', 1440, 'REPEAT', 'สัดส่วนเบี่ยงจาก 12/25/63 เกิน 5 จุด'),
+    r('R-DTDL',    'DEADLINE',     'DAYTRADE_DUE_SOON','SYSTEM',          1, '<=', 1440, 'REPEAT', 'แผน Day Trade ครบกำหนด ≤1 วันทำการ'),
+    r('R-DTAM',    'DIGEST',       'DAYTRADE_AM',      'SYSTEM',       null, null, 1440, 'REPEAT', 'สรุป Day Trade 08:45'),
+    r('R-DTPM',    'DIGEST',       'DAYTRADE_PM',      'SYSTEM',       null, null, 1440, 'REPEAT', 'สรุป Day Trade 20:15'),
+    r('R-IPO',     'SYSTEM',       'IPO_ALERT',        'SYSTEM',       null, null, 0,    'REPEAT', 'IPO Alert 5 ระดับ'),
+    r('R-AGENT',   'SYSTEM',       'ALERT_AGENT',      'SYSTEM',       null, null, 720,  'REPEAT', 'สรุปพฤติกรรม Alert (Agent)'),
+    r('R-HS',      'SIGNAL',       'HOLYSHIT_P1',      'ALL_HOLDINGS', null, null, 720,  'REPEAT', 'HolyShit P1 — MOAT>=4 · RSI<=45 · ใต้ EMA50 · MACD<Signal · RSI ขึ้น · dd<=-5%'),
+    r('R-TEST',    'SYSTEM',       'TELEGRAM_TEST',    'SYSTEM',       null, null, 0,    'REPEAT', 'ทดสอบ Telegram')
+  ];
+}
+
+function isTrueRaw_(v) { return v === true || String(v).toUpperCase() === 'TRUE'; }
+
+let RULE_STATE_CACHE_ = null;
+function resetRuleCache_() { RULE_STATE_CACHE_ = null; }
+
+/** อ่านกฎจากชีต + เติม default · คืนเป็น map RULE_ID -> rule */
+function ruleState_() {
+  if (RULE_STATE_CACHE_) return RULE_STATE_CACHE_;
+  const out = {};
+  ALERT_RULES_DEF_().forEach(function(d) { out[d.RULE_ID] = d; });
+  const rows = readTable_('ALERTS') || [];
+  rows.forEach(function(r) {
+    const id = String(r.RULE_ID || '').trim();
+    if (!id || !out[id]) return;
+    const d = out[id];
+    const has = function(v) { return v !== '' && v !== null && v !== undefined; };
+    if (has(r.THRESHOLD))   d.THRESHOLD   = Number(r.THRESHOLD);
+    if (has(r.COOLDOWN_MIN)) d.COOLDOWN_MIN = Number(r.COOLDOWN_MIN);
+    if (has(r.REPEAT) && r.REPEAT) d.REPEAT = String(r.REPEAT).toUpperCase();
+    if (has(r.ENABLED))     d.ENABLED     = isTrueRaw_(r.ENABLED);
+    if (has(r.APPLY_TO) && r.APPLY_TO) d.APPLY_TO = String(r.APPLY_TO).toUpperCase();
+    if (has(r.TICKER) && r.TICKER)     d.TICKER = String(r.TICKER).toUpperCase().trim();
+    if (has(r.NOTE) && r.NOTE)         d.NOTE = r.NOTE;
+  });
+  RULE_STATE_CACHE_ = out;
+  return out;
+}
+
+function ruleOn_(r) { return !!r && isTrueRaw_(r.ENABLED); }
+function ruleTh_(r, dflt) { const v = Number(r && r.THRESHOLD); return isNaN(v) ? dflt : v; }
+
+function ruleCooldownOk_(rule, lastAt, nowMs) {
+  const cd = Number(rule && rule.COOLDOWN_MIN);
+  if (!cd || cd <= 0) return true;
+  const t = lastAt ? new Date(lastAt).getTime() : 0;
+  if (!t || isNaN(t)) return true;
+  return (nowMs - t) > cd * 60000;
+}
+
+/** เขียนค่าลงคอลัมน์ของกฎ (ชีต ALERTS ใช้ RULE_ID เป็นคอลัมน์ A) */
+function setRuleField_(ruleId, field, value) {
+  try {
+    const sh = ss_().getSheetByName('ALERTS');
+    if (!sh) return false;
+    const row = findRow_('ALERTS', ruleId);
+    if (row < 0) return false;
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]
+                   .map(function(h) { return String(h || '').trim(); });
+    const i = head.indexOf(field);
+    if (i < 0) return false;
+    sh.getRange(row, i + 1).setValue(value);
+    return true;
+  } catch (e) { return false; }
+}
+
+function bumpRuleSent_(ruleId) { setRuleField_(ruleId, 'LAST_SENT_AT', nowStr_()); }
+
+/** ส่งข้อความพร้อมติด RULE_ID/TICKER/VALUE/PRICE/COOLDOWN ลง TELEGRAM_LOG */
+function alertSend_(ruleId, category, ticker, value, message, meta) {
+  const m    = meta || {};
+  const rule = (RULE_STATE_CACHE_ || {})[ruleId] || {};
+  const opts = {
+    kind: category || 'alert', source: ruleId, ruleId: ruleId,
+    ticker: ticker || '',
+    value: (value === undefined || value === null) ? '' : String(value),
+    price: (m.price === undefined || m.price === null) ? '' : m.price,
+    cooldownMin: rule.COOLDOWN_MIN === undefined ? '' : rule.COOLDOWN_MIN,
+    marketOpen: (m.marketOpen === undefined) ? null : !!m.marketOpen,
+    isTest: !!m.isTest
+  };
+  if (opts.marketOpen === null) delete opts.marketOpen;
+  sendTelegram_(message, opts);
+  return true;
+}
+
+/* ── ALERT_TARGETS helpers ───────────────────────────────── */
+function listAlertTargets_() {
+  ensureAlertsSheet_();
+  return readTable_('ALERT_TARGETS') || [];
+}
+
+function findTarget_(ticker) {
+  const t = String(ticker || '').toUpperCase().trim();
+  return listAlertTargets_().filter(function(a) {
+    return String(a.ticker || '').toUpperCase().trim() === t;
+  })[0] || null;
+}
+
+function saveAlertTarget_(p) {
+  p = p || {};
+  const ticker = String(p.ticker || '').toUpperCase().trim();
+  if (!ticker) throw new Error('ต้องระบุ ticker');
+  ensureAlertsSheet_();
+  const exist = findTarget_(ticker);
+  const isTH  = ticker.indexOf('BKK:') === 0;
+  const has   = function(v) { return v !== undefined && v !== null && v !== ''; };
+  const base  = {
+    ticker: ticker,
+    type: has(p.type) ? p.type : (exist && exist.type ? exist.type : (isTH ? 'HOLDING_TH' : 'HOLDING_US')),
+    targetBuyPrice:  has(p.buy)  ? Number(p.buy)  || 0 : (Number(exist && exist.targetBuyPrice)  || 0),
+    targetSellPrice: has(p.sell) ? Number(p.sell) || 0 : (Number(exist && exist.targetSellPrice) || 0),
+    isBuyAlertActive:  has(p.isBuy)  ? isTrueRaw_(p.isBuy)  : (exist ? isTrueRaw_(exist.isBuyAlertActive)  : false),
+    isSellAlertActive: has(p.isSell) ? isTrueRaw_(p.isSell) : (exist ? isTrueRaw_(exist.isSellAlertActive) : false),
+    pauseAutoAlert:    has(p.pause)  ? isTrueRaw_(p.pause)  : (exist ? isTrueRaw_(exist.pauseAutoAlert)    : false),
+    note: has(p.note) ? p.note : (exist && exist.note ? exist.note : ''),
+    updatedAt: nowStr_()
+  };
+  if (exist) {
+    base.id = exist.id;
+    base.lastAlertSentAt = exist.lastAlertSentAt || '';
+    return updateRow_('ALERT_TARGETS', base);
+  }
+  base.id = newId_('ALT');
+  base.lastAlertSentAt = '';
+  ['SL20_AT','SL15_FLAG','SL12_FLAG','WATCH_FLAG','TP_AT','WL_AT','BRK52_AT'].forEach(function(k) { base[k] = ''; });
+  return appendObj_('ALERT_TARGETS', base);
+}
+
+/** action สำหรับหน้าเว็บ (เดิมเรียก setTargetPrice แต่ BE ไม่มี — v9.7.18 เพิ่มให้) */
+function setTargetPrice_(p) {
+  p = p || {};
+  const ticker = String(p.ticker || '').toUpperCase().trim();
+  if (!ticker) throw new Error('ต้องระบุ ticker');
+  const buy  = Number(p.targetBuyPrice)  || 0;
+  const sell = Number(p.targetSellPrice) || 0;
+  const exist = findTarget_(ticker);
+  const payload = { ticker: ticker, buy: buy, sell: sell };
+  if (!exist) {
+    if (buy  > 0) payload.isBuy  = true;
+    if (sell > 0) payload.isSell = true;
+  }
+  return saveAlertTarget_(payload);
+}
+
+function saveAlertRule_(p) {
+  p = p || {};
+  const ruleId = String(p.ruleId || p.RULE_ID || '').trim();
+  if (!ruleId) throw new Error('ต้องระบุ ruleId');
+  const def = ALERT_RULES_DEF_().filter(function(d) { return d.RULE_ID === ruleId; })[0];
+  if (!def) throw new Error('ไม่รู้จักกฎ: ' + ruleId);
+  ensureAlertsSheet_();
+  const row = findRow_('ALERTS', ruleId);
+  const has = function(v) { return v !== undefined && v !== null && v !== ''; };
+  const patch = {};
+  if (has(p.threshold))   patch.THRESHOLD   = Number(p.threshold);
+  if (has(p.cooldownMin)) patch.COOLDOWN_MIN = Number(p.cooldownMin);
+  if (has(p.repeat))      patch.REPEAT      = String(p.repeat).toUpperCase();
+  if (has(p.enabled))     patch.ENABLED     = isTrueRaw_(p.enabled);
+  if (has(p.note))        patch.NOTE        = p.note;
+  if (row > 0) {
+    const sh   = ss_().getSheetByName('ALERTS');
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]
+                   .map(function(h) { return String(h || '').trim(); });
+    const cur  = sh.getRange(row, 1, 1, head.length).getValues()[0];
+    Object.keys(patch).forEach(function(k) {
+      const i = head.indexOf(k);
+      if (i > -1) cur[i] = patch[k];
+    });
+    sh.getRange(row, 1, 1, head.length).setValues([cur]);
+    resetRuleCache_();
+    return objFromHead_(head, cur);
+  }
+  const rec = Object.assign({}, def, patch);
+  appendObj_('ALERTS', rec);
+  resetRuleCache_();
+  return rec;
+}
+
+/** กฎทั้งหมด + จำนวนที่ส่งใน 7 วันล่าสุด (v9.7.19: อ่านชีตครั้งเดียว) */
+function alertRulesMerged_() {
+  ensureAlertsSheet_();
+  const rules = ruleState_();
+  const lastAt = {}, counts = {};
+  try {
+    (readTable_('ALERTS') || []).forEach(function(r) {
+      const id = String(r.RULE_ID || '').trim();
+      if (id) lastAt[id] = r.LAST_SENT_AT || '';
+    });
+  } catch (e) {}
+  try {
+    const cutoff = Date.now() - 7 * 24 * 3600 * 1000;
+    (readTable_('TELEGRAM_LOG') || []).forEach(function(r) {
+      const id = String(r.RULE_ID || '').trim();
+      if (!id) return;
+      const t = new Date(String(r.TIME || '').replace(' ', 'T') + '+07:00').getTime();
+      if (!isNaN(t) && t >= cutoff) counts[id] = (counts[id] || 0) + 1;
+    });
+  } catch (e) {}
+  return Object.keys(rules).map(function(id) {
+    const r = rules[id];
+    r.SENT_7D = counts[id] || 0;
+    r.LAST_SENT_AT = lastAt[id] || '';
+    return r;
+  });
+}
+
+/* ── DST (Daylight Saving Time) — คำนวณจากกฎ ไม่ hardcode ปี ── */
+function nthSundayUtc_(year, month, n, hourUtc) {
+  const first = new Date(Date.UTC(year, month - 1, 1, hourUtc, 0, 0));
+  const dow   = first.getUTCDay();               // 0 = อาทิตย์
+  const day   = 1 + ((7 - dow) % 7) + 7 * (n - 1);
+  return new Date(Date.UTC(year, month - 1, day, hourUtc, 0, 0));
+}
+function usDstStartUtc_(y) { return nthSundayUtc_(y, 3, 2, 7); }   // อาทิตย์ที่ 2 มี.ค. 02:00 EST
+function usDstEndUtc_(y)   { return nthSundayUtc_(y, 11, 1, 6); }  // อาทิตย์แรก พ.ย. 02:00 EDT
+
+function usIsDst_(d) {
+  const when = (d || new Date()).getTime();
+  const y    = new Date(when).getUTCFullYear();
+  const s    = usDstStartUtc_(y).getTime();
+  const e    = usDstEndUtc_(y).getTime();
+  if (when < s) return false;
+  if (when < e) return true;
+  const s2 = usDstStartUtc_(y + 1).getTime();
+  return when < s2 ? false : true;
+}
+
+/** หน้าต่างแจ้งเตือนตลาด US (เวลาไทย) · DST 20:30–22:00 · STD 21:30–23:00 */
+function usNotifyWindow_() {
+  const s    = getSettings_();
+  const auto = !(s.usDstAuto === false || String(s.usDstAuto).toUpperCase() === 'FALSE');
+  if (!auto) {
+    const hm = function(key, dflt) {
+      const raw = String(s[key] === undefined || s[key] === null ? '' : s[key]).replace(/[^0-9]/g, '');
+      if (!raw) return dflt;
+      const v = Number(raw);
+      return (v >= 0 && v <= 2359) ? v : dflt;
+    };
+    return { auto: false, dst: null, start: hm('mktUSStart', 2000), end: hm('mktUSEnd', 2200) };
+  }
+  const winMin = Number(s.usNotifyWindowMin) > 0 ? Number(s.usNotifyWindowMin) : 90;
+  const dst    = usIsDst_(new Date());
+  const openMin = dst ? (20 * 60 + 30) : (21 * 60 + 30);
+  const endMin  = openMin + winMin;
+  const toHHMM  = function(m) { return Math.floor(m / 60) * 100 + (m % 60); };
+  return { auto: true, dst: dst, start: toHHMM(openMin), end: toHHMM(endMin),
+           openIct: dst ? '20:30' : '21:30', closeIct: dst ? '03:00' : '04:00', windowMin: winMin };
+}
+
+/* ── Migration: ALERTS(เก่า, รายหุ้น) → ALERT_TARGETS + ALERTS(กฎ 20 ข้อ) ── */
+function migrateAlerts_(p) {
+  p = p || {};
+  const ssc   = ss_();
+  const oldSh = ssc.getSheetByName('ALERTS');
+  if (!oldSh) throw new Error('ไม่พบชีต ALERTS');
+  const head = oldSh.getRange(1, 1, 1, Math.max(oldSh.getLastColumn(), 1)).getValues()[0]
+                 .map(function(h) { return String(h || '').trim(); });
+  if (head.indexOf('RULE_ID') > -1 && !isTrueRaw_(p.force)) {
+    return { already: true, note: 'ALERTS เป็น schema ใหม่แล้ว', rules: (readTable_('ALERTS') || []).length };
+  }
+
+  const oldRows = readTable_('ALERTS') || [];
+  const oldByTicker = {};
+  oldRows.forEach(function(r) {
+    const t = String(r.ticker || '').toUpperCase().trim();
+    if (t) oldByTicker[t] = r;
+  });
+
+  /* 1) สร้าง ALERT_TARGETS (ensureAlertsSheet_ จะข้าม ALERTS ที่ยัง schema เก่า) */
+  ensureAlertsSheet_();
+  const tgSh = ssc.getSheetByName('ALERT_TARGETS');
+  if (!tgSh) throw new Error('สร้างชีต ALERT_TARGETS ไม่สำเร็จ');
+  if (tgSh.getLastRow() > 1) {
+    tgSh.getRange(2, 1, tgSh.getLastRow() - 1, Math.max(tgSh.getLastColumn(), ALERT_TARGET_COLS_.length)).clearContent();
+  }
+
+  const written = [];
+  ALERT_KEEP_TARGETS_.forEach(function(t) {
+    const o    = oldByTicker[t] || {};
+    const isTH = t.indexOf('BKK:') === 0;
+    appendObj_('ALERT_TARGETS', {
+      id: o.id || newId_('ALT'),
+      ticker: t,
+      type: o.type || (isTH ? 'HOLDING_TH' : 'HOLDING_US'),
+      targetBuyPrice:  Number(o.targetBuyPrice)  || 0,
+      targetSellPrice: Number(o.targetSellPrice) || 0,
+      isBuyAlertActive:  isTrueRaw_(o.isBuyAlertActive),
+      isSellAlertActive: isTrueRaw_(o.isSellAlertActive),
+      pauseAutoAlert:    isTrueRaw_(o.pauseAutoAlert),
+      note: o.note || '',
+      lastAlertSentAt: '',
+      updatedAt: nowStr_(),
+      SL20_AT: '', SL15_FLAG: '', SL12_FLAG: '', WATCH_FLAG: '', TP_AT: '', WL_AT: '', BRK52_AT: ''
+    });
+    written.push(t);
+  });
+
+  /* 2) เขียน ALERTS ใหม่ = 20 กฎ */
+  const width = Math.max(oldSh.getLastColumn(), ALERT_RULE_COLS_.length);
+  if (oldSh.getLastRow() > 1) oldSh.getRange(2, 1, oldSh.getLastRow() - 1, width).clearContent();
+  oldSh.getRange(1, 1, 1, width).clearContent();
+  oldSh.getRange(1, 1, 1, ALERT_RULE_COLS_.length).setValues([ALERT_RULE_COLS_])
+       .setFontWeight('bold').setBackground('#1A1F26').setFontColor('#E6EDF3');
+  oldSh.setFrozenRows(1);
+  /* ตัดคอลัมน์เก่าที่เกิน schema ใหม่ออก เพื่อไม่ให้ appendRow เจอหัวตารางว่าง */
+  if (oldSh.getLastColumn() > ALERT_RULE_COLS_.length) {
+    oldSh.deleteColumns(ALERT_RULE_COLS_.length + 1, oldSh.getLastColumn() - ALERT_RULE_COLS_.length);
+  }
+  const rules = ALERT_RULES_DEF_();
+  rules.forEach(function(rec) { appendObj_('ALERTS', rec); });
+  resetRuleCache_();
+
+  try {
+    auditAdd_({ action: 'migrate_alerts', kind: 'alert', refId: 'ALERTS', ticker: '',
+                detail: { old_rows: oldRows.length, targets: written.length, rules: rules.length },
+                source: 'migrateAlerts', actor: 'CLI' });
+  } catch (e) {}
+
+  return { migrated: true, old_rows: oldRows.length, targets: written.length, rules: rules.length,
+           dropped: Object.keys(oldByTicker).filter(function(t) { return ALERT_KEEP_TARGETS_.indexOf(t) === -1; }) };
+}
+
+function alertDiagnostics_() {
+  let triggers = [];
+  try {
+    triggers = ScriptApp.getProjectTriggers().map(function(t) {
+      let when = '';
+      try { when = String(t.getTriggerSource ? t.getTriggerSource() : ''); } catch (e) {}
+      return { handler: t.getHandlerFunction(), source: when, id: t.getUniqueId() };
+    });
+  } catch (e) {}
+  const w    = usNotifyWindow_();
+  const now  = new Date();
+  const y    = now.getUTCFullYear();
+  const fmt  = function(d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); };
+  const nowMs = now.getTime();
+  const pickNext = function(gen) {
+    for (var k = 0; k <= 2; k++) {
+      const d = gen(y + k);
+      if (d.getTime() >= nowMs) return fmt(d);
+    }
+    return '';
+  };
+  const rules = ruleState_();
+  const enabled = Object.keys(rules).filter(function(k) { return ruleOn_(rules[k]); }).length;
+  return {
+    version: '9.7.18',
+    server_time: nowStr_(),
+    triggers: triggers,
+    market: {
+      th:  { start: '09:30', end: '16:30', open_now: marketOpenAt_('TH', now) },
+      us:  { mode: w.auto ? 'auto_dst' : 'manual', dst: w.dst,
+             notify: [w.start, w.end], open_ict: w.openIct || null, close_ict: w.closeIct || null,
+             open_now: marketOpenAt_('US', now) },
+      next_dst_start: pickNext(usDstStartUtc_),
+      next_dst_end:   pickNext(usDstEndUtc_)
+    },
+    rules: { total: Object.keys(rules).length, enabled: enabled },
+    targets: listAlertTargets_().length,
+    config: { usDstAuto: getSettings_().usDstAuto, usNotifyWindowMin: getSettings_().usNotifyWindowMin }
+  };
+}
+
+function testAlertRule_(p) {
+  p = p || {};
+  const ruleId = String(p.ruleId || p.id || 'R-TEST').trim();
+  const rules  = ruleState_();
+  const rule   = rules[ruleId];
+  if (!rule) throw new Error('ไม่รู้จักกฎ: ' + ruleId);
+  const ticker = String(p.ticker || 'TEST').toUpperCase().trim();
+  const msg = '🧪 <b>ทดสอบกฎ ' + ruleId + '</b>\n'
+            + 'หมวด: ' + rule.CATEGORY + '\n'
+            + 'เงื่อนไข: ' + rule.CONDITION + ' · เกณฑ์ ' + (rule.THRESHOLD === null ? '-' : rule.THRESHOLD) + '\n'
+            + 'Cooldown: ' + rule.COOLDOWN_MIN + ' นาที · ' + rule.REPEAT + '\n'
+            + 'Ticker: ' + ticker + '\n⏰ ' + nowStr_();
+  alertSend_(ruleId, rule.CATEGORY, ticker, 'TEST', msg, { isTest: true, marketOpen: isMarketOpen_('US') });
+  bumpRuleSent_(ruleId);
+  return { sent: true, ruleId: ruleId, ticker: ticker };
+}
+
+
+function ensureCashflowSheet_() {
+  const sh = ss_().getSheetByName('CASHFLOW');
+  if (!sh) {
+    const n = ss_().insertSheet('CASHFLOW');
+    n.appendRow(['id','date','type','wallet','category','account','ticker','amountUSD','amountTHB','note','createdAt']);
+    return;
+  }
+  const head    = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0];
+  const reqCols = ['wallet','ticker','amountUSD','amountTHB','createdAt'];
+  reqCols.forEach(function(col) {
+    if (head.indexOf(col) === -1) {
+      sh.getRange(1, head.length + 1).setValue(col);
+      head.push(col);
+    }
+  });
+}
+
+function readTable_(name) {
+  if (name === 'ALERTS' || name === 'ALERT_TARGETS') ensureAlertsSheet_();
+  if (name === 'CASHFLOW') ensureCashflowSheet_();
+  const sh = ss_().getSheetByName(name);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const values = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues();
+  const head   = values.shift();
+  return values.map(function(r) {
+    const o = {};
+    head.forEach(function(h, i) {
+      let v = r[i];
+      if (v instanceof Date) v = Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm:ss');
+      o[h] = v;
+    });
+    return o;
+  }).filter(function(o) { return String(o[head[0]]).trim() !== ''; });
+}
+
+function appendObj_(name, obj) {
+  if (name === 'ALERTS' || name === 'ALERT_TARGETS') ensureAlertsSheet_();
+  if (name === 'CASHFLOW') ensureCashflowSheet_();
+  const sh = ss_().getSheetByName(name);
+  if (!sh) throw new Error('ไม่พบแท็บชีต ' + name);
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  sh.appendRow(head.map(function(h) { return obj[h] === undefined ? '' : obj[h]; }));
+  return obj;
+}
+
+function findRow_(name, id) {
+  const sh = ss_().getSheetByName(name);
+  if (!sh || sh.getLastRow() < 2) return -1;
+  const ids = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues().flat();
+  const i   = ids.indexOf(String(id));
+  return i > -1 ? i + 2 : -1;
+}
+
+function updateRow_(name, obj) {
+  const row = findRow_(name, obj.id);
+  if (row < 0) throw new Error('ไม่พบรายการที่ต้องการแก้ไข');
+  if (name === 'TRADES' || name === 'THAI_TRADES') ensureFeeColumns_(name);
+  ensureReviewColumns_(name);   /* v9.7.0 */
+  const sh   = ss_().getSheetByName(name);
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const old  = sh.getRange(row, 1, 1, head.length).getValues()[0];
+  const next = head.map(function(h, i) { return obj[h] !== undefined ? obj[h] : old[i]; });
+  if (name === 'TRADES') {
+    const f = calcFee_(objFromHead_(head, next));
+    ['commission','vat','secFee','tafFee','totalFee','netUSD','netTHB','isFreeTrade','feeRule']
+      .forEach(function(k) {
+        const idx = head.indexOf(k);
+        if (idx > -1) next[idx] = f[k];
+      });
+  }
+  sh.getRange(row, 1, 1, head.length).setValues([next]);
+  return objFromHead_(head, next);
+}
+
+/** v9.7.20 — recalc ค่าธรรมเนียมทั้งตารางผ่าน API · apply=true จะสำรองชีตก่อนเขียนเสมอ */
+function feeRecalc_(p) {
+  p = p || {};
+  const apply = isTrueRaw_(p.apply);
+  if (apply) backupTradeSheets_();
+  const report = recalcAllFees_(!apply);
+  return report;
+}
+
+function objFromHead_(head, arr) {
+  const o = {};
+  head.forEach(function(h, i) { o[h] = arr[i]; });
+  return o;
+}
+
+function deleteRow_(name, id) {
+  const row = findRow_(name, id);
+  if (row < 0) throw new Error('ไม่พบรายการที่ต้องการลบ');
+  ss_().getSheetByName(name).deleteRow(row);
+  return { deleted: id };
+}
+
+/* ── Helpers ─────────────────────────────────────────────── */
+function nowStr_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'); }
+function newId_(prefix) {
+  return prefix + '-' + Utilities.formatDate(new Date(), TZ, 'yyMMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
+}
+function r2_(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+function r4_(n) { return Math.round((Number(n) + Number.EPSILON) * 10000) / 10000; }
+
+function getSettings_() {
+  const o = {};
+  // v9.5.0: SETTINGS rows now live in CONFIG tab (section='SETTINGS')
+  readTable_('CONFIG')
+    .filter(function(r) { return String(r.section || '').toUpperCase() === 'SETTINGS'; })
+    .forEach(function(r) { o[r.key] = r.value; });
+  return o;
+}
+
+function getFxRate_() {
+  const fx = Number(getSettings_().fxRate);
+  return fx > 0 ? fx : 33.14;
+}
+
+/* ── Fee Engine v9.5.2 — KKP Dime (ค่าธรรมเนียมจริง + เทรดฟรี) ────
+ *  แหล่งอ้างอิง:
+ *    TH: 0.15% + SET Trading 0.005% + TSD Clearing 0.001% + Regulatory 0.001% + VAT 7%
+ *    US: 0.15% (ราคา ≥ $6.67) หรือ $0.01/หุ้น (ราคา < $6.67) + VAT 7% · ไม่มี SEC/TAF
+ *    เทรดฟรีไม้แรกของเดือน (ซื้อหรือขาย) — auto-detect จากประวัติในชีต
+ *    freebieMaxUSD / freebieMaxTHB = เพดานมูลค่ายกเว้น (0 = ไม่จำกัด) ส่วนที่เกินคิดปกติ
+ *  ค่าทั้งหมดแก้ได้ในชีต CONFIG (section = SETTINGS)
+ * ─────────────────────────────────────────────────────────────── */
+/** v9.5.9: เขียนค่า CONFIG (section SETTINGS) ผ่าน API — ใช้ปรับ law โดยไม่ต้องเปิดชีต */
+function setConfig_(p) {
+  const key = String(p.key || '').trim();
+  if (!key) throw new Error('ต้องระบุ key');
+  if (/^id$|^date$|^amount$/i.test(key) && false) throw new Error('key นี้สงวนไว้');
+  const sh = ss_().getSheetByName('CONFIG');
+  if (!sh) throw new Error('ไม่พบแท็บ CONFIG');
+  const head = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0]
+                 .map(function(h) { return String(h).trim(); });
+  const iKey = head.indexOf('key'), iVal = head.indexOf('value');
+  if (iKey < 0 || iVal < 0) throw new Error('CONFIG ไม่มีคอลัมน์ key/value');
+  const last = sh.getLastRow();
+  const keys = last >= 2 ? sh.getRange(2, iKey + 1, last - 1, 1).getDisplayValues().flat() : [];
+  const row = keys.indexOf(key) + 2;
+  const val = (p.value === undefined || p.value === null) ? '' : p.value;
+  if (row >= 2) {
+    sh.getRange(row, iVal + 1).setValue(val);
+    const iL = head.indexOf('labelTh'), iN = head.indexOf('note');
+    if (iL > -1 && p.labelTh) sh.getRange(row, iL + 1).setValue(p.labelTh);
+    if (iN > -1 && p.note) sh.getRange(row, iN + 1).setValue(p.note);
+  } else {
+    appendObj_('CONFIG', {
+      key: key, value: val,
+      labelTh: p.labelTh || key, labelEn: p.labelEn || key,
+      note: p.note || '', section: p.section || 'SETTINGS'
+    });
+  }
+  return { key: key, value: val, updated: (row >= 2) };
+}
+
+function feeRules_() {
+  const s = getSettings_();
+  function num(key, dflt) {
+    const raw = s[key];
+    if (raw === undefined || raw === null || String(raw).trim() === '') return dflt;
+    const v = Number(String(raw).replace(/[฿$,\s%]/g, ''));
+    return isFinite(v) ? v : dflt;
+  }
+  function str(key) {
+    return String(s[key] === undefined || s[key] === null ? '' : s[key]).trim();
+  }
+  const clubUS = num('clubBuyUSRate', 0);
+  const clubTH = num('clubBuyTHRate', 0);
+  const stdUS  = num('usCommissionRate', num('commissionRate', 0.0015));
+  const stdTH  = num('thCommissionRate', num('thaiCommissionRate', 0.0015));
+
+  /* Dime! Club ระดับ 1 = ฟรีค่าคอม "ขาซื้อ" 2 ชั่วโมงในวัน Mid-Month / Payday
+     → ใส่วันที่จัดโปรใน clubFreeBuyDates (คั่นด้วยจุลภาค)
+     ระดับ 2-3 = อัตราพิเศษขาซื้อ (0.10% / 0.05% US, 0.10% / 0.02% TH) → clubBuyUSRate / clubBuyTHRate
+     ขาขายทุกกรณียังเป็น 0.15% ตามประกาศ */
+  const freeBuyDates = str('clubFreeBuyDates').split(',')
+    .map(function(v) { return v.trim().slice(0, 10); })
+    .filter(function(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v); });
+
+  return {
+    clubLevel:        num('clubLevel', 0),
+    usBuyRate:        clubUS > 0 ? clubUS : stdUS,
+    thBuyRate:        clubTH > 0 ? clubTH : stdTH,
+    usSellRate:       num('usSellCommissionRate', stdUS),   /* v9.5.9: แยกจากขาซื้อ */
+    thSellRate:       stdTH,
+    freeBuyDates:     freeBuyDates,
+    usSmallThreshold: num('usSmallPriceThreshold', 6.67),
+    usPerShareFee:    num('usPerShareFee', 0.01),
+    setRate:          num('setTradingFeeRate', 0.00005),
+    tsdRate:          num('tsdClearingFeeRate', 0.00001),
+    regRate:          num('regulatoryFeeRate', 0.00001),
+    vatRate:          num('vatRate', 0.07),
+    secRate:          num('secFeeRate', 0),
+    tafPerShare:      num('tafFeePerShare', 0),
+    tafMin:           num('tafFeeMin', 0),
+    freePerMonth:     num('freeTradePerMonth', 1),
+    freebieMaxUSD:    num('freebieMaxUSD', 0),
+    freebieMaxTHB:    num('freebieMaxTHB', 0),
+    freebieStart:     str('freebieStart'),
+    freebieEnd:       str('freebieEnd'),
+    /* ไม้ที่ผู้ใช้ระบุเองว่าได้เทรดฟรีจริง (id คั่นด้วยจุลภาค) */
+    freeTradePicks:   str('freeTradePicks').split(',')
+                        .map(function(v) { return v.trim(); })
+                        .filter(function(v) { return v.length > 0; })
+  };
+}
+
+function monthKeyOf_(dateStr) {
+  const m = String(dateKey_(dateStr) || '').match(/^(\d{4})-(\d{2})/);
+  return m ? (m[1] + '-' + m[2]) : Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
+}
+
+/* แปลง date ที่อาจเป็น Date / string ให้เป็น YYYY-MM-DD */
+function dateKey_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
+  return String(v === undefined || v === null ? '' : v).trim().slice(0, 10);
+}
+
+function isWithinFreebieWindow_(dateStr, rules) {
+  const d = dateKey_(dateStr);
+  if (!d || d.length < 10) return true;
+  if (rules.freebieStart && d < rules.freebieStart.slice(0, 10)) return false;
+  if (rules.freebieEnd   && d > rules.freebieEnd.slice(0, 10))   return false;
+  return true;
+}
+
+/* นับจำนวนไม้ที่ได้เทรดฟรีในเดือนเดียวกัน (ทั้ง TRADES และ THAI_TRADES) */
+function countFreeTradesInMonth_(monthKey, excludeId) {
+  let n = 0;
+  ['TRADES', 'THAI_TRADES'].forEach(function(name) {
+    readTable_(name).forEach(function(r) {
+      if (excludeId && String(r.id) === String(excludeId)) return;
+      if (String(r.isFreeTrade).toUpperCase() === 'TRUE' && monthKeyOf_(r.date) === monthKey) n++;
+    });
+  });
+  return n;
+}
+
+function isFreeTradeSlot_(dateStr, rules, excludeId) {
+  if (!(rules.freePerMonth > 0)) return false;
+  if (!isWithinFreebieWindow_(dateStr, rules)) return false;
+  return countFreeTradesInMonth_(monthKeyOf_(dateStr), excludeId) < rules.freePerMonth;
+}
+
+function calcFee_(t) {
+  const s      = feeRules_();
+  const date   = t.date || Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  const manual = (s.freeTradePicks || []).indexOf(String(t.id || '')) > -1;
+  const free   = manual || isFreeTradeSlot_(date, s, t.id);
+  return calcFeeCore_(t, free, s, manual);
+}
+
+/* คำนวณค่าธรรมเนียม US — รับธง freeSlot จากภายนอกได้ (ใช้ตอน recompute) */
+function calcFeeCore_(t, freeSlot, rules, manualFree) {
+  const s      = rules || feeRules_();
+  const shares = Number(t.shares) || 0;
+  const price  = Number(t.price)  || 0;
+  const gross  = r2_(shares * price);
+  const side   = String(t.side || 'BUY').toUpperCase().trim();
+  const isSell = (side === 'SELL' || side === 'W-SELL');
+  /* v9.7.20 — Dime ให้สิทธิ์เทรดฟรีรายเดือนกับไม้ขายด้วย (หลักฐาน: สลิป SELL SPCX 7 ธ.ค.
+   *           ค่าคอม 0.99 ถูกหักด้วย "รายการฟรีช้องเดือน" · IREN 8 ธ.ค. จ่าย 0.10 เพราะสิทธิ์ถูกใช้ไปแล้ว) */
+
+  /* Dime! Club ระดับ 1 — ฟรีค่าคอมขาซื้อตามวันที่จัดโปร (ไม่กินสิทธิ์ไม้ฟรีรายเดือน) */
+  const clubFreeBuy = (!isSell) && (s.freeBuyDates || []).indexOf(dateKey_(t.date)) > -1;
+
+  let isFree = false, feeRule = 'std', chargeable = gross;
+
+  if (clubFreeBuy) {
+    chargeable = 0;
+    feeRule    = 'free-clubbuy';
+  } else if (freeSlot) {
+    isFree  = true;
+    feeRule = manualFree ? 'free-manual' : 'free-monthly';
+    /* เพดานยกเว้น: 0 = ยกเว้นทั้งรายการ · > 0 = ยกเว้นไม่เกินเพดาน ส่วนที่เกินคิดปกติ */
+    if (s.freebieMaxUSD > 0) {
+      chargeable = r2_(Math.max(0, gross - s.freebieMaxUSD));
+      if (chargeable <= 0) { feeRule = 'free-monthly-capped'; }
+      else                 { feeRule = 'free-partial'; isFree = false; }
+    } else {
+      chargeable = 0;
+    }
+  }
+  const fullyFree = (chargeable <= 0);
+
+  const rate     = isSell ? s.usSellRate : s.usBuyRate;
+  const perShare = price > 0 && price < s.usSmallThreshold;
+  let commission;
+  if (fullyFree) {
+    commission = 0;
+  } else if (perShare) {
+    const chShares = gross > 0 ? shares * (chargeable / gross) : 0;
+    commission = r2_(chShares * s.usPerShareFee);
+  } else {
+    commission = r2_(chargeable * rate);
+  }
+
+  const vat      = r2_(commission * s.vatRate);
+  const secFee   = (isSell && !fullyFree) ? r2_(chargeable * s.secRate) : 0;
+  const tafFee   = (isSell && !fullyFree && s.tafPerShare > 0)
+                     ? Math.max(s.tafMin, r2_(shares * s.tafPerShare)) : 0;
+  const totalFee = r2_(commission + vat + secFee + tafFee);
+  const netUSD   = isSell ? r2_(gross - totalFee) : r2_(gross + totalFee);
+  const fx       = Number(t.fxRate) > 0 ? Number(t.fxRate) : getFxRate_();
+
+  return { gross, commission, vat, secFee, tafFee, totalFee, netUSD,
+           fxRate: fx, netTHB: r2_(netUSD * fx),
+           isFreeTrade: fullyFree, feeRule: feeRule,
+           freeSlotUsed: (!!freeSlot && !clubFreeBuy) };
+}
+
+function calcThaiFee_(p) {
+  const s      = feeRules_();
+  const date   = p.date || Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  const manual = (s.freeTradePicks || []).indexOf(String(p.id || '')) > -1;
+  const free   = manual || isFreeTradeSlot_(date, s, p.id);
+  return calcThaiFeeCore_(p, free, s, manual);
+}
+
+/* คำนวณค่าธรรมเนียมหุ้นไทย — แยก SET Trading / TSD Clearing / Regulatory ตามประกาศ Dime */
+function calcThaiFeeCore_(p, freeSlot, rules, manualFree) {
+  const s      = rules || feeRules_();
+  const shares = Number(p.shares) || 0;
+  const price  = Number(p.price)  || 0;
+  const gross  = r2_(shares * price);
+  const side   = String(p.side || 'BUY').toUpperCase().trim();
+
+  /* Dime! Club ระดับ 1 — ฟรีค่าคอมขาซื้อตามวันที่จัดโปร (ไม่กินสิทธิ์ไม้ฟรีรายเดือน) */
+  const isBuy       = side.indexOf('BUY') > -1;
+  const clubFreeBuy = isBuy && (s.freeBuyDates || []).indexOf(dateKey_(p.date)) > -1;
+
+  let isFree = false, feeRule = 'std', chargeable = gross;
+
+  if (clubFreeBuy) {
+    chargeable = 0;
+    feeRule    = 'free-clubbuy';
+  } else if (freeSlot) {
+    isFree  = true;
+    feeRule = manualFree ? 'free-manual' : 'free-monthly';
+    if (s.freebieMaxTHB > 0) {
+      chargeable = r2_(Math.max(0, gross - s.freebieMaxTHB));
+      if (chargeable <= 0) { feeRule = 'free-monthly-capped'; }
+      else                 { feeRule = 'free-partial'; isFree = false; }
+    } else {
+      chargeable = 0;
+    }
+  }
+  const fullyFree = (chargeable <= 0);
+
+  const rate        = isBuy ? s.thBuyRate : s.thSellRate;
+  const commission  = fullyFree ? 0 : r2_(chargeable * rate);
+  const setFee      = fullyFree ? 0 : r2_(chargeable * s.setRate);
+  const tsdFee      = fullyFree ? 0 : r2_(chargeable * s.tsdRate);
+  const regFee      = fullyFree ? 0 : r2_(chargeable * s.regRate);
+  const clearingFee = r2_(setFee + tsdFee + regFee);
+  const vat         = fullyFree ? 0 : r2_((commission + clearingFee) * s.vatRate);
+  const totalFee    = r2_(commission + clearingFee + vat);
+  const netTHB      = side.includes('BUY') ? r2_(gross + totalFee) : r2_(gross - totalFee);
+
+  return { gross, commission, clearingFee, setFee, tsdFee, regFee, vat, totalFee, netTHB,
+           isFreeTrade: fullyFree, feeRule: feeRule,
+           freeSlotUsed: (!!freeSlot && !clubFreeBuy) };
+}
+
+/* ── Trade Actions + Central Wallet Auto-Hook ────────────── */
+function addTrade_(p) {
+  if (!p.ticker)               throw new Error('กรุณาระบุ Ticker เช่น TSLA');
+  if (!(Number(p.shares) > 0)) throw new Error('จำนวนหุ้นต้องมากกว่าศูนย์');
+  if (!(Number(p.price)  > 0)) throw new Error('ราคาต่อหุ้น ($) ต้องมากกว่าศูนย์');
+
+  const ticker = String(p.ticker).toUpperCase().trim();
+  const side   = String(p.side || 'BUY').toUpperCase().trim();
+  const date   = p.date || Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  ensureFeeColumns_('TRADES');
+  ensureReviewColumns_('TRADES');   /* v9.7.0 */
+  const f      = calcFee_(Object.assign({}, p, { ticker, side, date }));
+
+  const tradeRow = appendObj_('TRADES', {
+    id:         newId_('T'),
+    date:       date,
+    group:      p.group || '',
+    side:       side,
+    ticker:     ticker,
+    shares:     Number(p.shares),
+    price:      Number(p.price),
+    commission: f.commission,
+    vat:        f.vat,
+    secFee:     f.secFee,
+    tafFee:     f.tafFee,
+    totalFee:   f.totalFee,
+    netUSD:     f.netUSD,
+    fxRate:     f.fxRate,
+    netTHB:     f.netTHB,
+    isFreeTrade: f.isFreeTrade ? 'TRUE' : 'FALSE',
+    feeRule:     f.feeRule,
+    note:       p.note || '',
+    reviewStatus: p.reviewStatus || '',   /* v9.7.0 */
+    createdAt:  nowStr_()
+  });
+
+  /* Auto-Hook เข้ากระเป๋ากลาง (CASHFLOW) ทันทีเมื่อ SELL หรือ BUY */
+  if (side === 'SELL' && p.syncWallet !== false) {
+    appendObj_('CASHFLOW', {
+      id:         newId_('C'),
+      date:       date,
+      type:       'in',
+      wallet:     'sell_usd',
+      category:   'พักเงินขายหุ้น (USD)',
+      account:    '',
+      ticker:     ticker,
+      amountUSD:  f.netUSD,  amountTHB:  f.netTHB,
+      amount_usd: f.netUSD,  amount_thb: f.netTHB,
+      note:       'ขายหุ้น ' + ticker + ' (' + p.shares + ' หุ้น @ $' + p.price + ')',
+      createdAt:  nowStr_()
+    });
+  } else if (side === 'BUY' && p.syncWallet !== false) {
+    const useWallet = p.useWallet || 'sell_usd';
+    if (useWallet !== 'none') {
+      appendObj_('CASHFLOW', {
+        id:         newId_('C'),
+        date:       date,
+        type:       'out',
+        wallet:     useWallet,
+        category:   'ซื้อหุ้น (USD)',
+        account:    '',
+        ticker:     ticker,
+        amountUSD:  f.netUSD,  amountTHB:  f.netTHB,
+        amount_usd: f.netUSD,  amount_thb: f.netTHB,
+        note:       'ซื้อหุ้น ' + ticker + ' (' + p.shares + ' หุ้น @ $' + p.price + ')',
+        createdAt:  nowStr_()
+      });
+    }
+  }
+
+  return tradeRow;
+}
+
+function addThaiTrade_(p) {
+  if (!p.ticker) throw new Error('กรุณาระบุ Ticker หุ้นไทย เช่น BKK:AS');
+  if (!(Number(p.shares) > 0)) throw new Error('จำนวนหุ้นต้องมากกว่าศูนย์');
+  if (!(Number(p.price)  > 0)) throw new Error('ราคาต่อหุ้น (THB) ต้องมากกว่าศูนย์');
+
+  const ticker = String(p.ticker).toUpperCase().trim();
+  const side   = String(p.side || 'BUY').toUpperCase().trim();
+  const date   = p.date || Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  ensureFeeColumns_('THAI_TRADES');
+  ensureReviewColumns_('THAI_TRADES');   /* v9.7.0 */
+  const f      = calcThaiFee_(Object.assign({}, p, { ticker, side, date }));
+
+  const tradeRow = appendObj_('THAI_TRADES', {
+    id: newId_('TH'),
+    date: date,
+    group: p.group || '', side: side, ticker: ticker,
+    shares: Number(p.shares), price: Number(p.price),
+    commission: f.commission, clearingFee: f.clearingFee, vat: f.vat,
+    setFee: f.setFee, tsdFee: f.tsdFee, regulatoryFee: f.regFee,
+    totalFee: f.totalFee, netTHB: f.netTHB,
+    isFreeTrade: f.isFreeTrade ? 'TRUE' : 'FALSE', feeRule: f.feeRule,
+    note: p.note || '', reviewStatus: p.reviewStatus || '',   /* v9.7.0 */ createdAt: nowStr_()
+  });
+
+  /* Auto-Hook เข้ากระเป๋ากลาง (CASHFLOW) ทันทีเมื่อ SELL หรือ BUY หุ้นไทย */
+  if (side === 'SELL' && p.syncWallet !== false) {
+    appendObj_('CASHFLOW', {
+      id:         newId_('C'),
+      date:       date,
+      type:       'in',
+      wallet:     'sell_thb',
+      category:   'พักเงินขายหุ้น (฿)',
+      account:    '',
+      ticker:     ticker,
+      amountUSD:  0,  amountTHB:  f.netTHB,
+      amount_usd: 0,  amount_thb: f.netTHB,
+      note:       'ขายหุ้นไทย ' + ticker + ' (' + p.shares + ' หุ้น @ ฿' + p.price + ')',
+      createdAt:  nowStr_()
+    });
+  } else if (side === 'BUY' && p.syncWallet !== false) {
+    const useWallet = p.useWallet || 'sell_thb';
+    if (useWallet !== 'none') {
+      appendObj_('CASHFLOW', {
+        id:         newId_('C'),
+        date:       date,
+        type:       'out',
+        wallet:     useWallet,
+        category:   'ซื้อหุ้น (฿)',
+        account:    '',
+        ticker:     ticker,
+        amountUSD:  0,  amountTHB:  f.netTHB,
+        amount_usd: 0,  amount_thb: f.netTHB,
+        note:       'ซื้อหุ้นไทย ' + ticker + ' (' + p.shares + ' หุ้น @ ฿' + p.price + ')',
+        createdAt:  nowStr_()
+      });
+    }
+  }
+
+  return tradeRow;
+}
+
+function updateThaiTrade_(p) {
+  if (!p.id)                   throw new Error('กรุณาระบุ id ของรายการที่ต้องการแก้ไข');
+  if (!p.ticker)               throw new Error('กรุณาระบุ Ticker');
+  if (!(Number(p.shares) > 0)) throw new Error('จำนวนหุ้นต้องมากกว่าศูนย์');
+  if (!(Number(p.price)  > 0)) throw new Error('ราคาต่อหุ้น (THB) ต้องมากกว่าศูนย์');
+
+  const row = findRow_('THAI_TRADES', p.id);
+  if (row < 0) throw new Error('ไม่พบรายการ id: ' + p.id);
+  ensureReviewColumns_('THAI_TRADES');
+
+  const sh   = ss_().getSheetByName('THAI_TRADES');
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const old  = sh.getRange(row, 1, 1, head.length).getValues()[0];
+
+  const ticker = String(p.ticker).toUpperCase().trim();
+  const side   = String(p.side || old[head.indexOf('side')] || 'BUY').toUpperCase();
+  const date   = p.date || (old[head.indexOf('date')] instanceof Date
+                    ? Utilities.formatDate(old[head.indexOf('date')], TZ, 'yyyy-MM-dd')
+                    : String(old[head.indexOf('date')] || ''));
+  const f      = calcThaiFee_(Object.assign({}, p, { ticker, side, date, id: p.id }));
+
+  const next = head.map(function(h, i) {
+    const map = {
+      date: p.date, group: p.group, side,
+      ticker, shares: Number(p.shares), price: Number(p.price),
+      commission: f.commission, clearingFee: f.clearingFee,
+      setFee: f.setFee, tsdFee: f.tsdFee, regulatoryFee: f.regFee,
+      vat: f.vat, totalFee: f.totalFee, netTHB: f.netTHB,
+      isFreeTrade: f.isFreeTrade ? 'TRUE' : 'FALSE', feeRule: f.feeRule,
+      reviewStatus: p.reviewStatus,
+      note: p.note !== undefined ? p.note : old[i]
+    };
+    return map[h] !== undefined ? map[h] : old[i];
+  });
+
+  sh.getRange(row, 1, 1, head.length).setValues([next]);
+  return objFromHead_(head, next);
+}
+
+function executeOrder_(id) {
+  const row = findRow_('TRADES', id);
+  if (row < 0) throw new Error('ไม่พบคำสั่งที่ต้องการจับคู่');
+  const sh      = ss_().getSheetByName('TRADES');
+  const head    = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const rowVals = sh.getRange(row, 1, 1, head.length).getValues()[0];
+  const tObj    = objFromHead_(head, rowVals);
+  const sideCol = head.indexOf('side') + 1;
+  const curSide = String(tObj.side || '').toUpperCase();
+  const target  = curSide === 'W-BUY' ? 'BUY' : curSide === 'W-SELL' ? 'SELL' : curSide;
+  sh.getRange(row, sideCol).setValue(target);
+
+  /* Auto-Hook เมื่อจับคู่คำสั่ง W-BUY / W-SELL สำเร็จ */
+  const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  if (target === 'SELL') {
+    appendObj_('CASHFLOW', {
+      id:        newId_('C'),
+      date:      today,
+      type:      'in',
+      wallet:    'sell_usd',
+      category:  'พักเงินขายหุ้น (USD)',
+      account:   '',
+      ticker:    tObj.ticker || '',
+      amountUSD: Number(tObj.netUSD) || 0,
+      amountTHB: Number(tObj.netTHB) || 0,
+      note:      'จับคู่ขายหุ้น ' + (tObj.ticker || ''),
+      createdAt: nowStr_()
+    });
+  } else if (target === 'BUY') {
+    appendObj_('CASHFLOW', {
+      id:        newId_('C'),
+      date:      today,
+      type:      'out',
+      wallet:    'sell_usd',
+      category:  'ซื้อหุ้น (USD)',
+      account:   '',
+      ticker:    tObj.ticker || '',
+      amountUSD: Number(tObj.netUSD) || 0,
+      amountTHB: Number(tObj.netTHB) || 0,
+      note:      'จับคู่ซื้อหุ้น ' + (tObj.ticker || ''),
+      createdAt: nowStr_()
+    });
+  }
+
+  return { id, newSide: target };
+}
+
+function addCashflow_(p) {
+  ensureReviewColumns_('CASHFLOW');   /* v9.7.0 */
+  const fx     = Number(p.fxRate) > 0 ? Number(p.fxRate) : getFxRate_();
+  const wallet = String(p.wallet || 'general').trim();
+  const ticker = String(p.ticker || '').toUpperCase().trim();
+  let amtUSD   = Number(p.amountUSD !== undefined ? p.amountUSD : p.amount_usd) || 0;
+  let amtTHB   = Number(p.amountTHB !== undefined ? p.amountTHB : p.amount_thb) || 0;
+
+  if (wallet.indexOf('_usd') > -1 && amtUSD > 0 && amtTHB <= 0) {
+    amtTHB = r2_(amtUSD * fx);
+  } else if (wallet.indexOf('_usd') > -1 && amtTHB > 0 && amtUSD <= 0) {
+    amtUSD = r2_(amtTHB / fx);
+  }
+
+  if (amtTHB <= 0 && amtUSD <= 0) throw new Error('จำนวนเงินต้องมากกว่าศูนย์');
+
+  // Backward compat: เก็บทั้ง camelCase (amountUSD) และ snake_case (amount_usd)
+  // เพื่อรองรับ CASHFLOW Sheet ที่อาจยังมี header เก่าหรือใหม่
+  const cfUSD = r2_(amtUSD);
+  const cfTHB = r2_(amtTHB);
+  return appendObj_('CASHFLOW', {
+    id:         newId_('C'),
+    date:       p.date || Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'),
+    type:       p.type || 'in',
+    wallet:     wallet,
+    category:   p.category || '',
+    account:    wallet === 'general' ? (p.account || '') : '',
+    ticker:     ticker,
+    amountUSD:  cfUSD,
+    amountTHB:  cfTHB,
+    amount_usd: cfUSD,
+    amount_thb: cfTHB,
+    note:       p.note || '',
+    reviewStatus: p.reviewStatus || '',   /* v9.7.0 */
+    createdAt:  nowStr_()
+  });
+}
+
+function addAccount_(p) {
+  if (!p.name) throw new Error('กรุณาระบุชื่อบัญชี');
+  return appendObj_('ACCOUNTS', {
+    id: newId_('A'), name: p.name, nameEn: p.nameEn || p.name,
+    type: p.type || 'bank', currency: p.currency || 'THB',
+    openingBalance: Number(p.openingBalance) || 0,
+    bank: p.bank || '', active: true
+  });
+}
+
+/* ── Task Tracker (แท็บ TASK) ──────────────────────────────
+ *  ใช้บันทึกงานอัตโนมัติตอน End Session
+ *  คอลัมน์จริงในชีต: ADD DATE | PRIORITY | DESCRIPTION | HARD LEVEL | EFFECTED |
+ *                   VERSION (FE/BE) | A.I. EDITOR | FINISH DATE | STATUS
+ * ─────────────────────────────────────────────────────────── */
+function addTask_(p) {
+  const desc = String(p.description || '').trim();
+  if (!desc) throw new Error('กรุณาระบุ DESCRIPTION');
+  if (desc.length > 120) throw new Error('DESCRIPTION ยาวเกิน 120 ตัวอักษร');
+
+  const prio = String(p.priority || 'MID').toUpperCase().trim();
+  if (['HIGH', 'MID', 'LOW'].indexOf(prio) === -1) {
+    throw new Error('PRIORITY ต้องเป็น HIGH / MID / LOW');
+  }
+
+  const today      = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  const addDate    = String(p.addDate || today).slice(0, 10);
+  const finishDate = String(p.finishDate || addDate).slice(0, 10);
+
+  const sh = ss_().getSheetByName('TASK');
+  if (!sh) throw new Error('ไม่พบแท็บ TASK');
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]
+                 .map(function(h) { return String(h).trim(); });
+
+  /* กันบันทึกซ้ำ: ADD DATE + DESCRIPTION ตรงกันถือว่ามีแล้ว */
+  if (sh.getLastRow() > 1) {
+    const rows  = sh.getRange(2, 1, sh.getLastRow() - 1, head.length).getValues();
+    const iAdd  = head.indexOf('ADD DATE');
+    const iDesc = head.indexOf('DESCRIPTION');
+    for (let i = 0; i < rows.length; i++) {
+      const d    = String(rows[i][iDesc] === undefined ? '' : rows[i][iDesc]).trim();
+      const raw  = rows[i][iAdd];
+      const dStr = (raw instanceof Date)
+        ? Utilities.formatDate(raw, TZ, 'yyyy-MM-dd')
+        : String(raw || '').trim().slice(0, 10);
+      if (d === desc && dStr === addDate) {
+        return { added: false, skipped: true, reason: 'มีรายการนี้อยู่แล้ว', addDate: addDate, description: desc };
+      }
+    }
+  }
+
+  const rec = {};
+  rec['ADD DATE']        = addDate;
+  rec['PRIORITY']        = prio;
+  rec['DESCRIPTION']     = desc;
+  rec['HARD LEVEL']      = String(p.hardLevel || '').trim();
+  rec['EFFECTED']        = String(p.effected || '').trim();
+  rec['VERSION (FE/BE)'] = String(p.version || 'N/A').trim();
+  rec['A.I. EDITOR']     = String(p.aiEditor || '').trim();
+  rec['FINISH DATE']     = finishDate;
+  rec['STATUS']          = String(p.status || 'DONE').toUpperCase().trim();
+
+  sh.appendRow(head.map(function(h) { return rec[h] === undefined ? '' : rec[h]; }));
+  return { added: true, row: rec };
+}
+
+function addTicker_(ticker) {
+  /* MARKET tab removed v9.4.0 — function kept for API compatibility */
+  const t = String(ticker || '').toUpperCase().trim();
+  if (!t) return { added: false };
+  return { added: true, ticker: t };
+}
+
+/* ── REALTIME Sheet Reader ───────────────────────────────── */
+function readRealtime_() {
+  const sh = ss_().getSheetByName(RT.SHEET);
+  if (!sh) { Logger.log('[readRealtime_] sheet not found — using fallback'); return _rtFallback_(); }
+
+  try {
+    const misc      = sh.getRange(RT.MISC_RANGE).getValues();
+    const fxRate    = parseFloat(misc[0][0]) || 33.14;
+    const btcUSD    = parseFloat(String(misc[1][0]).replace(/[,\s$]/g,''))  || 0;
+    const goldWorld = parseFloat(String(misc[2][0]).replace(/[,\s$]/g,''))  || 0;
+    const goldTH    = parseFloat(String(misc[3][0]).replace(/[,\s฿]/g,''))  || 0;
+
+    const fxData    = sh.getRange(RT.FOREX_RANGE).getValues();
+    const terminals = {};
+    RT.FOREX_TERM_ROWS.forEach(function(rowNum, i) {
+      const r = fxData[rowNum - 1];
+      const nameFull  = String(r[1] || '');
+      const growthRaw = Number(r[5]) || 0;
+      const growth    = (growthRaw > 0 && growthRaw < 1) ? r2_(growthRaw * 100) : r2_(growthRaw);
+      terminals[RT.FOREX_TERM_KEY[i]] = {
+        terminalCode:   RT.FOREX_TERM_KEY[i],
+        terminalTitle:  (nameFull.split('—')[0] || nameFull).trim(),
+        terminalDetail: nameFull,
+        balanceUSD: Number(r[2]) || 0,
+        equityUSD:  Number(r[3]) || 0,
+        pnlUSD:     Number(r[4]) || 0,
+        growth, sinc: RT.FOREX_START
+      };
+    });
+
+    const usData  = sh.getRange(RT.US_RANGE).getValues();
+    const priceMap = {}, stats52 = {}, groupMap = {};
+    usData.forEach(function(r) {
+      const ticker = String(r[RT.US_COL.TICKER] || '').trim().toUpperCase();
+      if (!ticker) return;
+      const price  = Number(r[RT.US_COL.PRICE])  || 0;
+      const low52  = Number(r[RT.US_COL.LOW52])  || r2_(price * 0.7);
+      const high52 = Number(r[RT.US_COL.HIGH52]) || r2_(price * 1.3);
+      if (price > RT.GUARD_USD) priceMap[ticker] = price;
+      stats52[ticker]  = { low52, high52 };
+      groupMap[ticker] = String(r[RT.US_COL.GROUP] || '');
+    });
+
+    const thaiData = sh.getRange(RT.THAI_RANGE).getValues();
+    const strip    = function(v) { return String(v || '0').replace(/[฿,\s]/g,''); };
+    thaiData.forEach(function(r) {
+      const ticker = String(r[RT.THAI_COL.TICKER] || '').trim().toUpperCase();
+      if (!ticker) return;
+      const price  = parseFloat(strip(r[RT.THAI_COL.PRICE]))  || 0;
+      const low52  = parseFloat(strip(r[RT.THAI_COL.LOW52]))  || r2_(price * 0.7);
+      const high52 = parseFloat(strip(r[RT.THAI_COL.HIGH52])) || r2_(price * 1.3);
+      if (price > RT.GUARD_THB) priceMap[ticker] = price;
+      stats52[ticker]  = { low52, high52 };
+      groupMap[ticker] = String(r[RT.THAI_COL.GROUP] || '');
+    });
+
+    return { fxRate, btcUSD, goldTH, goldWorld, terminals, priceMap, stats52, groupMap };
+  } catch(err) {
+    Logger.log('[readRealtime_] Error: ' + err.message + ' — fallback');
+    return _rtFallback_();
+  }
+}
+
+function _rtFallback_() {
+  return {
+    fxRate: 33.14, btcUSD: 0, goldTH: 0, goldWorld: 0,
+    terminals: {
+      'Terminal-01': { terminalCode:'Terminal-01', terminalTitle:'Terminal A', terminalDetail:'Terminal A', balanceUSD:400,  equityUSD:436,  pnlUSD:36,  growth:9.00,  sinc:'2026-08-01' },
+      'Terminal-02': { terminalCode:'Terminal-02', terminalTitle:'Terminal B', terminalDetail:'Terminal B', balanceUSD:600,  equityUSD:648,  pnlUSD:48,  growth:8.00,  sinc:'2026-08-01' },
+      'Terminal-03': { terminalCode:'Terminal-03', terminalTitle:'Terminal C', terminalDetail:'Terminal C', balanceUSD:1000, equityUSD:1162, pnlUSD:162, growth:16.20, sinc:'2026-08-01' },
+      'Terminal-04': { terminalCode:'Terminal-04', terminalTitle:'Terminal D', terminalDetail:'Terminal D', balanceUSD:650,  equityUSD:712,  pnlUSD:62,  growth:9.54,  sinc:'2026-08-01' }
+    },
+    priceMap: {}, stats52: {}, groupMap: {}
+  };
+}
+
+/* ── Telegram ────────────────────────────────────────────── */
+function ensureTelegramLogSheet_() {
+  const ssc = ss_();
+  let sh = ssc.getSheetByName('TELEGRAM_LOG');
+  if (!sh) sh = ssc.insertSheet('TELEGRAM_LOG');
+  const head = ['TIME', 'CHAT_ID', 'KIND', 'TEXT', 'SOURCE', 'OK', 'RULE_ID', 'TICKER', 'VALUE',
+                'PRICE', 'COOLDOWN_MIN', 'MARKET_OPEN', 'IS_TEST'];
+  const cur = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), head.length))
+                .getValues()[0].map(function(h) { return String(h || '').trim(); });
+  let changed = false;
+  head.forEach(function(h, i) { if (cur[i] !== h) { sh.getRange(1, i + 1).setValue(h); changed = true; } });
+  if (sh.getLastRow() === 0) sh.appendRow(head);
+  if (changed || sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, head.length).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function logTelegram_(chatId, text, opts, ok) {
+  try {
+    const sh = ensureTelegramLogSheet_();
+    sh.appendRow([
+      Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'),
+      String(chatId || ''),
+      String((opts && opts.kind) || 'general'),
+      String(text || '').slice(0, 4000),
+      String((opts && opts.source) || ''),
+      ok ? 'TRUE' : 'FALSE',
+      String((opts && opts.ruleId) || ''),
+      String((opts && opts.ticker) || ''),
+      (opts && opts.value !== undefined && opts.value !== null) ? String(opts.value) : '',
+      (opts && opts.price !== undefined && opts.price !== null) ? Number(opts.price) : '',
+      (opts && opts.cooldownMin !== undefined && opts.cooldownMin !== null) ? Number(opts.cooldownMin) : '',
+      (opts && opts.marketOpen !== undefined) ? (opts.marketOpen ? 'TRUE' : 'FALSE') : '',
+      (opts && opts.isTest) ? 'TRUE' : 'FALSE'
+    ]);
+  } catch (e) {}
+}
+
+function sendTelegram_(message, opts) {
+  const s      = getSettings_();
+  const token  = s.telegramToken  || s.InpToken  || '';
+  const chatId = s.telegramChatId || s.InpChatID || '';
+  if (!token || !chatId) throw new Error('ยังไม่ได้ตั้งค่า telegramToken หรือ telegramChatId');
+
+  try {
+    const res     = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+      method: 'post', contentType: 'application/json',
+      payload: JSON.stringify({ chat_id: chatId, text: message, parse_mode: 'HTML' }),
+      muteHttpExceptions: true
+    });
+    const resData = JSON.parse(res.getContentText());
+    if (!resData.ok) throw new Error(resData.description || 'ส่ง Telegram ไม่สำเร็จ');
+    logTelegram_(chatId, message, opts, true);
+    return { ok: true, sent: true };
+  } catch (e) {
+    logTelegram_(chatId, message, opts, false);
+    throw e;
+  }
+}
+
+function listTelegramLog_(p) {
+  const rows = readTable_('TELEGRAM_LOG') || [];
+  const limit = Math.max(1, Math.min(Number((p && p.limit) || 200), 1000));
+  return rows.slice(-limit);
+}
+
+function testTelegramAlert_(p) {
+  const ticker = String(p.ticker || 'TEST').toUpperCase().trim();
+  const msg    = '🔔 <b>ทดสอบการแจ้งเตือนพอร์ตการลงทุน</b>\n'
+               + '📈 สัญลักษณ์: <b>' + ticker + '</b>\n'
+               + '💵 ข้อความ: เชื่อมต่อระบบ Telegram Bot สำเร็จแล้ว!\n'
+               + '⏰ เวลา: ' + nowStr_();
+  alertSend_('R-TEST', 'SYSTEM', ticker, ticker, msg, { isTest: true });
+  bumpRuleSent_('R-TEST');
+  return { ok: true, sent: true };
+}
+
+/* v9.7.18 — saveAlert เขียนลง ALERT_TARGETS (ชีตเป้าราคา) */
+function saveAlert_(p) {
+  p = p || {};
+  const ticker = String(p.ticker || '').toUpperCase().trim();
+  if (!ticker) throw new Error('ต้องระบุ ticker');
+  try { addTicker_(ticker); } catch (e) {}
+  return saveAlertTarget_({
+    ticker: ticker,
+    type: p.type || '',
+    buy:  p.targetBuyPrice,
+    sell: p.targetSellPrice,
+    isBuy:  p.isBuyAlertActive,
+    isSell: p.isSellAlertActive,
+    pause: p.pauseAutoAlert,
+    note: p.note
+  });
+}
+
+function deleteAlert_(id) {
+  return deleteRow_('ALERT_TARGETS', id);
+}
+
+/* ── Market Hours Guard (v9.5.8) ────────────────────────────────
+ *  อ่านช่วงเวลาจาก CONFIG (section = SETTINGS) หน่วย HHMM
+ *    mktTHStart 0930 · mktTHEnd 1630
+ *    mktUSStart 2000 · mktUSEnd 2200
+ *  เงื่อนไข: จันทร์–ศุกร์ เท่านั้น · นอกช่วง = ไม่ส่ง alert ทุกประเภท
+ *  ยังไม่กันวันหยุดนักขัตฤกษ์ (ตามที่ผู้ใช้ยืนยัน)
+ * ─────────────────────────────────────────────────────────────── */
+let MARKET_RULES_CACHE_ = null;
+
+function marketRules_() {
+  if (MARKET_RULES_CACHE_) return MARKET_RULES_CACHE_;
+  const s = getSettings_();
+  function hm(key, dflt) {
+    const raw = String(s[key] === undefined || s[key] === null ? '' : s[key]).replace(/[^0-9]/g, '');
+    if (!raw) return dflt;
+    const v = Number(raw);
+    return (v >= 0 && v <= 2359) ? v : dflt;
+  }
+  /* v9.7.18 — US ใช้หน้าต่างที่คำนวณจาก DST อัตโนมัติ (usDstAuto) */
+  const usw = usNotifyWindow_();
+  MARKET_RULES_CACHE_ = {
+    thStart: hm('mktTHStart', 930),
+    thEnd:   hm('mktTHEnd', 1630),
+    usStart: usw.start,
+    usEnd:   usw.end,
+    usAuto:  usw.auto,
+    usDst:   usw.dst
+  };
+  return MARKET_RULES_CACHE_;
+}
+
+/** ตรวจว่าเวลา `when` อยู่ในช่วงเปิดทำการของตลาดนั้นหรือไม่ (แยกไว้เพื่อทดสอบ) */
+function marketOpenAt_(market, when) {
+  const r  = marketRules_();
+  const dt = when || new Date();
+  const dow = Number(Utilities.formatDate(dt, TZ, 'u'));   // 1=จันทร์ … 7=อาทิตย์
+  const hm  = Number(Utilities.formatDate(dt, TZ, 'HHmm')); // เช่น 2130
+
+  if (!(dow >= 1 && dow <= 5)) return false;
+
+  if (market === 'TH') return hm >= r.thStart && hm <= r.thEnd;
+  if (market === 'US') return hm >= r.usStart && hm <= r.usEnd;
+  return true;  // market ไม่รู้จัก → อนุญาต
+}
+
+function isMarketOpen_(market) {
+  return marketOpenAt_(market, new Date());
+}
+
+/** เติม key ช่วงเวลาตลาดลง CONFIG (รันครั้งเดียวจากหน้า Editor) */
+function seedMarketHours() {
+  const rows = [
+    ['mktTHStart', '0930', 'เวลาเปิดทำการหุ้นไทย', 'TH Market Open',  'HHMM เช่น 0930'],
+    ['mktTHEnd',   '1630', 'เวลาปิดทำการหุ้นไทย',  'TH Market Close', 'HHMM เช่น 1630'],
+    ['mktUSStart', '2000', 'เวลาเปิดทำการหุ้น US', 'US Market Open',  'HHMM เช่น 2000'],
+    ['mktUSEnd',   '2200', 'เวลาปิดทำการหุ้น US',  'US Market Close', 'HHMM เช่น 2200']
+  ];
+  const sh = ss_().getSheetByName('CONFIG');
+  if (!sh) throw new Error('ไม่พบแท็บ CONFIG');
+  const head = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0]
+                 .map(function(h) { return String(h).trim(); });
+  ['key', 'value', 'section'].forEach(function(k) {
+    if (head.indexOf(k) === -1) throw new Error('แท็บ CONFIG ไม่มีคอลัมน์ "' + k + '"');
+  });
+
+  const cur = {};
+  readTable_('CONFIG').forEach(function(r) {
+    if (String(r.section || '').toUpperCase() === 'SETTINGS') cur[String(r.key).trim()] = true;
+  });
+
+  let added = 0;
+  rows.forEach(function(row) {
+    if (cur[row[0]]) return;
+    appendObj_('CONFIG', {
+      key: row[0], value: row[1], labelTh: row[2], labelEn: row[3],
+      note: row[4], section: 'SETTINGS'
+    });
+    added++;
+  });
+  MARKET_RULES_CACHE_ = null;
+  const msg = 'เพิ่มช่วงเวลาตลาด ' + added + ' รายการ · มีอยู่แล้ว ' + (rows.length - added);
+  Logger.log(msg);
+  return msg;
+}
+
+function checkPriceAlertsCron() {
+  ensureAlertsSheet_();
+  const rt       = readRealtime_();
+  const priceMap = Object.assign({}, rt.priceMap);
+  const targets  = readTable_('ALERT_TARGETS') || [];
+  const R        = ruleState_();
+  const now      = Date.now();
+  const sentHit  = {};   /* ticker -> true เมื่อ R-BUYHIT/R-SELLHIT ยิงแล้ว (ใช้ระงับ WL) */
+
+  targets.forEach(function(a) {
+    const ticker = String(a.ticker || '').toUpperCase().trim();
+    const curP   = priceMap[ticker] || 0;
+    if (!curP) return;
+    const _mkt = (ticker.indexOf('BKK:') === 0 || String(a.type || '').indexOf('_TH') >= 0) ? 'TH' : 'US';
+    if (!isMarketOpen_(_mkt)) return;
+
+    const buyP    = Number(a.targetBuyPrice)  || 0;
+    const sellP   = Number(a.targetSellPrice) || 0;
+    const isBuy   = isTrueRaw_(a.isBuyAlertActive);
+    const isSell  = isTrueRaw_(a.isSellAlertActive);
+    const lastSent = a.lastAlertSentAt ? new Date(a.lastAlertSentAt).getTime() : 0;
+    const rBuy    = R['R-BUYHIT'], rSell = R['R-SELLHIT'];
+    let msg = '', rule = null;
+
+    if (isBuy && buyP > 0 && curP <= buyP && ruleOn_(rBuy) && ruleCooldownOk_(rBuy, lastSent, now)) {
+      rule = rBuy;
+      msg = '🟢 <b>แจ้งเตือนราคาถึงเป้าหมายอยากซื้อ!</b>\n🎯 <b>' + ticker + '</b>\n'
+          + '💵 ราคาปัจจุบัน: <b>$' + curP.toFixed(2) + '</b>\n'
+          + '🎯 เป้าหมายซื้อ: <b>$' + buyP.toFixed(2) + '</b>\n'
+          + '📝 ' + (a.note || '-') + '\n⏰ ' + nowStr_();
+    } else if (isSell && sellP > 0 && curP >= sellP && ruleOn_(rSell) && ruleCooldownOk_(rSell, lastSent, now)) {
+      rule = rSell;
+      msg = '🔴 <b>แจ้งเตือนราคาถึงเป้าหมายอยากขายออก!</b>\n🚀 <b>' + ticker + '</b>\n'
+          + '💵 ราคาปัจจุบัน: <b>$' + curP.toFixed(2) + '</b>\n'
+          + '🎯 เป้าหมายขาย: <b>$' + sellP.toFixed(2) + '</b>\n'
+          + '📝 ' + (a.note || '-') + '\n⏰ ' + nowStr_();
+    }
+
+    if (msg && rule) {
+      try {
+        alertSend_(rule.RULE_ID, rule.CATEGORY, ticker, curP, msg, { price: curP, marketOpen: true });
+        a.lastAlertSentAt = nowStr_();
+        a.updatedAt = nowStr_();
+        updateRow_('ALERT_TARGETS', a);
+        bumpRuleSent_(rule.RULE_ID);
+        sentHit[ticker] = Date.now();
+      } catch (e) {}
+    }
+  });
+
+  try { checkHoldingAutoAlerts_(); } catch (e) {}
+  try { checkWatchlistProximity_(sentHit); } catch (e) {}
+  try { checkPortfolioAlerts_(); } catch (e) {}
+}
+
+/* ── กฎระดับพอร์ต: น้ำหนัก / สัดส่วน / deadline แผน ── */
+function checkPortfolioAlerts_() {
+  const R = ruleState_();
+  const now = Date.now();
+  const rW = R['R-WEIGHT'], rA = R['R-ALLOC'], rD = R['R-DTDL'];
+  if (!ruleOn_(rW) && !ruleOn_(rA) && !ruleOn_(rD)) return;
+
+  let sum = null;
+  if (ruleOn_(rW) || ruleOn_(rA)) sum = API_computeSummary_(readRealtime_());
+  const nowMs = now;
+
+  /* R-WEIGHT — น้ำหนักหุ้นตัวเดียวต่อ grandTotal */
+  if (sum && ruleOn_(rW)) {
+    const base  = Number(sum.grandTotalTHB) || 0;
+    const limit = ruleTh_(rW, 10);
+    const last  = (readTable_('ALERTS') || []).filter(function(x) { return String(x.RULE_ID) === 'R-WEIGHT'; })[0];
+    const lastAt = last && last.LAST_SENT_AT ? new Date(last.LAST_SENT_AT).getTime() : 0;
+    if (base > 0 && ruleCooldownOk_(rW, lastAt, nowMs)) {
+      const heavy = (sum.positions || []).map(function(p) {
+        return { ticker: p.ticker, thb: Number(p.marketUSD) * Number(sum.fxRate), pct: Number(p.marketUSD) * Number(sum.fxRate) / base * 100 };
+      }).concat((sum.thaiPositions || []).map(function(p) {
+        return { ticker: p.ticker, thb: Number(p.marketTHB), pct: Number(p.marketTHB) / base * 100 };
+      })).filter(function(p) { return p.pct >= limit; })
+         .sort(function(a, b) { return b.pct - a.pct; });
+      if (heavy.length) {
+        const top = heavy[0];
+        const msg = '⚖️ <b>[' + top.ticker + '] น้ำหนักเกิน ' + limit + '%</b>\n'
+                  + 'น้ำหนัก: ' + r2_(top.pct).toFixed(2) + '% (' + r2_(top.thb).toFixed(2) + ' บาท)\n'
+                  + 'ฐานคิด: grandTotal ' + r2_(base).toFixed(2) + ' บาท\n'
+                  + (heavy.length > 1 ? 'ตัวอื่นที่เกิน: ' + heavy.slice(1, 5).map(function(x) { return x.ticker + ' ' + r2_(x.pct).toFixed(1) + '%'; }).join(' · ') + '\n' : '')
+                  + '⏰ ' + nowStr_();
+        try { alertSend_('R-WEIGHT', rW.CATEGORY, top.ticker, r2_(top.pct), msg); bumpRuleSent_('R-WEIGHT'); } catch (e) {}
+      }
+    }
+  }
+
+  /* R-ALLOC — สัดส่วนเบี่ยงจากเป้า 12/25/63 */
+  if (sum && ruleOn_(rA)) {
+    const tol  = ruleTh_(rA, 5);
+    const last = (readTable_('ALERTS') || []).filter(function(x) { return String(x.RULE_ID) === 'R-ALLOC'; })[0];
+    const lastAt = last && last.LAST_SENT_AT ? new Date(last.LAST_SENT_AT).getTime() : 0;
+    if (ruleCooldownOk_(rA, lastAt, nowMs)) {
+      const nw = Number(sum.netWorthTHB) || 0;
+      if (nw > 0) {
+        /* v9.7.19 — ก้อนเงินสด = Group-1 (บัญชีภายนอก) + กระเป๋าชั้นใน (เงินรอลงทุน) */
+        const cashBucket = (Number(sum.totalGroup1THB) || 0) + (Number(sum.walletsTotalTHB) || 0);
+        const rows = [
+          { name: 'เงินรอลงทุน (Group-1+กระเป๋า)', v: cashBucket, target: 12 },
+          { name: 'หุ้นไทย',         v: Number(sum.thaiMarketTHB) || 0, target: 25 },
+          { name: 'US + ETF',        v: Number(sum.usInvestTHB)   || 0, target: 63 }
+        ].map(function(r) { r.pct = r.v / nw * 100; r.dev = r.pct - r.target; return r; });
+        const bad = rows.filter(function(r) { return Math.abs(r.dev) >= tol; });
+        if (bad.length) {
+          let msg = '🧭 <b>สัดส่วนพอร์ตเบี่ยงเป้าเกิน ' + tol + ' จุด</b>\n';
+          rows.forEach(function(r) {
+            msg += '• ' + r.name + ': ' + r2_(r.pct).toFixed(1) + '% (เป้า ' + r.target + '%)\n';
+          });
+          msg += 'Net Worth ' + r2_(nw).toFixed(0) + ' บาท\n⏰ ' + nowStr_();
+          try { alertSend_('R-ALLOC', rA.CATEGORY, '', bad.map(function(r) { return r.name; }).join(','), r2_(bad[0].dev), msg, { marketOpen: true }); bumpRuleSent_('R-ALLOC'); } catch (e) {}
+        }
+      }
+    }
+  }
+
+  /* R-DTDL — แผน Day Trade ใกล้ครบกำหนด */
+  if (ruleOn_(rD)) {
+    const last = (readTable_('ALERTS') || []).filter(function(x) { return String(x.RULE_ID) === 'R-DTDL'; })[0];
+    const lastAt = last && last.LAST_SENT_AT ? new Date(last.LAST_SENT_AT).getTime() : 0;
+    if (ruleCooldownOk_(rD, lastAt, nowMs)) {
+      const soon = (listDayTrade_() || []).filter(function(p) {
+        if (isTrue_(p.DONE)) return false;
+        if (String(p.STATUS || '').toUpperCase() !== 'PLANNED') return false;
+        const dl = p.EFFECTIVE_DEADLINE || dateKey_(p.DEADLINE);
+        if (!dl) return false;
+        const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+        const span  = tradingDaysBetween_(today, dl);
+        if (span === null) return false;
+        const remain = Math.max(0, span - 1);   /* วันทำการที่เหลือหลังวันนี้ */
+        return remain <= ruleTh_(rD, 1);
+      });
+      if (soon.length) {
+        let msg = '⏳ <b>แผน Day Trade ใกล้ครบกำหนด</b>\n';
+        soon.slice(0, 8).forEach(function(p) {
+          msg += '• ' + p.TICKER + ' ' + p.ACTION + ' ' + (p.SHARES || '') + ' · ภายใน ' + (p.EFFECTIVE_DEADLINE || dateKey_(p.DEADLINE)) + '\n';
+        });
+        msg += '⏰ ' + nowStr_();
+        try { alertSend_('R-DTDL', rD.CATEGORY, soon[0].TICKER, soon.length, msg, { marketOpen: true }); bumpRuleSent_('R-DTDL'); } catch (e) {}
+      }
+    }
+  }
+}
+
+function upsertHoldingAlert_(ticker, market) {
+  ensureAlertsSheet_();
+  const t      = String(ticker).toUpperCase().trim();
+  const exist  = findTarget_(t);
+  if (exist) return exist;
+
+  const row = {
+    id: newId_('ALT'), ticker: t,
+    type: market === 'TH' ? 'HOLDING_TH' : 'HOLDING_US',
+    targetBuyPrice: 0, targetSellPrice: 0,
+    isBuyAlertActive: false, isSellAlertActive: false,
+    pauseAutoAlert: false,
+    note: '', lastAlertSentAt: '',
+    updatedAt: nowStr_(),
+    SL20_AT: '', SL15_FLAG: '', SL12_FLAG: '', WATCH_FLAG: '', TP_AT: '', WL_AT: '', BRK52_AT: ''
+  };
+  appendObj_('ALERT_TARGETS', row);
+  return row;
+}
+
+function checkHoldingAutoAlerts_() {
+  const trades     = readTable_('TRADES');
+  const thaiTrades = readTable_('THAI_TRADES');
+  const priceMap   = {};
+  const stats52    = {};
+
+  try {
+    const rtSh = ss_().getSheetByName('REALTIME');
+    if (rtSh && rtSh.getLastRow() > 1) {
+      const maxRow = rtSh.getLastRow();
+      const maxCol = Math.min(rtSh.getLastColumn(), 21);
+      const data   = rtSh.getRange(2, 1, maxRow - 1, maxCol).getValues();
+
+      data.forEach(function(row) {
+        var usT = String(row[11]||'').toUpperCase().trim();
+        var usP = Number(row[12]) || 0;
+        if (usT && usP > 0) {
+          priceMap[usT] = usP;
+          if (row[13] && row[14]) stats52[usT] = { low52: Number(row[13])||0, high52: Number(row[14])||0 };
+        }
+        var thT = String(row[17]||'').toUpperCase().trim();
+        var thP = Number(row[18]) || 0;
+        if (thT && thP > 0) {
+          priceMap[thT] = thP;
+          if (row[19] && row[20]) stats52[thT] = { low52: Number(row[19])||0, high52: Number(row[20])||0 };
+        }
+      });
+    }
+  } catch(e) {}
+
+  const now = Date.now();
+  const R      = ruleState_();
+  const rSL20  = R['R-SL20'],  rSL15 = R['R-SL15'], rSL12 = R['R-SL12'], rW10 = R['R-WATCH10'];
+  const rTP40  = R['R-TP40'],  rTP50 = R['R-TP50'], rTP60 = R['R-TP60'], rH52 = R['R-H52'];
+  const rBRK   = R['R-BREAK52'];
+  const sl20Pct = ruleTh_(rSL20, -20), sl15Pct = ruleTh_(rSL15, -15);
+  const sl12Pct = ruleTh_(rSL12, -12), w10Pct  = ruleTh_(rW10, -10);
+  const tp1 = ruleTh_(rTP40, 40), tp2 = ruleTh_(rTP50, 50), tp3 = ruleTh_(rTP60, 60);
+  const near52 = ruleTh_(rH52, 5);
+
+  const usPos = fifoPositions_(trades);
+
+  const thPos = fifoPositionsTH_(thaiTrades);
+
+  function processPos(ticker, avgCost, curP, shares, market, group) {
+    if (shares <= 0 || avgCost <= 0 || curP <= 0) return;
+    if (!isMarketOpen_(market)) return;  // ไม่แจ้งเตือนนอกเวลาซื้อ-ขาย
+
+    const row = upsertHoldingAlert_(ticker, market);
+    if (row.pauseAutoAlert === true || row.pauseAutoAlert === 'TRUE') return;
+
+    const diffPct = ((curP - avgCost) / avgCost) * 100;
+    const pfx     = market === 'TH' ? '฿' : '$';
+    const pnlAmt  = r2_((curP - avgCost) * shares);
+    const sign    = pnlAmt >= 0 ? '+' : '';
+
+    const sl15At  = isTrueRaw_(row.SL15_FLAG);
+    const sl12At  = isTrueRaw_(row.SL12_FLAG);
+    const watchAt = isTrueRaw_(row.WATCH_FLAG);
+    const sl20At  = row.SL20_AT ? new Date(row.SL20_AT).getTime() : 0;
+    const tpAt    = row.TP_AT   ? new Date(row.TP_AT).getTime()   : 0;
+    const brkAt   = row.BRK52_AT ? new Date(row.BRK52_AT).getTime() : 0;
+
+    let msg = '', upd = {}, fired = null;
+    const line2 = 'ราคา: ' + pfx + r2_(curP).toFixed(2) + ' | ต้นทุน: ' + pfx + r2_(avgCost).toFixed(2) + '\n'
+                + 'P/L: ' + sign + pfx + Math.abs(pnlAmt).toFixed(2) + ' (' + r2_(diffPct).toFixed(2) + '%) | ' + r2_(shares).toFixed(4) + ' หุ้น\n';
+
+    if (ruleOn_(rSL20) && diffPct <= sl20Pct && ruleCooldownOk_(rSL20, sl20At, now)) {
+      fired = rSL20;
+      msg = '🚨 <b>[' + ticker + '] URGENT — Stop Loss ' + sl20Pct + '%</b>\n' + line2
+          + 'แนะนำ: พิจารณา Cut Loss ทันที\n⏰ ' + nowStr_();
+      upd.SL20_AT = nowStr_();
+    } else if (ruleOn_(rSL15) && diffPct <= sl15Pct && diffPct > sl20Pct && !sl15At) {
+      fired = rSL15;
+      msg = '⚠️ <b>[' + ticker + '] Stop Loss ' + sl15Pct + '% Triggered</b>\n' + line2
+          + 'แนะนำ: ทบทวน Position — ราคาหลุด SL Zone\n⏰ ' + nowStr_();
+      upd.SL15_FLAG = true;
+    } else if (ruleOn_(rSL12) && diffPct <= sl12Pct && diffPct > sl15Pct && !sl12At) {
+      fired = rSL12;
+      msg = '🔶 <b>[' + ticker + '] Stop Loss ' + sl12Pct + '% — เฝ้าระวังสูง</b>\n' + line2
+          + 'แนะนำ: เตรียมแผน — ราคาใกล้ SL Zone\n⏰ ' + nowStr_();
+      upd.SL12_FLAG = true;
+    } else if (ruleOn_(rW10) && diffPct <= w10Pct && diffPct > sl12Pct && !watchAt) {
+      fired = rW10;
+      msg = '👀 <b>[' + ticker + '] Watch ' + w10Pct + '% — ติดตามใกล้ชิด</b>\n' + line2
+          + 'แนะนำ: ติดตามใกล้ชิด — ราคาเข้า Watch Zone\n⏰ ' + nowStr_();
+      upd.WATCH_FLAG = true;
+    }
+
+    if (diffPct > (w10Pct + 2) && watchAt) upd.WATCH_FLAG = false;
+    if (diffPct > (sl12Pct + 2) && sl12At)  upd.SL12_FLAG  = false;
+    if (diffPct > (sl15Pct + 3) && sl15At)  upd.SL15_FLAG  = false;
+
+    const isNavGrowth = String(group || '').indexOf('เสถียร') >= 0;
+
+    /* ใกล้ 52W High */
+    if (!msg && ruleOn_(rH52) && !isNavGrowth && ruleCooldownOk_(rH52, tpAt, now)) {
+      const s52  = stats52[ticker] || {};
+      const h52  = Number(s52.high52) || 0;
+      const prox = h52 > 0 ? ((h52 - curP) / h52) * 100 : 999;
+      if (h52 > 0 && prox <= near52 && diffPct < tp1) {
+        fired = rH52;
+        const label = prox <= 2
+          ? '🔴 <b>[' + ticker + '] ราคาแตะ 52W High — Partial TP ทันที</b>'
+          : '🟡 <b>[' + ticker + '] ใกล้ 52W High — เตรียม Partial TP</b>';
+        msg = label + '\nราคา: ' + pfx + r2_(curP).toFixed(2) + ' | 52W High: ' + pfx + r2_(h52).toFixed(2) + '\n⏰ ' + nowStr_();
+        upd.TP_AT = nowStr_();
+      }
+    }
+
+    /* ทะลุ 52W High (breakout) */
+    if (!msg && ruleOn_(rBRK) && ruleCooldownOk_(rBRK, brkAt, now)) {
+      const h52 = Number((stats52[ticker] || {}).high52) || 0;
+      if (h52 > 0 && curP >= h52) {
+        fired = rBRK;
+        msg = '🚀 <b>[' + ticker + '] ทะลุ 52W High</b>\n'
+            + 'ราคา: ' + pfx + r2_(curP).toFixed(2) + ' | 52W High เดิม: ' + pfx + r2_(h52).toFixed(2) + '\n'
+            + 'P/L: ' + sign + pfx + Math.abs(pnlAmt).toFixed(2) + ' (' + r2_(diffPct).toFixed(2) + '%)\n⏰ ' + nowStr_();
+        upd.BRK52_AT = nowStr_();
+      }
+    }
+
+    /* ทำกำไรขั้นบันได */
+    if (!msg && diffPct >= tp1) {
+      const rt = diffPct >= tp3 ? rTP60 : (diffPct >= tp2 ? rTP50 : rTP40);
+      if (ruleOn_(rt) && ruleCooldownOk_(rt, tpAt, now)) {
+        fired = rt;
+        const lvl = rt.RULE_ID === 'R-TP60' ? 'Full TP — กำไร +' + tp3 + '%+'
+                  : (rt.RULE_ID === 'R-TP50' ? 'Partial TP — กำไร +' + tp2 + '-' + tp3 + '%'
+                                             : 'Watch TP — กำไร +' + tp1 + '-' + tp2 + '%');
+        msg = '💰 <b>[' + ticker + '] ' + lvl + '</b>\n'
+            + 'ราคา: ' + pfx + r2_(curP).toFixed(2) + ' | P/L: +' + pfx + Math.abs(pnlAmt).toFixed(2)
+            + ' (+' + r2_(diffPct).toFixed(2) + '%)\n⏰ ' + nowStr_();
+        upd.TP_AT = nowStr_();
+      }
+    }
+
+    if (msg) {
+      try {
+        alertSend_(fired ? fired.RULE_ID : 'R-SL20', fired ? fired.CATEGORY : 'ALERT', ticker, r2_(diffPct), msg,
+                   { price: curP, marketOpen: true });
+        if (fired) bumpRuleSent_(fired.RULE_ID);
+      } catch (e) {}
+    }
+    if (Object.keys(upd).length > 0) {
+      try {
+        Object.keys(upd).forEach(function(k) { row[k] = upd[k]; });
+        row.updatedAt = nowStr_();
+        updateRow_('ALERT_TARGETS', row);
+      } catch (e) {}
+    }
+  }
+
+  Object.keys(usPos).forEach(function(ticker) {
+    const p = usPos[ticker];
+    if (p.shares <= 0) return;
+    processPos(ticker, r4_(p.costUSD / p.shares), priceMap[ticker] || 0, p.shares, 'US', p.group);
+  });
+  Object.keys(thPos).forEach(function(ticker) {
+    const p = thPos[ticker];
+    if (p.shares <= 0) return;
+    processPos(ticker, r4_(p.costTHB / p.shares), priceMap[ticker] || 0, p.shares, 'TH', p.group);
+  });
+}
+
+function checkWatchlistProximity_(sentHit) {
+  const R     = ruleState_();
+  const rBuy  = R['R-WLBUY'], rSell = R['R-WLSELL'];
+  if (!ruleOn_(rBuy) && !ruleOn_(rSell)) return;
+  const proxBuy  = ruleTh_(rBuy, 5) / 100;
+  const proxSell = ruleTh_(rSell, 5) / 100;
+  const now      = Date.now();
+  const hitMap   = sentHit || {};
+
+  const priceMap = {};
+  try {
+    const rtSh = ss_().getSheetByName('REALTIME');
+    if (rtSh && rtSh.getLastRow() > 1) {
+      const data = rtSh.getRange(2, 1, rtSh.getLastRow()-1, Math.min(rtSh.getLastColumn(), 21)).getValues();
+      data.forEach(function(row) {
+        var uT=String(row[11]||'').toUpperCase().trim(), uP=Number(row[12])||0;
+        if (uT && uP>0) priceMap[uT] = uP;
+        var tT=String(row[17]||'').toUpperCase().trim(), tP=Number(row[18])||0;
+        if (tT && tP>0) priceMap[tT] = tP;
+      });
+    }
+  } catch(e) {}
+
+  (readTable_('ALERT_TARGETS') || []).forEach(function(alert) {
+    const ticker     = String(alert.ticker||'').toUpperCase().trim();
+    const buyTarget  = Number(alert.targetBuyPrice)  || 0;
+    const sellTarget = Number(alert.targetSellPrice) || 0;
+    const isBuyOn    = isTrueRaw_(alert.isBuyAlertActive);
+    const isSellOn   = isTrueRaw_(alert.isSellAlertActive);
+    const curP       = priceMap[ticker] || 0;
+    const wlAt       = alert.WL_AT ? new Date(alert.WL_AT).getTime() : 0;
+
+    if (!ticker || curP <= 0 || (!isBuyOn && !isSellOn)) return;
+    const _wMkt = (ticker.indexOf('BKK:') === 0) ? 'TH' : 'US';
+    if (!isMarketOpen_(_wMkt)) return;
+    /* ระงับเมื่อ R-BUYHIT/R-SELLHIT เพิ่งยิงหุ้นตัวเดียวกัน */
+    if (hitMap[ticker] && (Date.now() - hitMap[ticker]) < 60 * 60000) return;
+
+    let msg = '', rule = null;
+    if (isBuyOn && buyTarget > 0 && ruleOn_(rBuy) && ruleCooldownOk_(rBuy, wlAt, now)) {
+      const distPct = (curP - buyTarget) / buyTarget;
+      if (distPct >= 0 && distPct <= proxBuy) {
+        rule = rBuy;
+        msg = '🟢 <b>[' + ticker + '] Watchlist — ใกล้ราคาเป้าหมายซื้อ</b>\nราคาปัจจุบัน: $' + r2_(curP).toFixed(2)
+            + ' | เป้าซื้อ: $' + r2_(buyTarget).toFixed(2) + ' (ห่าง ' + r2_(distPct*100).toFixed(2) + '%)\n⏰ ' + nowStr_();
+      }
+    }
+    if (!msg && isSellOn && sellTarget > 0 && ruleOn_(rSell) && ruleCooldownOk_(rSell, wlAt, now)) {
+      const distPct = (sellTarget - curP) / sellTarget;
+      if (distPct >= 0 && distPct <= proxSell) {
+        rule = rSell;
+        msg = '🔴 <b>[' + ticker + '] Watchlist — ใกล้ราคาเป้าหมายขาย</b>\nราคาปัจจุบัน: $' + r2_(curP).toFixed(2)
+            + ' | เป้าขาย: $' + r2_(sellTarget).toFixed(2) + ' (ห่าง ' + r2_(distPct*100).toFixed(2) + '%)\n⏰ ' + nowStr_();
+      }
+    }
+
+    if (msg && rule) {
+      try { alertSend_(rule.RULE_ID, rule.CATEGORY, ticker, curP, msg, { price: curP, marketOpen: true }); bumpRuleSent_(rule.RULE_ID); } catch(e) {}
+      try {
+        alert.WL_AT           = nowStr_();
+        alert.lastAlertSentAt = nowStr_();
+        alert.updatedAt       = nowStr_();
+        updateRow_('ALERT_TARGETS', alert);
+      } catch(e) {}
+    }
+  });
+}
+
+function bootstrap_() {
+  const rt = readRealtime_();
+  return {
+    settings:   getSettings_(),
+    // v9.5.0: GROUPS rows in CONFIG tab
+    groups:     readTable_('CONFIG').filter(function(r){ return String(r.section||'').toUpperCase()==='GROUPS'; }),
+    accounts:   readTable_('ACCOUNTS'),
+    // v9.5.0: CATEGORIES rows in CONFIG tab
+    categories: readTable_('CONFIG').filter(function(r){ return String(r.section||'').toUpperCase()==='CATEGORIES'; }),
+    market:     [],  /* MARKET tab removed v9.4.0 */
+    trades:     readTable_('TRADES'),
+    thaiTrades: readTable_('THAI_TRADES'),
+    cashflow:   readTable_('CASHFLOW'),
+    alerts:     readTable_('ALERT_TARGETS'),   /* v9.7.18: เป้ารายตัว */
+    snapshot:   readTable_('SNAPSHOT'),
+    summary:    API_computeSummary_(rt),
+    serverTime: nowStr_()
+  };
+}
+
+/* ── Summary Engine (Updated: Central Wallet + Group-1 Isolation) ── */
+/** v9.6.0: เรียงรายการตามวันที่ (date → createdAt → id) ไม่แก้ array เดิม */
+function sortByDate_(rows) {
+  return (rows || []).slice().sort(function(a, b) {
+    const da = String(a.date || '').slice(0, 10), db = String(b.date || '').slice(0, 10);
+    if (da !== db) return da < db ? -1 : 1;
+    const ca = String(a.createdAt || ''), cb = String(b.createdAt || '');
+    if (ca !== cb) return ca < cb ? -1 : 1;
+    const ia = String(a.id || ''), ib = String(b.id || '');
+    return ia < ib ? -1 : (ia > ib ? 1 : 0);
+  });
+}
+
+/** v9.6.0: ต้นทุน US แบบ FIFO gross (ไม่รวมค่าธรรมเนียม) ตามวิธีที่แอป Dime ใช้
+ *  คืน { TICKER: {ticker, group, shares, costUSD, totalFeeUSD, lots} }
+ */
+function fifoPositions_(trades) {
+  const out = {};
+  sortByDate_(trades).forEach(function(t) {
+    const side = String(t.side || '').toUpperCase().trim();
+    if (side === 'W-BUY' || side === 'W-SELL') return;
+    const k  = String(t.ticker || '').toUpperCase().trim();
+    const sh = Number(t.shares) || 0;
+    if (!k || !(sh > 0)) return;
+    if (!out[k]) out[k] = { ticker: k, group: '', shares: 0, costUSD: 0, totalFeeUSD: 0, lots: [] };
+    const p = out[k];
+    if (t.group) p.group = t.group;
+    if (side === 'BUY') {
+      const unit = Number(t.price) || ((Number(t.netUSD) || 0) / sh);
+      p.lots.push([sh, unit]);
+      p.shares  += sh;
+      p.costUSD  = r2_(p.costUSD + sh * unit);
+    } else if (side === 'SELL') {
+      let need = sh;
+      while (need > 1e-9 && p.lots.length) {
+        const lot  = p.lots[0];
+        const take = Math.min(need, lot[0]);
+        lot[0] -= take; need -= take;
+        p.shares  -= take;
+        p.costUSD  = r2_(p.costUSD - take * lot[1]);
+        if (lot[0] <= 1e-9) p.lots.shift();
+      }
+      if (p.shares < 1e-5) { p.shares = 0; p.costUSD = 0; p.lots = []; }
+    }
+    p.totalFeeUSD = r2_(p.totalFeeUSD + (Number(t.totalFee) || 0));
+  });
+  return out;
+}
+
+/** v9.6.1: ต้นทุนหุ้นไทยแบบ FIFO โดยใช้ netTHB (รวมค่าธรรมเนียม) ตามที่ Dime แสดง */
+function fifoPositionsTH_(trades) {
+  const out = {};
+  sortByDate_(trades).forEach(function(t) {
+    const side = String(t.side || '').toUpperCase().trim();
+    if (side === 'W-BUY' || side === 'W-SELL') return;
+    const k  = String(t.ticker || '').toUpperCase().trim();
+    const sh = Number(t.shares) || 0;
+    if (!k || !(sh > 0)) return;
+    if (!out[k]) out[k] = { ticker: k, group: '', shares: 0, costTHB: 0, totalFeeTHB: 0, lots: [] };
+    const p    = out[k];
+    const netT = Number(t.netTHB) || 0;
+    const gross = r2_(sh * (Number(t.price) || 0));
+    if (t.group) p.group = t.group;
+    if (side === 'BUY') {
+      const cost = netT > 0 ? netT : gross;
+      p.lots.push([sh, cost / sh]);
+      p.shares  += sh;
+      p.costTHB  = r2_(p.costTHB + cost);
+    } else if (side === 'SELL') {
+      let need = sh;
+      while (need > 1e-9 && p.lots.length) {
+        const lot  = p.lots[0];
+        const take = Math.min(need, lot[0]);
+        lot[0] -= take; need -= take;
+        p.shares  -= take;
+        p.costTHB  = r2_(p.costTHB - take * lot[1]);
+        if (lot[0] <= 1e-9) p.lots.shift();
+      }
+      if (p.shares < 1e-4) { p.shares = 0; p.costTHB = 0; p.lots = []; }
+    }
+    p.totalFeeTHB = r2_(p.totalFeeTHB + (Number(t.totalFee) || 0));
+  });
+  return out;
+}
+
+function isPendingRow_(r) {
+  return String((r && r.reviewStatus) || '').trim().toUpperCase() === 'PENDING';
+}
+
+function API_computeSummary_(rt) {
+  if (!rt) rt = readRealtime_();
+
+  const fx         = rt.fxRate;
+  const keepRow    = function(r) { return !isPendingRow_(r); };
+  const trades     = (readTable_('TRADES') || []).filter(keepRow);
+  const thaiTrades = (readTable_('THAI_TRADES') || []).filter(keepRow);
+  const cash       = (readTable_('CASHFLOW') || []).filter(keepRow);
+  const acc        = readTable_('ACCOUNTS');
+  const alerts     = readTable_('ALERT_TARGETS');   /* v9.7.18 */
+  const terminals  = rt.terminals;
+
+  const priceOf = Object.assign({}, rt.priceMap);
+  const stats52 = Object.assign({}, rt.stats52);
+  try {
+    const rtSh = ss_().getSheetByName(RT.SHEET);
+    if (rtSh && rtSh.getLastRow() > 1) {
+      const maxRow = rtSh.getLastRow();
+      const maxCol = Math.min(rtSh.getLastColumn(), 21);
+      const raw    = rtSh.getRange(2, 1, maxRow - 1, maxCol).getValues();
+      const stripB = function(v) { return parseFloat(String(v||'0').replace(/[฿$,\s]/g,''))||0; };
+      raw.forEach(function(row) {
+        var usT = String(row[11]||'').trim().toUpperCase();
+        var usP = Number(row[12])||0;
+        if (usT && usP > RT.GUARD_USD) {
+          priceOf[usT] = usP;
+          if (row[13] && row[14]) stats52[usT] = { low52: Number(row[13])||0, high52: Number(row[14])||0 };
+        }
+        var thT = String(row[17]||'').trim().toUpperCase();
+        var thP = stripB(row[18]);
+        if (thT && thP > RT.GUARD_THB) {
+          priceOf[thT] = thP;
+          if (row[19] && row[20]) stats52[thT] = { low52: stripB(row[19])||0, high52: stripB(row[20])||0 };
+        }
+      });
+    }
+  } catch(e) {}
+
+  let valCash = 0, valBank = 0, valEmergency = 0;
+  acc.forEach(function(a) {
+    if (a.active === false || a.active === 'FALSE') return;
+    const bal = Number(a.openingBalance)||0, name = String(a.name||'').trim();
+    if      (name.includes('เงินสด')        || a.id === 'A1') valCash      += bal;
+    else if (name.includes('สำรองฉุกเฉิน') || a.id === 'A3') valEmergency += bal;
+    else if (a.currency === 'THB')                             valBank      += bal;
+  });
+
+  let wDivUSD = 0, wDivTHB = 0, wSellUSD = 0, wSellTHB = 0;
+  cash.forEach(function(c) {
+    const w      = String(c.wallet || 'general').trim();
+    const cat    = String(c.category || '').trim();
+    const amtTHB = Number(c.amountTHB || c.amount_thb || 0);
+    const amtUSD = Number(c.amountUSD || c.amount_usd || 0);
+    const sign   = (String(c.type) === 'in') ? 1 : -1;
+
+    if (w === 'div_usd')       wDivUSD  += (amtUSD > 0 ? amtUSD : r2_(amtTHB / fx)) * sign;
+    else if (w === 'div_thb')  wDivTHB  += amtTHB * sign;
+    else if (w === 'sell_usd') wSellUSD += (amtUSD > 0 ? amtUSD : r2_(amtTHB / fx)) * sign;
+    else if (w === 'sell_thb') wSellTHB += amtTHB * sign;
+    else if (cat.indexOf('ปันผล') > -1 && !c.account) {
+      /* รองรับรายการเก่าที่บันทึกด้วย wallet='general' แต่เป็นหมวดรับโอนปันผล */
+      if (amtUSD > 0 && amtTHB <= 0) wDivUSD += amtUSD * sign;
+      else                           wDivTHB += amtTHB * sign;
+    } else {
+      /* เฉพาะรายการที่เกี่ยวกับสภาพคล่องทั่วไปเท่านั้นที่จะกระทบยอด Group-1 */
+      const tgt = String(c.account||'').trim();
+      if (!tgt) return;
+      if      (tgt.includes('เงินสด'))        valCash      += (amtTHB * sign);
+      else if (tgt.includes('สำรองฉุกเฉิน')) valEmergency += (amtTHB * sign);
+      else                                      valBank      += (amtTHB * sign);
+    }
+  });
+  const totalGroup1THB = r2_(valCash + valBank + valEmergency);
+
+  const pos = fifoPositions_(trades);
+  const pending = []; let reservedCashUSD = 0;
+  trades.forEach(function(t) {
+    const side = String(t.side||'').toUpperCase().trim();
+    if (side !== 'W-BUY' && side !== 'W-SELL') return;
+    pending.push(t);
+    if (side === 'W-BUY') reservedCashUSD += Number(t.netUSD)||0;
+  });
+
+  let totalCostUSD = 0, totalMarketUSD = 0;
+  const positions = Object.keys(pos).map(function(k) {
+    const p = pos[k];
+    if (p.shares <= 0.00001) return null;
+    const curP    = priceOf[k]||0;
+    const mkt     = r2_(p.shares * curP);
+    const costU   = r2_(p.costUSD);
+    const avgCost = p.shares > 0 ? r4_(costU / p.shares) : 0;
+    const pnlU    = r2_(mkt - costU);
+    const pnlP    = costU > 0 ? r2_((pnlU / costU) * 100) : 0;
+    const st52    = stats52[k] || { low52:r2_(curP*0.7), high52:r2_(curP*1.3) };
+    const alt     = alerts.find(function(a){return String(a.ticker).toUpperCase().trim()===k;})||{};
+    totalCostUSD   += costU;
+    totalMarketUSD += mkt;
+    return {
+      ticker:k, group:p.group||rt.groupMap[k]||'', shares:r4_(p.shares), avgCost,
+      costUSD:costU, currentPrice:curP, marketUSD:mkt, diffUSD:pnlU, diffPct:pnlP,
+      totalFeeUSD:r2_(p.totalFeeUSD), low52:st52.low52, high52:st52.high52,
+      targetBuyPrice:Number(alt.targetBuyPrice)||0, targetSellPrice:Number(alt.targetSellPrice)||0,
+      isBuyAlertActive:(alt.isBuyAlertActive===true||alt.isBuyAlertActive==='TRUE'),
+      isSellAlertActive:(alt.isSellAlertActive===true||alt.isSellAlertActive==='TRUE'),
+      alertNote:alt.note||''
+    };
+  }).filter(Boolean);
+
+  const usInvestUSD       = r2_(totalMarketUSD);
+  const usInvestTHB       = r2_(totalMarketUSD * fx);
+  const usCostUSD         = r2_(totalCostUSD);
+  const usTotalNetTHBCost = r2_(usCostUSD * fx);
+  const usPnlUSD          = r2_(totalMarketUSD - totalCostUSD);
+  const usPnlTHB          = r2_(usPnlUSD * fx);
+  const usPnlPct          = totalCostUSD > 0 ? r2_(usPnlUSD / totalCostUSD * 100) : 0;
+
+  const thaiPos = fifoPositionsTH_(thaiTrades);
+
+  let thaiTotalCostTHB = 0, thaiTotalMarketTHB = 0;
+  const thaiPositions = Object.keys(thaiPos).map(function(k) {
+    const p = thaiPos[k];
+    if (p.shares <= 0.0001) return null;
+    const curP    = priceOf[k]||0;
+    const mkt     = r2_(p.shares * curP);
+    const costT   = r2_(p.costTHB);
+    const avgCost = p.shares > 0 ? r4_(costT / p.shares) : 0;
+    const pnlT    = r2_(mkt - costT);
+    const pnlP    = costT > 0 ? r2_((pnlT / costT) * 100) : 0;
+    const st52    = stats52[k] || { low52:r2_(curP*0.7), high52:r2_(curP*1.3) };
+    thaiTotalCostTHB   += costT;
+    thaiTotalMarketTHB += mkt;
+    return {
+      ticker:k, group:p.group||rt.groupMap[k]||'', shares:r4_(p.shares),
+      avgCost, costTHB:costT, currentPrice:curP, marketTHB:mkt,
+      diffTHB:pnlT, diffPct:pnlP, totalFeeTHB:r2_(p.totalFeeTHB), low52:st52.low52, high52:st52.high52
+    };
+  }).filter(Boolean);
+
+  const thaiPnlTHB = r2_(thaiTotalMarketTHB - thaiTotalCostTHB);
+  const thaiPnlPct = thaiTotalCostTHB > 0 ? r2_(thaiPnlTHB / thaiTotalCostTHB * 100) : 0;
+
+  const holdingTickers = positions.map(function(p){return p.ticker;}).concat(thaiPositions.map(function(p){return p.ticker;}));
+  const watchlist = alerts.filter(function(a){
+    return a.type==='WATCHLIST'||holdingTickers.indexOf(a.ticker)===-1;
+  }).map(function(a) {
+    const curP=priceOf[a.ticker]||0, st52=stats52[a.ticker]||{low52:r2_(curP*0.7),high52:r2_(curP*1.3)};
+    return { id:a.id, ticker:a.ticker, currentPrice:curP, low52:st52.low52, high52:st52.high52,
+      targetBuyPrice:Number(a.targetBuyPrice)||0, targetSellPrice:Number(a.targetSellPrice)||0,
+      isBuyAlertActive:(a.isBuyAlertActive===true||a.isBuyAlertActive==='TRUE'),
+      isSellAlertActive:(a.isSellAlertActive===true||a.isSellAlertActive==='TRUE'), note:a.note||'' };
+  });
+
+  let forexEquityUSD=0, forexBalanceUSD=0, forexPnlUSD=0;
+  Object.keys(terminals).forEach(function(k){
+    forexEquityUSD  += terminals[k].equityUSD;
+    forexBalanceUSD += terminals[k].balanceUSD;
+    forexPnlUSD     += terminals[k].pnlUSD;
+  });
+  const forexBalanceTHB = r2_(forexBalanceUSD*fx), forexEquityTHB = r2_(forexEquityUSD*fx);
+  const forexPnlTHB     = r2_(forexPnlUSD*fx),     forexPnlPct    = forexBalanceUSD>0?r2_(forexPnlUSD/forexBalanceUSD*100):0;
+
+  const grandTotalTHB = r2_(totalGroup1THB + usInvestTHB + forexEquityTHB + thaiTotalMarketTHB);
+  const grandTotalUSD = r2_(grandTotalTHB / fx);
+
+  /* v9.7.8 — กระเป๋าชั้นใน 4 ใบ + Net Worth ที่รวมกระเป๋า */
+  const walletsTotalUSD = r2_(wSellUSD + wDivUSD);
+  const walletsTotalTHB = r2_(walletsTotalUSD * fx + wSellTHB + wDivTHB);
+  const netWorthTHB     = r2_(grandTotalTHB + walletsTotalTHB);
+  const netWorthUSD     = r2_(netWorthTHB / fx);
+
+  return {
+    fxRate:fx, btcUSD:rt.btcUSD, goldTH:rt.goldTH, goldWorld:rt.goldWorld,
+    cashTHB:r2_(valCash), bankTHB:r2_(valBank), emergencyTHB:r2_(valEmergency), totalGroup1THB,
+    wallets: {
+      divUSD:  r2_(wDivUSD),
+      divTHB:  r2_(wDivTHB),
+      sellUSD: r2_(wSellUSD),
+      sellTHB: r2_(wSellTHB)
+    },
+    usInvestUSD, usInvestTHB, usCostUSD, usTotalNetTHBCost,
+    usPnlUSD, usPnlTHB, usPnlPct, positions, watchlist, pendingOrders:pending,
+    reservedCashUSD:r2_(reservedCashUSD),
+    thaiPositions, thaiCostTHB:r2_(thaiTotalCostTHB), thaiMarketTHB:r2_(thaiTotalMarketTHB), thaiPnlTHB, thaiPnlPct,
+    terminals, forexBalanceUSD:r2_(forexBalanceUSD), forexBalanceTHB, forexEquityUSD:r2_(forexEquityUSD),
+    forexEquityTHB, forexPnlUSD:r2_(forexPnlUSD), forexPnlTHB, forexPnlPct,
+    walletsTotalUSD, walletsTotalTHB, netWorthTHB, netWorthUSD,
+    grandTotalTHB, grandTotalUSD
+  };
+}
+
+/* ── pushToFirebase_ ─────────────────────────────────────── */
+function pushToFirebase_() {
+  const s   = getSettings_();
+  const url = (s.firebaseUrl || s.FIREBASE_URL || '').trim();
+  if (!url) return;
+
+  /* ดึงราคาตลาดจริงก่อน push (PriceSync.gs) — ล้มเหลวไม่ให้ block การ push */
+  try { refreshRealtimePrices_(); } catch (e) { Logger.log('[priceRefresh] ' + e.message); }
+
+  const rt  = readRealtime_();
+  const n   = function(v) { const x = Number(v); return isFinite(x) ? x : 0; };
+
+  const terminals = {};
+  Object.keys(rt.terminals || {}).forEach(function(k) {
+    const t = rt.terminals[k];
+    terminals[k] = {
+      terminalCode:   t.terminalCode,
+      terminalTitle:  t.terminalTitle,
+      terminalDetail: t.terminalDetail,
+      balanceUSD: n(t.balanceUSD),
+      equityUSD:  n(t.equityUSD),
+      pnlUSD:     n(t.pnlUSD),
+      growth:     n(t.growth),
+      sinc:       t.sinc || RT.FOREX_START
+    };
+  });
+
+  /* ── priceMap: ราคาจาก REALTIME sheet (US: dot→_, Thai: as-is) ── */
+  const sheetPriceMap = {};
+  try {
+    const rtSh = ss_().getSheetByName(RT.SHEET);
+    if (rtSh && rtSh.getLastRow() > 1) {
+      const maxRow = rtSh.getLastRow();
+      const maxCol = Math.min(rtSh.getLastColumn(), 21);
+      const raw    = rtSh.getRange(2, 1, maxRow - 1, maxCol).getValues();
+      const stripB = function(v) { return parseFloat(String(v||'0').replace(/[฿$,\s]/g,''))||0; };
+      raw.forEach(function(row) {
+        var usT = String(row[11]||'').trim().toUpperCase();   // col L = TICKER (US)
+        var usP = Number(row[12])||0;                          // col M = PRICE  (US)
+        if (usT && usP > RT.GUARD_USD)  sheetPriceMap[usT.replace(/\./g,'_')] = usP;
+        var thT = String(row[17]||'').trim().toUpperCase();   // col R = TICKER (Thai)
+        var thP = stripB(row[18]);                             // col S = PRICE  (Thai)
+        if (thT && thP > RT.GUARD_THB)  sheetPriceMap[thT] = thP;
+      });
+    }
+  } catch(e) {}
+
+  const payload = {
+    fxRate:    n(rt.fxRate),
+    btcUSD:    n(rt.btcUSD),
+    goldWorld: n(rt.goldWorld),
+    goldTH:    n(rt.goldTH),
+    terminals: terminals,
+    priceMap:  sheetPriceMap,
+    updatedAt: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss')
+  };
+
+  UrlFetchApp.fetch(url, {
+    method: 'PATCH', contentType: 'application/json',
+    payload: JSON.stringify(payload), muteHttpExceptions: true
+  });
+}
+
+/* ── Snapshot ────────────────────────────────────────────── */
+const SNAPSHOT_CORE_COLS = [
+  'date','netWorthTHB','grandTotalTHB','cashTHB',
+  'thaiCostTHB','thaiMarketTHB','thaiPnlTHB',
+  'costUSD','marketUSD','pnlUSD',
+  'forexEquityTHB','forexBalanceTHB','forexPnlTHB','fxRate'
+];
+
+/* v9.7.3 — ลบแถว SNAPSHOT ที่เก่ากว่าวันตัด (ใช้ครั้งเดียวตอนเริ่มนับใหม่) */
+function clearSnapshotBefore_(cutoff) {
+  const c = dateKey_(cutoff);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(c)) throw new Error('ต้องระบุ date รูปแบบ YYYY-MM-DD');
+  const sh = ss_().getSheetByName('SNAPSHOT');
+  if (!sh) throw new Error('ไม่พบแท็บ SNAPSHOT');
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function(h) { return String(h || '').trim(); });
+  const di = head.indexOf('date');
+  if (di < 0) throw new Error('ไม่พบคอลัมน์ date');
+  const last = sh.getLastRow();
+  if (last < 2) return { deleted: 0, kept: 0, cutoff: c };
+  const vals = sh.getRange(2, di + 1, last - 1, 1).getValues();
+  let deleted = 0;
+  for (let i = vals.length - 1; i >= 0; i--) {
+    const d = dateKey_(vals[i][0]);
+    if (d && d < c) { sh.deleteRow(i + 2); deleted++; }
+  }
+  return { deleted: deleted, kept: sh.getLastRow() - 1, cutoff: c };
+}
+
+function saveDailySnapshot() {
+  const sh = ss_().getSheetByName('SNAPSHOT');
+  if (!sh) throw new Error('ไม่พบแท็บชีต SNAPSHOT');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sum   = API_computeSummary_(readRealtime_());
+    const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+    const n     = function(v) { const x = Number(v); return isFinite(x) ? x : 0; };
+
+    let head = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0]
+      .map(function(h) { return String(h || '').trim(); });
+    SNAPSHOT_CORE_COLS.forEach(function(col) {
+      if (head.indexOf(col) === -1) {
+        head.push(col);
+        sh.getRange(1, head.length).setValue(col);
+      }
+    });
+
+    const data = {
+      date:            today,
+      netWorthTHB:     n(sum.netWorthTHB || sum.grandTotalTHB),
+      grandTotalTHB:   n(sum.grandTotalTHB),
+      cashTHB:         n(sum.totalGroup1THB),
+      thaiCostTHB:     n(sum.thaiCostTHB),
+      thaiMarketTHB:   n(sum.thaiMarketTHB),
+      thaiPnlTHB:      n(sum.thaiPnlTHB),
+      costUSD:         n(sum.usCostUSD),
+      marketUSD:       n(sum.usInvestUSD),
+      pnlUSD:          n(sum.usPnlUSD),
+      forexEquityTHB:  n(sum.forexEquityTHB),
+      forexBalanceTHB: n(sum.forexBalanceTHB),
+      forexPnlTHB:     n(sum.forexPnlTHB),
+      fxRate:          n(sum.fxRate),
+      marketTHB:       n(sum.usInvestUSD),
+      usPnlTHB:        n(sum.usPnlTHB),
+      usPnlPct:        n(sum.usPnlPct),
+      thaiPnlPct:      n(sum.thaiPnlPct),
+      forexPnlPct:     n(sum.forexPnlPct),
+      btcUSD:          n(sum.btcUSD),
+      goldTH:          n(sum.goldTH),
+      goldWorld:       n(sum.goldWorld)
+    };
+    const createOnly = { id: newId_('S'), createdAt: nowStr_() };
+
+    const dateCol = head.indexOf('date') + 1;
+    const lastRow = sh.getLastRow();
+    let rowIdx = -1;
+    if (lastRow > 1) {
+      const dates = sh.getRange(2, dateCol, lastRow - 1, 1).getDisplayValues().flat();
+      rowIdx = dates.indexOf(today);
+    }
+
+    if (rowIdx > -1) {
+      const rowNum = rowIdx + 2;
+      const old    = sh.getRange(rowNum, 1, 1, head.length).getValues()[0];
+      const next   = head.map(function(h, i) {
+        return Object.prototype.hasOwnProperty.call(data, h) ? data[h] : old[i];
+      });
+      sh.getRange(rowNum, 1, 1, head.length).setValues([next]);
+      return { status: 'updated', date: today };
+    }
+
+    const row = head.map(function(h) {
+      if (Object.prototype.hasOwnProperty.call(data, h))       return data[h];
+      if (Object.prototype.hasOwnProperty.call(createOnly, h)) return createOnly[h];
+      return '';
+    });
+    sh.appendRow(row);
+    return { status: 'created', date: today };
+  } finally {
+    lock.releaseLock();
+  }
+}
+/* ════════════════════════════════════════════════════════════
+ *  IPO Alert Module — BE v9.4.0
+ *  getIPOList_ / getIPOChartData_ / sendIPOTelegramAlert_
+ * ════════════════════════════════════════════════════════════ */
+
+/**
+ * getIPOList_()
+ * อ่าน Tab REALTIME ช่วง W2:Z31
+ * col W = Category  col X = US-TH-Ticker
+ * col Y = price_manual (IPO Price)  col Z = กำหนดการ (IPO Date)
+ * @return {Array<{cat,ticker,ipoPrice,ipoDate}>}
+ */
+function getIPOList_() {
+  const ss   = SpreadsheetApp.openById(
+    PropertiesService.getScriptProperties().getProperty('SSID')
+  );
+  const sh   = ss.getSheetByName('REALTIME');
+  const rows = sh.getRange('W2:Z31').getValues();
+
+  return rows
+    .map(function(r) {
+      return {
+        cat     : String(r[0] || '').trim(),
+        ticker  : String(r[1] || '').trim(),
+        ipoPrice: parseFloat(r[2]) || 0,
+        ipoDate : String(r[3] || '').trim()
+      };
+    })
+    .filter(function(r) {
+      return r.ticker !== '' && r.ticker !== 'N/A';
+    });
+}
+
+/**
+ * getIPOChartData_(ticker)
+ * ดึง OHLCV ย้อนหลัง 1 ปี จาก Yahoo Finance v8
+ * @param  {string} ticker
+ * @return {Array<{time,open,high,low,close,volume}>}
+ */
+function getIPOChartData_(ticker) {
+  const url =
+    'https://query1.finance.yahoo.com/v8/finance/chart/' +
+    encodeURIComponent(ticker) +
+    '?interval=1d&range=1y&includePrePost=false';
+
+  var resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  if (resp.getResponseCode() !== 200) {
+    throw new Error('Yahoo Finance HTTP ' + resp.getResponseCode() + ' สำหรับ ' + ticker);
+  }
+
+  var json   = JSON.parse(resp.getContentText());
+  var result = json && json.chart && json.chart.result;
+  if (!result || !result[0]) {
+    throw new Error('Yahoo Finance: ไม่พบข้อมูลสำหรับ ' + ticker);
+  }
+
+  var chart  = result[0];
+  var ts     = chart.timestamp  || [];
+  var quote  = (chart.indicators && chart.indicators.quote && chart.indicators.quote[0]) || {};
+  var opens  = quote.open   || [];
+  var highs  = quote.high   || [];
+  var lows   = quote.low    || [];
+  var closes = quote.close  || [];
+  var vols   = quote.volume || [];
+
+  var candles = [];
+  for (var i = 0; i < ts.length; i++) {
+    if (closes[i] == null) continue;
+    var d  = new Date(ts[i] * 1000);
+    var yy = d.getUTCFullYear();
+    var mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+    var dd = String(d.getUTCDate()).padStart(2, '0');
+    candles.push({
+      time  : yy + '-' + mm + '-' + dd,
+      open  : +(opens[i]  != null ? opens[i]  : closes[i]).toFixed(4),
+      high  : +(highs[i]  != null ? highs[i]  : closes[i]).toFixed(4),
+      low   : +(lows[i]   != null ? lows[i]   : closes[i]).toFixed(4),
+      close : +closes[i].toFixed(4),
+      volume: vols[i] || 0
+    });
+  }
+
+  if (!candles.length) {
+    throw new Error('Yahoo Finance: ได้ข้อมูล 0 แท่งสำหรับ ' + ticker);
+  }
+
+  return candles;
+}
+
+/**
+ * sendIPOTelegramAlert_(symbol, level, msg)
+ * Level: WATCH / ZONE / SETUP / TRIGGER / INVALID
+ */
+function sendIPOTelegramAlert_(symbol, level, msg) {
+  var props  = PropertiesService.getScriptProperties();
+  var token  = props.getProperty('TELEGRAM_TOKEN');
+  var chatId = props.getProperty('TELEGRAM_CHAT_ID');
+  if (!token || !chatId) return;
+
+  var icons = { WATCH: '\u{1F441}', ZONE: '\u{1F4CD}', SETUP: '\u2699\uFE0F', TRIGGER: '\u{1F680}', INVALID: '\u274C' };
+  var ic    = icons[level] || '\u2022';
+
+  var text =
+    ic + ' *IPO Alert \u2014 ' + level + '*\n' +
+    'Symbol: `' + symbol + '`\n' +
+    msg + '\n' +
+    '\u{1F550} ' + Utilities.formatDate(new Date(), 'Asia/Bangkok', 'dd/MM/yyyy HH:mm');
+
+  UrlFetchApp.fetch(
+    'https://api.telegram.org/bot' + token + '/sendMessage',
+    {
+      method            : 'post',
+      contentType       : 'application/json',
+      payload           : JSON.stringify({ chat_id: chatId, text: text, parse_mode: 'Markdown' }),
+      muteHttpExceptions: true
+    }
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════
+ *  v9.5.2 — Fee Maintenance Utilities (รันด้วยมือจาก Apps Script)
+ *    seedFeeSettingsV952_()  เติม key ค่าธรรมเนียมลงแท็บ CONFIG
+ *    backupTradeSheets_()    สำรอง TRADES / THAI_TRADES ก่อนแก้
+ *    recalcAllFees_()        คำนวณค่าธรรมเนียมใหม่ทั้งตาราง (dry-run ก่อนเสมอ)
+ *  ลำดับที่แนะนำ: seed → backup → recalcAllFees_(true) → ตรวจ → recalcAllFees_(false)
+ * ══════════════════════════════════════════════════════════════ */
+
+/** เติมคอลัมน์ที่ต้องใช้ในแท็บเทรด (ทำอัตโนมัติเมื่อบันทึกรายการใหม่) */
+/** v9.7.0: เติมคอลัมน์ reviewStatus ให้ชีตที่ต้องรองรับการปักหมุดรอตรวจ */
+/** v9.7.0: สร้างคอลัมน์ที่ระบบต้องใช้ให้ครบ (เรียกครั้งเดียวหลัง deploy) */
+function ensureColumnsAll_() {
+  const out = {};
+  ['TRADES', 'THAI_TRADES'].forEach(function(n) { ensureFeeColumns_(n); ensureReviewColumns_(n); out[n] = 'ok'; });
+  ensureReviewColumns_('CASHFLOW'); out['CASHFLOW'] = 'ok';
+  return out;
+}
+
+/* ── v9.7.1 Memory Registry ─────────────────────────────── */
+/** สร้างชีต Memory ถ้ายังไม่มี (ไม่ผูกกับ gviz/หน้าเว็บ) */
+function ensureMemorySheet_() {
+  const ssc = ss_();
+  if (ssc.getSheetByName('Memory')) return ssc.getSheetByName('Memory');
+  const sh = ssc.insertSheet('Memory');
+  const head = ['ID', 'COMMAND', 'DESCRIPTION', 'SOURCE', 'CAPTURED AT',
+                'ACTIVE', 'DEACTIVATED AT', 'REASON', 'REMARK'];
+  sh.getRange(1, 1, 1, head.length).setValues([head])
+    .setFontWeight('bold').setBackground('#1A1F26').setFontColor('#E6EDF3');
+  sh.setFrozenRows(1);
+  const widths = [150, 180, 320, 170, 120, 80, 130, 240, 240];
+  widths.forEach(function(w, i) { sh.setColumnWidth(i + 1, w); });
+  return sh;
+}
+
+/** เพิ่มคำสั่งเข้าทะเบียน (กันซ้ำด้วย COMMAND) */
+function memoryAdd_(p) {
+  const sh  = ensureMemorySheet_();
+  const cmd = String(p.command || '').trim();
+  if (!cmd) throw new Error('ต้องระบุ command');
+  const rows = readTable_('Memory') || [];
+  const low  = cmd.toLowerCase();
+  const dup  = rows.filter(function(r) {
+    return String(r.COMMAND || '').trim().toLowerCase() === low;
+  })[0];
+  if (dup) return { added: false, skipped: true, id: dup.ID, active: dup.ACTIVE,
+                    reason: 'มีคำสั่งนี้อยู่แล้ว' };
+  const rec = {
+    ID: newId_('M'),
+    COMMAND: cmd,
+    DESCRIPTION: String(p.description || '').trim(),
+    SOURCE: String(p.source || '').trim(),
+    'CAPTURED AT': Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'),
+    ACTIVE: true,
+    'DEACTIVATED AT': '',
+    REASON: '',
+    REMARK: String(p.remark || '').trim()
+  };
+  appendObj_('Memory', rec);
+  return { added: true, row: rec };
+}
+
+/** เปิด/ปิดการใช้งาน (ไม่ลบแถว — เก็บเป็น records) */
+function memorySetActive_(p) {
+  const sh = ensureMemorySheet_();
+  const key = String(p.id || p.command || '').trim();
+  if (!key) throw new Error('ต้องระบุ id หรือ command');
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]
+                 .map(function(h) { return String(h).trim(); });
+  const iId = head.indexOf('ID'), iCmd = head.indexOf('COMMAND');
+  let row = findRow_('Memory', key);
+  if (row < 0) {
+    const vals = sh.getRange(2, iCmd + 1, Math.max(sh.getLastRow() - 1, 1), 1).getDisplayValues().flat();
+    const i = vals.map(function(v) { return v.trim().toLowerCase(); }).indexOf(key.toLowerCase());
+    if (i > -1) row = i + 2;
+  }
+  if (row < 0) throw new Error('ไม่พบคำสั่ง: ' + key);
+  const active = (p.active === undefined) ? true : !!p.active;
+  const set = function(name, val) {
+    const i = head.indexOf(name);
+    if (i > -1) sh.getRange(row, i + 1).setValue(val);
+  };
+  set('ACTIVE', active);
+  set('DEACTIVATED AT', active ? '' : Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'));
+  if (!active && p.reason) set('REASON', String(p.reason).trim());
+  return { id: sh.getRange(row, iId + 1).getValue(), active: active,
+           command: sh.getRange(row, iCmd + 1).getValue() };
+}
+
+/* ── v9.7.4 AUDIT LOG ────────────────────────────────────── */
+function ensureAuditSheet_() {
+  const ssc = ss_();
+  let sh = ssc.getSheetByName('AUDIT');
+  if (!sh) {
+    sh = ssc.insertSheet('AUDIT');
+    const head = ['ID', 'AT', 'ACTION', 'KIND', 'REF_ID', 'TICKER', 'DETAIL', 'SOURCE', 'ACTOR'];
+    sh.getRange(1, 1, 1, head.length).setValues([head])
+      .setFontWeight('bold').setBackground('#1A1F26').setFontColor('#E6EDF3');
+    sh.setFrozenRows(1);
+    [150, 150, 140, 80, 190, 90, 420, 150, 110].forEach(function(w, i) { sh.setColumnWidth(i + 1, w); });
+  }
+  return sh;
+}
+
+function auditAdd_(p) {
+  p = p || {};
+  const action = String(p.action || '').trim();
+  if (!action) throw new Error('ต้องระบุ action');
+  ensureAuditSheet_();
+  const detail = (p.detail && typeof p.detail === 'object')
+    ? JSON.stringify(p.detail) : String(p.detail || '');
+  const rec = {
+    ID: newId_('A'),
+    AT: nowStr_(),
+    ACTION: action,
+    KIND: String(p.kind || '').trim(),
+    REF_ID: String(p.refId || p.ref_id || '').trim(),
+    TICKER: String(p.ticker || '').trim(),
+    DETAIL: detail,
+    SOURCE: String(p.source || '').trim(),
+    ACTOR: String(p.actor || 'system').trim()
+  };
+  appendObj_('AUDIT', rec);
+  return { added: true, row: rec };
+}
+
+function auditList_() {
+  ensureAuditSheet_();
+  return readTable_('AUDIT') || [];
+}
+
+/* ── v9.7.5 DAY TRADE (Phase-I background) ─────────────── */
+const DAYTRADE_COLS = ['PLAN_ID','DATE','MARKET','DONE','TICKER','ACTION','SHARES',
+  'PRICE_REF','AMOUNT_THB','STOP','TARGET','DEADLINE','MOAT','VERDICT','REASON',
+  'STATUS','DONE_DATE','SLIP_FILE','SCORE','NOTE',
+  'MODE','ENTRY','EXIT','R_MULTIPLE','RULE_BREAK'];
+
+function ensureDayTradeSheet_() {
+  const ssc = ss_();
+  let sh = ssc.getSheetByName('DAY_TRADE');
+  if (!sh) sh = ssc.insertSheet('DAY_TRADE');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const last  = sh.getLastRow();
+    const width = Math.max(sh.getLastColumn(), DAYTRADE_COLS.length);
+    const head  = sh.getRange(1, 1, 1, width).getValues()[0]
+                    .map(function(h) { return String(h || '').trim(); });
+    const same  = DAYTRADE_COLS.every(function(c, i) { return head[i] === c; });
+
+    if (!same) {
+      const rows = (last > 1)
+        ? sh.getRange(2, 1, last - 1, width).getValues()
+        : [];
+      const objs = rows.map(function(row) {
+        const o = {};
+        head.forEach(function(h, i) { if (h) o[h] = row[i]; });
+        return o;
+      });
+      sh.getRange(2, 1, Math.max(last - 1, 1), width).clearContent();
+      sh.getRange(1, 1, 1, DAYTRADE_COLS.length).setValues([DAYTRADE_COLS]);
+      if (objs.length) {
+        sh.getRange(2, 1, objs.length, DAYTRADE_COLS.length).setValues(
+          objs.map(function(o) {
+            return DAYTRADE_COLS.map(function(c) {
+              return o[c] !== undefined ? o[c] : '';
+            });
+          })
+        );
+      }
+    }
+
+    sh.getRange(1, 1, 1, DAYTRADE_COLS.length)
+      .setFontWeight('bold').setBackground('#1A1F26').setFontColor('#E6EDF3');
+    sh.setFrozenRows(1);
+
+    sh.getRange(2, 1, 200, DAYTRADE_COLS.length).clearDataValidations();
+    const doneCol = DAYTRADE_COLS.indexOf('DONE') + 1;
+    const rule = SpreadsheetApp.newDataValidation().requireCheckbox().build();
+    sh.getRange(2, doneCol, 200, 1).setDataValidation(rule);
+
+    const widths = [110,100,70,60,110,80,80,90,110,80,80,100,60,120,260,100,100,180,60,260,70,90,90,90,110];
+    widths.forEach(function(w, i) { sh.setColumnWidth(i + 1, w); });
+
+    ['DATE', 'DEADLINE', 'DONE_DATE'].forEach(function(c) {
+      const ci = DAYTRADE_COLS.indexOf(c) + 1;
+      if (ci > 0) sh.getRange(2, ci, 200, 1).setNumberFormat('yyyy-mm-dd');
+    });
+    return sh;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ── v9.7.10 ปฏิทินวันหยุด (แหล่งจริง: POLICY/*_market_holidays_*.json) ── */
+const TH_HOLIDAYS = {"2026-12-10": "วันรัฐธรรมนูญ", "2026-12-16": "วันหยุดพิเศษ พระราชพิธีถวายพระเพลิงพระบรมศพ สมเด็จพระพันปีหลวง", "2026-12-31": "วันสิ้นปี", "2027-01-01": "วันขึ้นปีใหม่", "2027-02-22": "ชดเชยวันมาฆบูชา", "2027-04-06": "วันจักรี", "2027-04-13": "วันสงกรานต์", "2027-04-14": "วันสงกรานต์", "2027-04-15": "วันสงกรานต์", "2027-05-03": "ชดเชยวันแรงงานแห่งชาติ", "2027-05-04": "วันฉัตรมงคล", "2027-05-20": "วันวิสาขบูชา", "2027-06-03": "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสุทิดา", "2027-07-19": "ชดเชยวันอาสาฬหบูชา", "2027-07-28": "วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว", "2027-08-12": "วันแม่แห่งชาติ", "2027-10-13": "วันนวมินทรมหาราช", "2027-10-25": "ชดเชยวันปิยมหาราช", "2027-12-06": "ชดเชยวันพ่อแห่งชาติ", "2027-12-10": "วันรัฐธรรมนูญ", "2027-12-31": "วันสิ้นปี"};
+const US_HOLIDAYS = {"2026-12-24": "Christmas Eve", "2026-12-25": "Christmas Day", "2027-01-01": "New Year's Day", "2027-01-18": "Martin Luther King, Jr. Day", "2027-02-15": "Washington's Birthday", "2027-03-26": "Good Friday", "2027-05-31": "Memorial Day", "2027-06-18": "Juneteenth (observed)", "2027-07-05": "Independence Day (observed)", "2027-09-06": "Labor Day", "2027-11-25": "Thanksgiving Day", "2027-11-26": "Day After Thanksgiving", "2027-12-24": "Christmas Day (observed)"};
+const US_EARLY_CLOSE = ["2026-12-24", "2027-11-26"];
+
+function holidayName_(market, d) {
+  const m = String(market || '').toUpperCase() === 'TH' ? TH_HOLIDAYS : US_HOLIDAYS;
+  return m[d] || '';
+}
+function isMarketHoliday_(market, d) { return !!holidayName_(market, d); }
+function isTradingDay_(market, d) {
+  const dt = new Date(d + 'T00:00:00+07:00');
+  if (isNaN(dt.getTime())) return false;
+  const w = dt.getDay();
+  if (w === 0 || w === 6) return false;
+  return !isMarketHoliday_(market, d);
+}
+function nextTradingDay_(market, d) {
+  const dt = new Date(d + 'T00:00:00+07:00');
+  for (let i = 0; i < 30; i++) {
+    dt.setDate(dt.getDate() + 1);
+    const k = Utilities.formatDate(dt, TZ, 'yyyy-MM-dd');
+    if (isTradingDay_(market, k)) return k;
+  }
+  return d;
+}
+
+function onEdit(e) {
+  try {
+    if (!e || !e.range) return;
+    const sh = e.range.getSheet();
+    if (!sh || sh.getName() !== 'DAY_TRADE') return;
+    const row = e.range.getRow();
+    if (row < 2) return;
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]
+                   .map(function(h) { return String(h || '').trim(); });
+    const doneCol = head.indexOf('DONE') + 1;
+    const ddCol   = head.indexOf('DONE_DATE') + 1;
+    if (!doneCol || !ddCol) return;
+    if (e.range.getColumn() !== doneCol) return;
+    const cell = sh.getRange(row, ddCol);
+    if (isTrue_(e.range.getValue())) {
+      if (!cell.getValue()) cell.setValue(Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'));
+    } else {
+      cell.setValue('');
+    }
+  } catch (err) {}
+}
+
+function dayTradeStats_(p) {
+  p = p || {};
+  const mode = String(p.mode || 'ALL').toUpperCase();
+  const from = p.from ? dateKey_(p.from) : '';
+  const to   = p.to   ? dateKey_(p.to)   : '';
+  let rows = listDayTrade_().filter(function(r) {
+    return String(r.STATUS || '').toUpperCase() === 'RECORDED';
+  });
+  if (mode !== 'ALL') rows = rows.filter(function(r) {
+    return String(r.MODE || 'LIVE').toUpperCase() === mode;
+  });
+  if (from) rows = rows.filter(function(r) { return dateKey_(r.DONE_DATE || r.DATE) >= from; });
+  if (to)   rows = rows.filter(function(r) { return dateKey_(r.DONE_DATE || r.DATE) <= to; });
+  rows.sort(function(a, b) { return dateKey_(a.DONE_DATE || a.DATE).localeCompare(dateKey_(b.DONE_DATE || b.DATE)); });
+
+  let wins = 0, losses = 0, gp = 0, gl = 0, sumR = 0, nR = 0, ruleBreaks = 0;
+  const trades = [];
+  const fxNow = getFxRate_();   /* v9.7.20: ใช้แปลง P/L ของแผน US เป็นบาท */
+  rows.forEach(function(r) {
+    const sh = Number(r.SHARES) || 0;
+    const en = Number(r.ENTRY) || 0;
+    const ex = Number(r.EXIT) || 0;
+    const isUS = String(r.MARKET || 'TH').toUpperCase() === 'US';
+    const mult = isUS ? fxNow : 1;
+    const pnlCcy = (sh > 0 && en > 0 && ex > 0) ? r2_((ex - en) * sh) : null;
+    const pnl    = (pnlCcy === null) ? null : r2_(pnlCcy * mult);
+    if (pnl !== null) {
+      if (pnl > 0) { wins++; gp += pnl; }
+      else if (pnl < 0) { losses++; gl += Math.abs(pnl); }
+    }
+    const R = Number(r.R_MULTIPLE);
+    if (isFinite(R) && r.R_MULTIPLE !== '') { sumR += R; nR++; }
+    if (String(r.RULE_BREAK || '').trim()) ruleBreaks++;
+    trades.push({ PLAN_ID: r.PLAN_ID, TICKER: r.TICKER, DATE: dateKey_(r.DONE_DATE || r.DATE),
+      MARKET: isUS ? 'US' : 'TH', FX: isUS ? fxNow : 1,
+      MODE: r.MODE || 'LIVE', PNL_CCY: pnlCcy, PNL_THB: pnl, R_MULTIPLE: (isFinite(R) ? R : null),
+      RULE_BREAK: r.RULE_BREAK || '' });
+  });
+
+  let cum = 0, peak = 0, maxDD = 0;
+  trades.forEach(function(t) {
+    if (t.PNL_THB === null) return;
+    cum += t.PNL_THB;
+    if (cum > peak) peak = cum;
+    if (peak - cum > maxDD) maxDD = peak - cum;
+  });
+
+  const closed = wins + losses;
+  return {
+    mode: mode, from: from, to: to, trades: trades.length,
+    closed: closed, wins: wins, losses: losses,
+    winRate: closed ? r2_(wins / closed * 100) : 0,
+    avgR: nR ? r2_(sumR / nR) : 0,
+    expectancy: nR ? r2_(sumR / nR) : 0,
+    profitFactor: gl > 0 ? r2_(gp / gl) : null,
+    maxDrawdownTHB: r2_(maxDD),
+    maxDrawdownPct: (function() {
+      const nw = Number((API_computeSummary_() || {}).netWorthTHB) || 0;
+      const sleeve = nw * 0.25;
+      return sleeve > 0 ? r2_(maxDD / sleeve * 100) : 0;
+    })(),
+    ruleBreaks: ruleBreaks,
+    rows: trades
+  };
+}
+
+function listDayTrade_() {
+  ensureDayTradeSheet_();
+  const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  return (readTable_('DAY_TRADE') || []).filter(function(r) {
+    return String(r.PLAN_ID || '').trim() !== '';
+  }).map(function(r) {
+    const m   = String(r.MARKET || 'TH').toUpperCase();
+    const dl  = dateKey_(r.DEADLINE);
+    const done = isTrue_(r.DONE);
+    let eff = dl;
+    if (dl && !done) {
+      while (eff < today) eff = nextTradingDay_(m, eff);
+      if (!isTradingDay_(m, eff)) eff = nextTradingDay_(m, eff);
+    }
+    r.EFFECTIVE_DEADLINE = eff;
+    r.IS_OVERDUE = !!(dl && !done && dl < today);
+    r.DEADLINE_HOLIDAY = holidayName_(m, dl);
+    return r;
+  });
+}
+
+function addDayTrade_(p) {
+  p = p || {};
+  const ticker = String(p.ticker || '').trim().toUpperCase();
+  if (!ticker) throw new Error('ต้องระบุ ticker');
+  ensureDayTradeSheet_();
+  const rec = {
+    PLAN_ID: p.planId || newId_('J'),
+    DATE: p.date || Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'),
+    MARKET: String(p.market || (ticker.indexOf('BKK:') === 0 ? 'TH' : 'US')).toUpperCase(),
+    TICKER: ticker,
+    ACTION: String(p.action || 'HOLD').toUpperCase(),
+    SHARES: p.shares === undefined || p.shares === '' ? '' : Number(p.shares),
+    PRICE_REF: p.priceRef === undefined || p.priceRef === '' ? '' : Number(p.priceRef),
+    AMOUNT_THB: p.amountTHB === undefined || p.amountTHB === '' ? '' : Number(p.amountTHB),
+    STOP: p.stop === undefined ? '' : p.stop,
+    TARGET: p.target === undefined ? '' : p.target,
+    DEADLINE: p.deadline || '',
+    MOAT: p.moat === undefined ? '' : p.moat,
+    VERDICT: p.verdict || '',
+    REASON: p.reason || '',
+    DONE: false,
+    DONE_DATE: '',
+    STATUS: 'PLANNED',
+    SLIP_FILE: '',
+    SCORE: '',
+    NOTE: p.note || '',
+    MODE: String(p.mode || 'LIVE').toUpperCase(),
+    ENTRY: p.entry === undefined || p.entry === '' ? '' : Number(p.entry),
+    EXIT: p.exit === undefined || p.exit === '' ? '' : Number(p.exit),
+    R_MULTIPLE: p.rMultiple === undefined ? '' : p.rMultiple,
+    RULE_BREAK: p.ruleBreak || ''
+  };
+  if (rec.DEADLINE) {
+    const dl = dateKey_(rec.DEADLINE);
+    const hn = holidayName_(rec.MARKET, dl);
+    if (hn) throw new Error('DEADLINE ตรงวันหยุด ' + hn + ' · ควรเป็น ' + nextTradingDay_(rec.MARKET, dl));
+    rec.DEADLINE = dl;
+  }
+  const sh = ensureDayTradeSheet_();
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]
+                 .map(function(h) { return String(h || '').trim(); });
+  const last = sh.getLastRow();
+  let target = 0;
+  if (last >= 2) {
+    const colA = sh.getRange(2, 1, last - 1, 1).getValues();
+    for (let i = 0; i < colA.length; i++) {
+      if (!String(colA[i][0] || '').trim()) { target = i + 2; break; }
+    }
+  }
+  if (!target) target = Math.max(2, last + 1);
+  const arr = head.map(function(h) { return rec[h] !== undefined ? rec[h] : ''; });
+  sh.getRange(target, 1, 1, head.length).setValues([arr]);
+  return { added: true, row: rec, sheetRow: target };
+}
+
+function updateDayTrade_(p) {
+  p = p || {};
+  const id = String(p.planId || p.id || '').trim();
+  if (!id) throw new Error('ต้องระบุ planId');
+  const sh = ensureDayTradeSheet_();
+  const row = findRow_('DAY_TRADE', id);
+  if (row < 0) throw new Error('ไม่พบแผน: ' + id);
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function(h) { return String(h || '').trim(); });
+  const next = sh.getRange(row, 1, 1, head.length).getValues()[0];
+  const map = { date:'DATE', market:'MARKET', ticker:'TICKER', action:'ACTION', shares:'SHARES',
+    priceRef:'PRICE_REF', amountTHB:'AMOUNT_THB', stop:'STOP', target:'TARGET', deadline:'DEADLINE',
+    moat:'MOAT', verdict:'VERDICT', reason:'REASON', done:'DONE', doneDate:'DONE_DATE',
+    status:'STATUS', slipFile:'SLIP_FILE', score:'SCORE', note:'NOTE',
+    mode:'MODE', entry:'ENTRY', exit:'EXIT', rMultiple:'R_MULTIPLE', ruleBreak:'RULE_BREAK' };
+  Object.keys(map).forEach(function(k) {
+    if (p[k] === undefined) return;
+    const i = head.indexOf(map[k]);
+    if (i < 0) return;
+    let v = p[k];
+    if (map[k] === 'DONE') v = (v === true || String(v).toUpperCase() === 'TRUE');
+    next[i] = v;
+  });
+  const doneIdx = head.indexOf('DONE');
+  const ddIdx   = head.indexOf('DONE_DATE');
+  if (doneIdx >= 0 && ddIdx >= 0) {
+    if (isTrue_(next[doneIdx]) && !next[ddIdx]) {
+      next[ddIdx] = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+    } else if (!isTrue_(next[doneIdx])) {
+      next[ddIdx] = '';
+    }
+  }
+  sh.getRange(row, 1, 1, head.length).setValues([next]);
+  return objFromHead_(head, next);
+}
+
+function deleteDayTrade_(p) {
+  const id = String((p && (p.id || p.planId)) || '').trim();
+  if (!id) throw new Error('ต้องระบุ id');
+  const rows = listDayTrade_();
+  const row = rows.filter(function(r) { return String(r.PLAN_ID) === id; })[0];
+  if (!row) throw new Error('ไม่พบแผน: ' + id);
+  if (String(row.STATUS || '').toUpperCase() === 'RECORDED') {
+    throw new Error('ห้ามลบแผน RECORDED: ' + id);
+  }
+  deleteRow_('DAY_TRADE', id);
+  return { deleted: id, ticker: row.TICKER };
+}
+
+function clearDayTrade_(p) {
+  const rows = listDayTrade_();
+  const recorded = rows.filter(function(r) {
+    return String(r.STATUS || '').toUpperCase() === 'RECORDED';
+  });
+  if (recorded.length && !(p && p.force)) {
+    throw new Error('มีแผน RECORDED ' + recorded.length + ' รายการ · ต้องส่ง force=true หากต้องการลบ');
+  }
+  const sh = ensureDayTradeSheet_();
+  const last = sh.getLastRow();
+  const n = Math.max(0, last - 1);
+  if (n > 0) sh.getRange(2, 1, n, DAYTRADE_COLS.length).clearContent();
+  return { cleared: n, keptHeader: true, recorded: recorded.length };
+}
+
+function isTrue_(v) { return v === true || String(v).toUpperCase() === 'TRUE'; }
+
+function tradingDaysBetween_(fromKey, toKey) {
+  if (!fromKey || !toKey) return null;
+  const a = new Date(fromKey + 'T00:00:00+07:00');
+  const b = new Date(toKey + 'T00:00:00+07:00');
+  if (isNaN(a.getTime()) || isNaN(b.getTime()) || b < a) return 0;
+  let n = 0;
+  for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) {
+    const w = d.getDay();
+    if (w !== 0 && w !== 6) n++;
+  }
+  return n;
+}
+
+function thaiHoldingAges_() {
+  const rows = (readTable_('THAI_TRADES') || []).slice().sort(function(a, b) {
+    return dateKey_(a.date).localeCompare(dateKey_(b.date));
+  });
+  const lots = {};
+  rows.forEach(function(r) {
+    const tk = String(r.ticker || '').toUpperCase();
+    const q = Number(r.shares) || 0;
+    const side = String(r.side || '').toUpperCase();
+    if (!lots[tk]) lots[tk] = [];
+    if (side === 'BUY') lots[tk].push({ date: dateKey_(r.date), qty: q });
+    else {
+      let need = q;
+      while (need > 0 && lots[tk].length) {
+        const l = lots[tk][0];
+        const take = Math.min(l.qty, need);
+        l.qty -= take; need -= take;
+        if (l.qty <= 0.0000001) lots[tk].shift();
+      }
+    }
+  });
+  const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  const out = [];
+  Object.keys(lots).forEach(function(tk) {
+    const qty = lots[tk].reduce(function(s, l) { return s + l.qty; }, 0);
+    if (qty <= 0.0000001) return;
+    const first = lots[tk][0].date;
+    out.push({ ticker: tk, shares: Math.round(qty * 1e6) / 1e6, firstDate: first,
+               days: tradingDaysBetween_(first, today) });
+  });
+  return out;
+}
+
+/* ══════════════════════════════════════════════════════════════
+ *  READ-ONLY SHEET ACCESS (v9.7.26)
+ *  ใช้สำหรับตรวจสอบข้อมูลจากภายนอกโดยไม่ต้องเปิดชีต
+ *  ห้ามเขียนข้อมูลใด ๆ · จำกัดชื่อชีตด้วย whitelist
+ * ══════════════════════════════════════════════════════════════ */
+
+const SHEET_READ_WHITELIST_ = [
+  'HS_SCAN', 'HOLYSHIT', 'ALERTS', 'ALERT_TARGETS', 'DAY_TRADE',
+  'TELEGRAM_LOG', 'TRADES', 'THAI_TRADES', 'CASHFLOW', 'SNAPSHOT',
+  'AUDIT', 'CONFIG', 'ACCOUNTS', 'Memory'
+];
+
+/** อ่านแถวท้าย ๆ ของชีตใน whitelist (อ่านอย่างเดียว) */
+function sheetRows_(p) {
+  p = p || {};
+  const name = String(p.sheet || '').trim();
+  if (!name) throw new Error('ต้องระบุ sheet');
+  if (SHEET_READ_WHITELIST_.indexOf(name) === -1) {
+    throw new Error('ไม่อนุญาตให้อ่านชีตนี้: ' + name);
+  }
+  const sh = ss_().getSheetByName(name);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const lastCol = Math.max(sh.getLastColumn(), 1);
+  const head = sh.getRange(1, 1, 1, lastCol).getValues()[0]
+                 .map(function(h) { return String(h || '').trim(); });
+  const limit = Math.max(1, Math.min(Number(p.limit) || 100, 2000));
+  const all = sh.getRange(2, 1, sh.getLastRow() - 1, lastCol).getValues();
+  return all.slice(-limit).map(function(r) {
+    const o = {};
+    head.forEach(function(h, i) {
+      if (!h) return;
+      const v = r[i];
+      o[h] = (v instanceof Date) ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm:ss') : v;
+    });
+    return o;
+  });
+}
+
+/** อ่านชีต HS_SCAN */
+function hsScanRows_(p) {
+  return sheetRows_({ sheet: 'HS_SCAN', limit: (p || {}).limit });
+}
+
+/** อ่านชีต HOLYSHIT (K–O เป็นค่าที่สูตรคำนวณแล้ว) */
+function hsPlans_(p) {
+  return sheetRows_({ sheet: 'HOLYSHIT', limit: (p || {}).limit });
+}
+
+/* ══════════════════════════════════════════════════════════════
+ *  HS SCAN LOG (v9.7.25)
+ *  สแกน HolyShit ทุกตัว → แปลงเป็น SIGNAL / VERDICT → เขียนชีต HS_SCAN
+ *  เขียนเฉพาะ P1–P3 · 1 แถวต่อหุ้นต่อวัน (สแกนซ้ำ = อัปเดตทับ)
+ * ══════════════════════════════════════════════════════════════ */
+
+const HS_SCAN_TAB_  = 'HS_SCAN';
+const HS_SCAN_COLS_ = ['DATE', 'TIME', 'TICKER', 'MARKET', 'MOAT', 'RSI', 'RSI_PREV',
+                       'DD_PCT', 'PRICE', 'EMA50', 'SIGNAL', 'VERDICT', 'PLAN_ID', 'NOTE'];
+
+function ensureHsScanSheet_() {
+  const ssc = ss_();
+  let sh = ssc.getSheetByName(HS_SCAN_TAB_);
+  if (!sh) {
+    sh = ssc.insertSheet(HS_SCAN_TAB_);
+    sh.getRange(1, 1, 1, HS_SCAN_COLS_.length).setValues([HS_SCAN_COLS_])
+      .setFontWeight('bold').setBackground('#1A1F26').setFontColor('#E6EDF3');
+    sh.setFrozenRows(1);
+    sh.setColumnWidth(1, 95);
+    sh.setColumnWidth(3, 110);
+    sh.setColumnWidth(11, 120);
+  }
+  return sh;
+}
+
+/** อ่านผลสแกนของวันนี้ (ticker -> rowIndex) */
+function hsScanTodayIndex_(sh, todayKey) {
+  const idx = {};
+  if (sh.getLastRow() < 2) return idx;
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, HS_SCAN_COLS_.length).getValues();
+  rows.forEach(function(r, i) {
+    const d = dateKey_(r[0]);
+    const t = String(r[2] || '').toUpperCase().trim();
+    if (d === todayKey && t) idx[t] = i + 2;
+  });
+  return idx;
+}
+
+/**
+ * สแกน HolyShit 1 รอบ
+ * opts.apply = true → เขียนชีต · false = dry-run
+ * opts.createPlan = true → สร้างแผน DAY_TRADE สำหรับ P1
+ */
+function runHsScan_(opts) {
+  opts = opts || {};
+  const apply  = isTrueRaw_(opts.apply);
+  const mkPlan = isTrueRaw_(opts.createPlan);
+  const cfg    = hsAgentConfig_();
+  const today  = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  const nowStr = Utilities.formatDate(new Date(), TZ, 'HH:mm:ss');
+
+  const res  = hsBuildSummary_() || {};
+  const list = Array.isArray(res) ? res : (res.items || []);
+
+  const out = [], skipped = [];
+  list.forEach(function(h) {
+    const closes = h.closes || [];
+    if (closes.length < 30) { skipped.push(h.ticker); return; }
+    const px    = Number(h.price) || 0;
+    const ema50 = Number(h.ema50) || 0;
+    const ema200 = Number(h.ema200) || 0;
+    const macd  = Number(h.macd) || 0;
+    const sig   = Number(h.macdSignal) || 0;
+    const rsi   = Number(h.rsi) || 0;
+    const rsiP  = r2_(hsRsi14_(closes.slice(0, closes.length - 1)));
+    const avg   = Number(h.avgCost) || 0;
+    const dd    = avg > 0 ? r2_((px - avg) / avg * 100) : 0;
+    const moat  = Number(h.moat) || 0;
+
+    const okMoat = moat >= cfg.minMoat;
+    const okRsi  = rsi > 0 && rsi <= cfg.rsiMax;
+    const okTrend = px > 0 && ema50 > 0 && px < ema50;
+    const okMacd = macd < sig;
+    const okMom  = !cfg.momentum || (rsi > rsiP);
+    const okDd   = dd <= cfg.ddMax;
+
+    let signal = '', verdict = '';
+    if (okMoat && okRsi && okTrend && okMacd && okMom && okDd) {
+      signal = 'BUY'; verdict = 'P1';
+    } else if (okMoat && okRsi && okTrend) {
+      signal = 'WATCH_BUY'; verdict = 'P2';
+    } else if (rsi >= 70) {
+      signal = 'OVERBOUGHT'; verdict = 'P3';
+    } else if (px > 0 && ema200 > 0 && px <= ema200 && rsi > 0 && rsi <= 35) {
+      signal = 'DOWNTREND'; verdict = 'P3';
+    } else {
+      return;   /* ไม่ใช่ P1–P3 ไม่บันทึก */
+    }
+
+    out.push({
+      ticker: String(h.ticker || '').toUpperCase().trim(),
+      market: h.market, moat: moat, rsi: rsi, rsiPrev: rsiP, dd: dd,
+      price: px, ema50: ema50, signal: signal, verdict: verdict,
+      shares: Number(h.shares) || 0, avgCost: avg
+    });
+  });
+
+  /* เขียนชีต */
+  const written = [];
+  if (apply && out.length) {
+    const sh   = ensureHsScanSheet_();
+    const idx  = hsScanTodayIndex_(sh, today);
+    out.forEach(function(x) {
+      const row = [today, nowStr, x.ticker, x.market, x.moat, x.rsi, x.rsiPrev,
+                   x.dd, x.price, x.ema50, x.signal, x.verdict, '', ''];
+      try {
+        if (idx[x.ticker]) {
+          sh.getRange(idx[x.ticker], 1, 1, HS_SCAN_COLS_.length).setValues([row]);
+        } else {
+          sh.appendRow(row);
+        }
+        written.push(x.ticker);
+      } catch (e) {}
+    });
+  }
+
+  return { apply: apply, scanned: list.length, skipped: skipped,
+           hits: out, written: written,
+           counts: out.reduce(function(a, x) { a[x.verdict] = (a[x.verdict] || 0) + 1; return a; }, {}) };
+}
+
+/* ══════════════════════════════════════════════════════════════
+ *  ALERT AGENT (v9.7.22)
+ *  เฝ้าพฤติกรรม Telegram Alert + สัญญาณ HolyShit P1 → เมทริกซ์ → ข้อเสนอ
+ *  ทำงานท้าย dayTradeCron (08:45 / 20:15) · HolyShit ตรวจเฉพาะรอบ 20:15
+ * ══════════════════════════════════════════════════════════════ */
+
+/** สร้างแผน PLANNED พร้อมด่านกันซ้ำ/เพดาน */
+function agentPlan_(ctx, ticker, action, shares, priceRef, verdict, reason, note, dedupeDays) {
+  if (ctx.created.length >= ctx.max) return null;
+  const tk = String(ticker || '').toUpperCase().trim();
+  if (!tk) return null;
+  const win = Math.max(0, Number(dedupeDays) || 0);
+  const cut = new Date(Date.now() - win * 86400000);
+  const cutKey = Utilities.formatDate(cut, TZ, 'yyyy-MM-dd');
+  const dup = ctx.plans.some(function(p) {
+    const st = String(p.STATUS || '').toUpperCase();
+    if (st !== 'PLANNED' && st !== 'RECORDED') return false;
+    if (String(p.TICKER || '').toUpperCase() !== tk) return false;
+    return dateKey_(p.DATE) >= cutKey;
+  });
+  if (dup) return null;
+  try {
+    const row = addDayTrade_({
+      ticker: tk, market: ctx.marketOf[tk] || (tk.indexOf('BKK:') === 0 ? 'TH' : 'US'),
+      action: action, shares: shares, priceRef: priceRef,
+      deadline: ctx.today, verdict: verdict, reason: reason, note: note, mode: 'ALERT'
+    });
+    ctx.plans.push(row);
+    ctx.created.push({ plan_id: row.PLAN_ID, ticker: tk, action: action, rule: verdict });
+    return row;
+  } catch (e) {
+    return null;
+  }
+}
+
+/** เกณฑ์ HolyShit P1 — แก้ได้ใน CONFIG (SETTINGS) */
+function hsAgentConfig_() {
+  const s = getSettings_();
+  const num = function(k, d) {
+    const raw = s[k];
+    if (raw === undefined || raw === null || String(raw).trim() === '') return d;
+    const v = Number(String(raw).replace(/[^0-9.\-]/g, ''));
+    return isNaN(v) ? d : v;
+  };
+  const flag = function(k, d) {
+    const raw = s[k];
+    if (raw === undefined || raw === null || String(raw).trim() === '') return d;
+    return !(String(raw).toUpperCase() === 'FALSE' || String(raw) === '0');
+  };
+  return {
+    minMoat:   num('hsMinMoat', 4),
+    rsiMax:    num('hsRsiMax', 45),
+    ddMax:     num('hsDdMax', -5),
+    momentum:  flag('hsMomentum', true)
+  };
+}
+
+function runAlertAgent_(opts) {
+  opts = opts || {};
+  const apply  = isTrueRaw_(opts.apply);
+  const withHs = isTrueRaw_(opts.withHs) || isTrueRaw_(opts.hs);
+  const R      = ruleState_() || {};
+  /* สวิตช์ปิดทั้ง agent: ตั้ง ENABLED=FALSE ที่กฎ R-AGENT ในชีต ALERTS */
+  if (apply && !ruleOn_(R['R-AGENT'])) {
+    return { skipped: 'R-AGENT ปิดอยู่ (ENABLED=FALSE)' };
+  }
+  const days   = Math.max(1, Math.min(Number(opts.days) || 7, 30));
+  const nowMs  = Date.now();
+  const cutoff = nowMs - days * 86400000;
+
+  /* 1) เหตุการณ์จาก log */
+  const events = [];
+  (readTable_('TELEGRAM_LOG') || []).forEach(function(r) {
+    const rule = String(r.RULE_ID || '').trim();
+    if (!rule || rule === 'R-TEST') return;   /* v9.7.23: ตัดข้อความทดสอบเสมอ */
+    if (isTrueRaw_(r.IS_TEST)) return;
+    const t = new Date(String(r.TIME || '').replace(' ', 'T') + '+07:00').getTime();
+    if (isNaN(t) || t < cutoff) return;
+    events.push({ t: t, rule: rule, ticker: String(r.TICKER || '').trim().toUpperCase(),
+                  value: String(r.VALUE || ''), price: Number(r.PRICE) || 0 });
+  });
+
+  /* 2) เมทริกซ์ต่อกฎ */
+  const byRule = {};
+  ALERT_RULES_DEF_().forEach(function(d) {
+    byRule[d.RULE_ID] = { rule_id: d.RULE_ID, category: d.CATEGORY, count: 0,
+                          tickers: {}, dup: 0, last: 0 };
+  });
+  const seen = {};
+  events.forEach(function(e) {
+    const b = byRule[e.rule];
+    if (!b) return;
+    b.count++;
+    if (e.ticker) b.tickers[e.ticker] = true;
+    b.last = Math.max(b.last, e.t);
+    const key = e.rule + '|' + e.ticker + '|' + e.value;
+    if (seen[key] && (e.t - seen[key]) < 24 * 3600 * 1000) b.dup++;
+    seen[key] = e.t;
+  });
+
+  /* 3) อัตราแปลงจากแผนที่ Agent สร้าง */
+  const plans = listDayTrade_() || [];
+  const conv  = {};
+  plans.forEach(function(p) {
+    const m = String(p.NOTE || '').match(/\[AUTO:([A-Za-z0-9\-]+)\]/);
+    if (!m) return;
+    const t = new Date(String(p.DATE).replace(' ', 'T') + '+07:00').getTime();
+    if (!isNaN(t) && t < cutoff) return;
+    conv[m[1]] = (conv[m[1]] || 0) + 1;
+  });
+
+  /* 4) ข้อเสนอจากพฤติกรรม */
+  const recs = [];
+  Object.keys(byRule).forEach(function(id) {
+    const b = byRule[id];
+    if (!b.count) return;
+    const dupRate = b.count ? b.dup / b.count : 0;
+    const c = conv[id] || 0;
+    let advice;
+    if (b.count >= 3 && c === 0)      advice = 'ยิงบ่อยแต่ไม่มีแผนตาม — ยืด cooldown หรือปิด';
+    else if (dupRate >= 0.5)          advice = 'ข้อความซ้ำสูง — เพิ่ม dedupe ตามค่า';
+    else if (c > 0)                   advice = 'แปลงเป็นแผน ' + c + ' ครั้ง — คงไว้';
+    else                              advice = 'ปกติ';
+    recs.push({ rule_id: id, category: b.category, count: b.count,
+                tickers: Object.keys(b.tickers), dup: b.dup,
+                dup_rate: r2_(dupRate * 100), plans: c,
+                last: b.last ? Utilities.formatDate(new Date(b.last), TZ, 'yyyy-MM-dd HH:mm') : '',
+                advice: advice });
+  });
+  recs.sort(function(a, b) { return b.count - a.count; });
+
+  /* 5) HolyShit P1 (เฉพาะรอบที่สั่ง) */
+  let hsItems = [];
+  let hsSkipped = [];
+  let hsScanned = 0;
+  let hsScanResult = null;
+  const hsRule = R['R-HS'];
+  if (withHs && ruleOn_(hsRule)) {
+    try {
+      hsScanResult = runHsScan_({ apply: apply, createPlan: false });
+      hsScanned = hsScanResult.scanned || 0;
+      hsSkipped = hsScanResult.skipped || [];
+      /* สร้างแผนเฉพาะ P1 */
+      hsItems = (hsScanResult.hits || []).filter(function(x) { return x.verdict === 'P1'; });
+    } catch (e) {
+      hsScanResult = { error: String(e && e.message || e) };
+    }
+  }
+
+  /* 6) สร้างแผน (เมื่อ apply) */
+  const ctx = { plans: plans, created: [], max: 3, today: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'),
+                marketOf: {} };
+  if (apply) {
+    const sum = API_computeSummary_(readRealtime_());
+    const held = {};
+    (sum.positions || []).forEach(function(p) { held[p.ticker] = { shares: p.shares, mkt: 'US' }; });
+    (sum.thaiPositions || []).forEach(function(p) { held[p.ticker] = { shares: p.shares, mkt: 'TH' }; });
+    Object.keys(held).forEach(function(tk) { ctx.marketOf[tk] = held[tk].mkt; });
+
+    const PLAN_RULES = { 'R-SL20': 'EXIT', 'R-SL15': 'EXIT',
+                         'R-TP40': 'TRIM', 'R-TP50': 'TRIM', 'R-TP60': 'TRIM',
+                         'R-WEIGHT': 'TRIM' };
+    recs.forEach(function(rec) {
+      const act = PLAN_RULES[rec.rule_id];
+      if (!act) return;
+      rec.tickers.forEach(function(tk) {
+        const pos = held[tk];
+        if (!pos || !(pos.shares > 0)) return;
+        const sh = act === 'EXIT' ? r4_(pos.shares) : r4_(pos.shares * 0.5);
+        agentPlan_(ctx, tk, act, sh, '', 'ALERT',
+          'Alert Agent: ' + rec.rule_id + ' ยิง ' + rec.count + ' ครั้งใน ' + days + ' วัน',
+          '[AUTO:' + rec.rule_id + '] ' + rec.advice);
+      });
+    });
+
+    /* HolyShit P1 → BUY (ขนาดเท่าที่ถืออยู่ ปรับได้) */
+    hsItems.forEach(function(h) {
+      if (!(h.shares > 0)) return;
+      agentPlan_(ctx, h.ticker, 'BUY', r4_(h.shares), r2_(h.price), 'HS',
+        'HolyShit P1: MOAT ' + h.moat + '/5 · RSI ' + r2_(h.rsi) + ' (ขึ้นจาก ' + r2_(h.rsiPrev) + ')' +
+        ' · ใต้ EMA50 · MACD<Signal · dd ' + r2_(h.dd) + '%',
+        '[AUTO:R-HS] ราคา ' + r2_(h.price) + ' · ต้นทุน ' + r2_(h.avgCost) +
+        ' · dd ' + r2_(h.dd) + '% · ขนาดเท่าที่ถือ (ปรับได้)', 7);
+    });
+  }
+
+  /* 7) ข้อความสรุป */
+  const lines = [];
+  lines.push('🤖 <b>Alert Agent</b> · ' + Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'));
+  lines.push('ช่วง ' + days + ' วัน · ข้อความ ' + events.length + ' · กฎที่ทำงาน ' + recs.length);
+  if (recs.length) {
+    const body = recs.slice(0, 8).map(function(r) {
+      return String(r.rule_id).padEnd(10) + String(r.count).padStart(4)
+           + String(r.dup_rate).padStart(5) + '%' + String(r.plans).padStart(4) + '  ' + r.advice;
+    }).join('\n');
+    lines.push('<pre>' + 'กฎ          ยิง ซ้ำ% แปลง ข้อเสนอ\n' + body + '</pre>');
+  }
+  if (withHs) {
+    if (hsScanResult && hsScanResult.counts) {
+      const c = hsScanResult.counts;
+      lines.push('\n<b>HS Scan</b> ' + hsScanned + ' ตัว · P1 ' + (c.P1 || 0) +
+                 ' · P2 ' + (c.P2 || 0) + ' · P3 ' + (c.P3 || 0) +
+                 (hsScanResult.written && hsScanResult.written.length ? ' · บันทึก ' + hsScanResult.written.length + ' แถว' : ''));
+    }
+    if (hsItems.length) {
+      lines.push('<b>HolyShit P1</b> ' + hsItems.length + ' ตัว');
+      hsItems.slice(0, 5).forEach(function(h) {
+        lines.push('• ' + h.ticker + ' · MOAT ' + h.moat + '/5 · RSI ' + r2_(h.rsi) +
+                   '↑' + r2_(h.rsiPrev) + ' · dd ' + r2_(h.dd) + '% · ราคา ' + r2_(h.price));
+      });
+    } else {
+      lines.push('\nHolyShit P1: ไม่มีสัญญาณ (สแกน ' + hsScanned + ' ตัว)');
+    }
+    if (hsSkipped.length) lines.push('ข้ามเพราะข้อมูลราคาไม่พอ: ' + hsSkipped.join(', '));
+  }
+  if (apply) {
+    lines.push('สร้างแผน PLANNED: ' + ctx.created.length
+      + (ctx.created.length ? ' (' + ctx.created.map(function(c) { return c.ticker + ' ' + c.action; }).join(' · ') + ')' : ''));
+  }
+  const digest = lines.join('\n');
+
+  let sent = false;
+  if (apply && (recs.length || ctx.created.length || hsItems.length)) {
+    try { alertSend_('R-AGENT', 'SYSTEM', '', recs.length, digest); bumpRuleSent_('R-AGENT'); sent = true; } catch (e) {}
+  }
+
+  return { apply: apply, days: days, events: events.length,
+           rules: recs, hs: hsItems, hsScanned: hsScanned, hsSkipped: hsSkipped,
+           hsScan: hsScanResult,
+           created: ctx.created, sent: sent, digest: digest };
+}
+
+function dayTradeCron() {
+  const now = new Date();
+  const w = Number(Utilities.formatDate(now, TZ, 'u'));
+  if (w > 5) return { skipped: 'weekend' };
+  const plans = listDayTrade_();
+  const pending = plans.filter(function(p) {
+    return String(p.STATUS || 'PLANNED').toUpperCase() === 'PLANNED' && !isTrue_(p.DONE);
+  });
+  const s = API_computeSummary_(readRealtime_());
+  const G = Number(s.netWorthTHB || s.grandTotalTHB) || 0;
+  const pct = function(v) { return G ? (Number(v) / G * 100).toFixed(1) : '0.0'; };
+  const ages = thaiHoldingAges_();
+  let msg = '📋 Day Trade Phase-I · ' + Utilities.formatDate(now, TZ, 'dd/MM/yyyy HH:mm') + '\n';
+  msg += '\nสัดส่วน: เงินสด ' + pct(s.totalGroup1THB) + '% · ไทย ' + pct(s.thaiMarketTHB) +
+         '% · US ' + pct(s.usInvestTHB) + '% (เป้า 12/25/63)\n';
+  msg += '\nแผนค้าง ' + pending.length + ' รายการ';
+  if (pending.length) {
+    pending.slice(0, 10).forEach(function(p) {
+      msg += '\n• ' + p.TICKER + ' ' + p.ACTION + ' ' + (p.SHARES || '') +
+             ' @ ' + (p.PRICE_REF || '-') + (p.EFFECTIVE_DEADLINE ? ' · ภายใน ' + p.EFFECTIVE_DEADLINE : '');
+    });
+  } else {
+    msg += ' (ไม่มี)';
+  }
+  const stuck = plans.filter(function(p) {
+    if (!isTrue_(p.DONE) || String(p.STATUS || '').toUpperCase() !== 'PLANNED' || p.SLIP_FILE) return false;
+    const dt = new Date(p.DONE_DATE);
+    return !isNaN(dt.getTime()) && (now - dt) > 24 * 3600 * 1000;
+  });
+  if (stuck.length) {
+    msg += '\n\nติ๊ก DONE แล้วแต่ยังไม่มีสลิป ' + stuck.length + ' รายการ';
+    stuck.slice(0, 5).forEach(function(p) { msg += '\n• ' + p.TICKER + ' (ติ๊ก ' + dateKey_(p.DONE_DATE) + ')'; });
+  }
+  const holidayPlans = plans.filter(function(p) { return !isTrue_(p.DONE) && p.DEADLINE_HOLIDAY; });
+  if (holidayPlans.length) {
+    msg += '\n\nDEADLINE ตรงวันหยุด ' + holidayPlans.length + ' แผน — ระบบจะเลื่อนอัตโนมัติ';
+  }
+  if (ages.length) {
+    msg += '\n\nอายุถือหุ้นไทย (วันทำการ)';
+    ages.forEach(function(a) {
+      msg += '\n• ' + a.ticker + ' ' + a.shares + ' หุ้น · ' + a.days + ' วัน (เปิด ' + a.firstDate + ')';
+    });
+  }
+  const nwTHB = Number(s.netWorthTHB || s.grandTotalTHB) || 0;
+  const sleeveTHB = nwTHB * 0.25;
+  const budgetTHB = sleeveTHB * 0.02;
+  const todayKey = Utilities.formatDate(now, TZ, 'yyyy-MM-dd');
+  let usedTHB = 0;
+  plans.forEach(function(p) {
+    if (String(p.STATUS || '').toUpperCase() !== 'RECORDED') return;
+    if (dateKey_(p.DONE_DATE || p.DATE) !== todayKey) return;
+    const pnl = (Number(p.EXIT) - Number(p.ENTRY)) * (Number(p.SHARES) || 0);
+    if (pnl < 0) usedTHB += Math.abs(pnl);
+  });
+  const fmt = function(v) { return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+  msg += '\n\nวงเงินเสี่ยงวันนี้: ' + fmt(budgetTHB) + ' บาท (ใช้ไป ' + fmt(usedTHB) + ' · เหลือ ' + fmt(Math.max(0, budgetTHB - usedTHB)) + ')';
+
+  msg += '\n\nPhase-I: ยืดหยุ่น · Phase-II: บังคับกฎ';
+  sendTelegram_(msg);
+
+  /* v9.7.22 — Alert Agent ทำงานรอบเดียวกับ dayTradeCron · HolyShit เฉพาะรอบ 20:15 */
+  let agent = null;
+  const _hour = Number(Utilities.formatDate(now, TZ, 'HH'));
+  try { agent = runAlertAgent_({ apply: true, withHs: _hour >= 20 }); }
+  catch (e) { agent = { error: String(e && e.message || e) }; }
+
+  return { sent: true, pending: pending.length, thai: ages.length, agent: agent };
+}
+
+function installDayTradeTriggers() {
+  ScriptApp.getProjectTriggers().forEach(function(t) {
+    if (t.getHandlerFunction() === 'dayTradeCron') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('dayTradeCron').timeBased().atHour(8).nearMinute(45).everyDays(1).inTimezone(TZ).create();
+  ScriptApp.newTrigger('dayTradeCron').timeBased().atHour(20).nearMinute(15).everyDays(1).inTimezone(TZ).create();
+  return { installed: 2, at: ['08:45', '20:15'] };
+}
+
+/* ══════════════════════════════════════════════════════════════
+ *  S2 — VERDICT → POSITION SIZING (v9.7.27)
+ *  ที่มา: POLICY/VERDICT_SIZING_2026-12-09.md
+ *  sizePlan_() เป็น pure function — ไม่แตะ Spreadsheet / Properties / เวลา
+ *  ผู้เรียกส่ง base ที่ตรึงแล้ว (dtBaseToday_) และค่าที่วัดมาแล้วใน tech
+ *
+ *  sizePlan_(verdict, price, stop, tier, base, opts) → {
+ *    market, verdict, price, stopPct, base, baseTier, tier,
+ *    tierCap, riskBudget, shares, value, risk,
+ *    status, statuses, flags, reason, exposureUsed, slotsAfter
+ *  }
+ *  - verdict: 'P1'|'P2'|'P3' หรือ {code, tech, held}
+ *  - price:   ราคาต่อหุ้น (บาทถ้าไทย · USD ถ้าสหรัฐ)
+ *  - stop:    เปอร์เซ็นต์ตัดขาดทุน (1.5 = 1.5%)
+ *  - tier:    'A'|'B'|'C'|'W'|'X' หรือ '' = ให้เดาจาก verdict
+ *  - base:    มูลค่าหุ้นไทยที่ตรึงตอน 08:45 (บาท)
+ *  - opts:    {market, fx, netWorthTHB, walletUsd, openPlans, exposureUsedTHB,
+ *              lotUsedToday, held, tech}
+ * ══════════════════════════════════════════════════════════════ */
+
+const SIZE_CFG_ = {
+  maxPlans: 2,                 /* ไม้พร้อมกันสูงสุด (POLICY §9 ข้อ 1) */
+  exposurePct: 70,             /* เพดาน exposure รวมของฐานไทย */
+  riskPct: { TH: 0.75, US: 0.75 },
+  dailyCapPct: { TH: 2.0, US: 0.75 },
+  tierPct: { A: 35, B: 20, C: 10 },
+  usCapPct: 10,                /* เพดานรายตัวสหรัฐ = 10% netWorth */
+  lotSize: 100,                /* 1 board lot ไทย */
+  lotExemptRiskPct: 1.0,       /* ข้อยกเว้น 1 lot: risk ≤ 1% ของฐาน */
+  stopMax: 20
+};
+
+const SIZE_TIER_ORDER_ = ['W', 'C', 'B', 'A'];   /* ต่ำ → สูง */
+
+function sizeNum_(v) {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return isNaN(n) ? null : n;
+}
+
+/** P1 → A · P2 → C (ถืออยู่) หรือ W (ยังไม่ยืนยัน) · P3 → X */
+function sizeTierFromVerdict_(code, held) {
+  const c = String(code || '').toUpperCase();
+  if (c === 'P1') return 'A';
+  if (c === 'P2') return held ? 'C' : 'W';
+  if (c === 'P3') return 'X';
+  return 'W';
+}
+
+/** ขั้นที่ 3 — เทคนิคปรับ Tier: รวมทุกเงื่อนไขแล้ว clamp ±1 ขั้น */
+function sizeTechDelta_(tech) {
+  tech = tech || {};
+  const rr  = sizeNum_(tech.rr);
+  const vol = sizeNum_(tech.volRatio);
+  let up = 0, down = 0;
+  if (rr !== null && vol !== null && rr >= 2.5 && vol >= 1.5) up++;
+  if (tech.aboveVwap === true && tech.ema9AboveEma21 === true) up++;
+  if ((rr !== null && rr < 2.5) || (vol !== null && vol < 1)) down++;
+  if (tech.belowEma20Daily === true) down++;
+  return Math.max(-1, Math.min(1, up - down));
+}
+
+function sizeShiftTier_(tier, delta) {
+  const i = SIZE_TIER_ORDER_.indexOf(String(tier || '').toUpperCase());
+  if (i < 0) return String(tier || '').toUpperCase();
+  const j = Math.max(0, Math.min(SIZE_TIER_ORDER_.length - 1, i + delta));
+  return SIZE_TIER_ORDER_[j];
+}
+
+function sizePlan_(verdict, price, stop, tier, base, opts) {
+  opts = opts || {};
+  const v     = (verdict && typeof verdict === 'object') ? verdict : { code: verdict };
+  const tech  = v.tech || opts.tech || {};
+  const code  = String(v.code || v.verdict || '').toUpperCase();
+  const market = String(opts.market || 'TH').toUpperCase();
+  const px      = sizeNum_(price);
+  const stopPct = sizeNum_(stop);
+  const baseTHB = sizeNum_(base);
+
+  const out = {
+    market: market, verdict: code, price: px, stopPct: stopPct, base: baseTHB,
+    baseTier: '', tier: '', tierCap: 0, riskBudget: 0,
+    shares: 0, value: 0, risk: 0, status: 'BLOCKED',
+    statuses: [], flags: [], reason: '', exposureUsed: 0, slotsAfter: 0
+  };
+  const block_ = function(why) { out.status = 'BLOCKED'; out.reason = why; return out; };
+
+  /* ขั้นที่ 2 — Tier เริ่มต้น · P3/X = ห้ามเปิดใหม่ */
+  if (code === 'P3' || String(tier || '').toUpperCase() === 'X') return block_('HS-P3 ห้ามเปิดใหม่');
+  const explicit = String(tier || '').toUpperCase();
+  out.baseTier = ['A', 'B', 'C', 'W', 'X'].indexOf(explicit) >= 0
+    ? explicit
+    : sizeTierFromVerdict_(code, v.held === true || opts.held === true);
+
+  /* ขั้นที่ 3 — ปรับด้วยเทคนิค */
+  const dTier = sizeTechDelta_(tech);
+  out.tier = sizeShiftTier_(out.baseTier, dTier);
+  if (dTier) out.flags.push(dTier > 0 ? 'TIER_UP' : 'TIER_DOWN');
+  if (out.tier === 'W' || out.tier === 'X') return block_('Tier ' + out.tier + ' ไม่มีสิทธิ์เปิดไม้ใหม่');
+
+  /* ขั้นที่ 5–6 — เพดาน Tier + risk budget */
+  if (!(baseTHB > 0)) return block_('base ไม่พร้อม (ต้องตรึงต้นวันก่อน)');
+  if (!(px > 0)) return block_('price ไม่พร้อม');
+  if (!(stopPct > 0) || stopPct > SIZE_CFG_.stopMax) return block_('stop% ผิดช่วง');
+
+  let shares = 0, value = 0;
+
+  if (market === 'US') {
+    const nw        = sizeNum_(opts.netWorthTHB);
+    const fx        = sizeNum_(opts.fx);
+    const walletUsd = sizeNum_(opts.walletUsd);
+    if (!(nw > 0)) return block_('netWorth ไม่พร้อม');
+    if (!(fx > 0)) return block_('fx ไม่พร้อม');
+    if (!(walletUsd > 0)) return block_('กระเป๋า sell_usd ว่าง — ห้ามเปิด BUY');
+    const capTHB  = Math.min(Math.round(nw * SIZE_CFG_.usCapPct / 100), walletUsd * fx);
+    const budget  = Math.round(nw * SIZE_CFG_.riskPct.US / 100);
+    const pxTHB   = px * fx;
+    const raw     = budget / (stopPct / 100);
+    const capVal  = Math.min(capTHB, raw);
+    out.tierCap    = r2_(capTHB);
+    out.riskBudget = r2_(budget);
+    shares = pxTHB > 0 ? Math.floor((capVal / pxTHB) * 10000) / 10000 : 0;
+    if (!(shares > 0)) return block_('งบไม่พอแม้แต่เศษหุ้น');
+    value = r2_(shares * pxTHB);
+  } else {
+    const tierCap = Math.floor(baseTHB * SIZE_CFG_.tierPct[out.tier] / 100);
+    const budget  = Math.round(baseTHB * SIZE_CFG_.riskPct.TH / 100);
+    out.tierCap    = tierCap;
+    out.riskBudget = budget;
+    const raw     = budget / (stopPct / 100);
+    const cap     = Math.min(raw, tierCap);
+    const lotCost = px * SIZE_CFG_.lotSize;
+    shares = lotCost > 0 ? Math.floor(cap / lotCost) * SIZE_CFG_.lotSize : 0;
+
+    /* ขั้นที่ 4 — ข้อยกเว้น 1 board lot (ใช้ได้วันละครั้ง) */
+    if (!(shares > 0)) {
+      const exemptRisk = lotCost * stopPct / 100;
+      const limit      = baseTHB * SIZE_CFG_.lotExemptRiskPct / 100;
+      if (exemptRisk > limit) {
+        return block_('1 lot แพงเกินข้อยกเว้น (risk ' + r2_(exemptRisk) + ' > ' + r2_(limit) + ')');
+      }
+      if (opts.lotUsedToday === true) return block_('ข้อยกเว้น 1 lot ถูกใช้ไปแล้ววันนี้');
+      shares = SIZE_CFG_.lotSize;
+      out.flags.push('LOT_EXEMPT');
+      out.reason = 'ข้อยกเว้น 1 lot · risk ' + r2_(exemptRisk) + ' ≤ ' + r2_(limit);
+    }
+    value = r2_(shares * px);
+    if (value > tierCap + 0.5) out.flags.push('OVER_TIER');
+  }
+
+  out.shares = market === 'US' ? r4_(shares) : shares;
+  out.value  = r2_(value);
+  out.risk   = Math.round(out.value * stopPct / 100);
+
+  /* ขั้นที่ 8 — ตรวจพอร์ต: โควตาไม้ · exposure */
+  const open = Array.isArray(opts.openPlans) ? opts.openPlans : [];
+  const usedGiven = sizeNum_(opts.exposureUsedTHB);
+  const used = usedGiven !== null
+    ? usedGiven
+    : open.reduce(function(a, p) { return a + (sizeNum_(p && (p.valueTHB || p.value)) || 0); }, 0);
+  out.exposureUsed = r2_(used);
+  out.slotsAfter   = open.length + 1;
+
+  const st = [];
+  if (out.flags.indexOf('LOT_EXEMPT') >= 0) st.push('WARN_LOT');
+  if (out.slotsAfter >= SIZE_CFG_.maxPlans) st.push('WARN_COUNT');
+  if (used + out.value > baseTHB * SIZE_CFG_.exposurePct / 100 + 0.5) st.push('WARN_EXPOSURE');
+  if (out.flags.indexOf('OVER_TIER') >= 0) st.push('WARN_TIER');
+  out.statuses = st;
+  out.status   = st.length ? st[0] : 'OK';
+  return out;
+}
+
+/** ฐานไทยตรึงวันละครั้ง — store เป็น abstraction เพื่อทดสอบได้ (ของจริง = Properties) */
+function dtBaseResolve_(store, todayKey, computeFn) {
+  const kDate = 'DT_BASE_DATE', kVal = 'DT_BASE_THB';
+  const savedDate = store && store.get ? String(store.get(kDate) || '') : '';
+  const savedVal  = store && store.get ? Number(store.get(kVal)) : NaN;
+  const key = String(todayKey || '');
+  if (savedDate === key && savedVal > 0) {
+    return { base: r2_(savedVal), frozen: true, date: savedDate };
+  }
+  const v = Number(computeFn ? computeFn() : 0);
+  if (!(v > 0)) return { base: 0, frozen: false, date: key, error: 'base ไม่พร้อม' };
+  if (store && store.set) {
+    store.set(kDate, key);
+    store.set(kVal, String(r2_(v)));
+  }
+  return { base: r2_(v), frozen: false, date: key };
+}
+
+/** ของจริงใน Apps Script — ล็อกค่าฐานไทยของวันนี้ */
+function dtBaseToday_() {
+  const props = PropertiesService.getScriptProperties();
+  const store = {
+    get: function(k) { return props.getProperty(k); },
+    set: function(k, val) { props.setProperty(k, String(val)); }
+  };
+  return dtBaseResolve_(store, Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'), function() {
+    const s = API_computeSummary_(readRealtime_()) || {};
+    return Number(s.thaiMarketTHB) || 0;
+  });
+}
+
+function ensureReviewColumns_(name) {
+  const targets = { TRADES: 1, THAI_TRADES: 1, CASHFLOW: 1 };
+  if (!targets[name]) return;
+  const sh = ss_().getSheetByName(name);
+  if (!sh || sh.getLastColumn() < 1) return;
+  const lastCol = sh.getLastColumn();
+  const head = sh.getRange(1, 1, 1, lastCol).getValues()[0]
+                 .map(function(h) { return String(h).trim(); });
+  if (head.indexOf('reviewStatus') > -1) return;
+  sh.getRange(1, lastCol + 1).setValue('reviewStatus');
+  sh.getRange(1, lastCol + 1)
+    .setFontWeight('bold').setBackground('#1A1F26').setFontColor('#E6EDF3');
+}
+
+function ensureFeeColumns_(name) {
+  const extra = (name === 'TRADES')
+    ? ['isFreeTrade','feeRule']
+    : ['setFee','tsdFee','regulatoryFee','isFreeTrade','feeRule'];
+  const sh = ss_().getSheetByName(name);
+  if (!sh || sh.getLastColumn() < 1) return;
+  const lastCol = sh.getLastColumn();
+  const head = sh.getRange(1, 1, 1, lastCol).getValues()[0]
+                 .map(function(h) { return String(h).trim(); });
+  const missing = extra.filter(function(k) { return head.indexOf(k) === -1; });
+  if (!missing.length) return;
+  sh.getRange(1, lastCol + 1, 1, missing.length).setValues([missing]);
+  sh.getRange(1, lastCol + 1, 1, missing.length)
+    .setFontWeight('bold').setBackground('#1A1F26').setFontColor('#E6EDF3');
+}
+
+/** เติมค่าเริ่มต้นค่าธรรมเนียม Dime ลง CONFIG (ไม่ทับค่าที่มีอยู่แล้ว) */
+function seedFeeSettingsV952_() {
+  const rows = [
+    ['usCommissionRate',     0.0015,  'ค่าคอมหุ้น US',              'US Commission',        '0.15% เมื่อราคา ≥ $6.67'],
+    ['usSmallPriceThreshold', 6.67,   'เกณฑ์ราคาหุ้นเล็ก (US)',      'US Small Price Gate',  'ต่ำกว่านี้คิดต่อหุ้น'],
+    ['usPerShareFee',        0.01,    'ค่าคอมต่อหุ้น (US หุ้นเล็ก)',  'US Per-share Fee',     '$0.01/หุ้น'],
+    ['thCommissionRate',     0.0015,  'ค่าคอมหุ้นไทย',              'TH Commission',        '0.15% ไม่มีขั้นต่ำ'],
+    ['setTradingFeeRate',    0.00005, 'ค่าธรรมเนียมตลาด (SET)',      'SET Trading Fee',      '0.005%'],
+    ['tsdClearingFeeRate',   0.00001, 'ค่าธรรมเนียมชำระราคา (TSD)', 'TSD Clearing Fee',     '0.001%'],
+    ['regulatoryFeeRate',    0.00001, 'ค่าธรรมเนียมกำกับดูแล',       'Regulatory Fee',       '0.001%'],
+    ['vatRate',              0.07,    'ภาษีมูลค่าเพิ่ม',            'VAT',                  '7% ของค่าคอม+ค่าธรรมเนียม'],
+    ['secFeeRate',           0,       'ค่า SEC (US ขา sell)',       'SEC Fee',              'Dime ไม่คิด → 0'],
+    ['tafFeePerShare',       0,       'ค่า TAF (US ขา sell)',       'TAF Fee',              'Dime ไม่คิด → 0'],
+    ['tafFeeMin',            0,       'ค่า TAF ขั้นต่ำ',            'TAF Minimum',          'Dime ไม่คิด → 0'],
+    ['freeTradePerMonth',    1,       'จำนวนไม้เทรดฟรีต่อเดือน',     'Free Trades / Month',  '0 = ปิดสิทธิ์'],
+    ['freeTradePicks',       '',      'id ไม้ที่ได้เทรดฟรีจริง',      'Free Trade Picks',     'คั่นด้วยจุลภาค เช่น T-260909152645-864'],
+    ['freebieMaxUSD',        0,       'เพดานยกเว้นฟรี (USD)',       'Freebie Cap USD',      '0 = ไม่จำกัด (บัญชีเสริมตั้ง 180)'],
+    ['freebieMaxTHB',        0,       'เพดานยกเว้นฟรี (THB)',       'Freebie Cap THB',      '0 = ไม่จำกัด (บัญชีเสริมตั้ง 5000)'],
+    ['freebieStart',         '',      'วันเริ่มแคมเปญฟรี',          'Freebie Start',        'YYYY-MM-DD เว้นว่าง = ไม่จำกัด'],
+    ['freebieEnd',           '',      'วันสิ้นสุดแคมเปญฟรี',        'Freebie End',          'YYYY-MM-DD เว้นว่าง = ไม่จำกัด'],
+    ['clubLevel',            0,       'ระดับสมาชิก Dime! Club',      'Dime Club Level',      '0 = ยังไม่เป็นสมาชิก · 1-3 ตามระดับ'],
+    ['clubFreeBuyDates',     '',      'วันที่ฟรีค่าคอมขาซื้อ',        'Free Buy Dates',       'ระดับ 1: ใส่ 2026-12-15,2026-12-25 (Mid-Month/Payday)'],
+    ['clubBuyUSRate',        '',      'ค่าคอมซื้อ US ระดับ Club',    'Club Buy Rate US',     'ระดับ 2 = 0.001 · ระดับ 3 = 0.0005 · ว่าง = 0.15%'],
+    ['clubBuyTHRate',        '',      'ค่าคอมซื้อ TH ระดับ Club',    'Club Buy Rate TH',     'ระดับ 2 = 0.001 · ระดับ 3 = 0.0002 · ว่าง = 0.15%']
+  ];
+
+  const sh = ss_().getSheetByName('CONFIG');
+  if (!sh) throw new Error('ไม่พบแท็บ CONFIG');
+  const head = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0]
+                 .map(function(h) { return String(h).trim(); });
+  ['key','value','section'].forEach(function(k) {
+    if (head.indexOf(k) === -1) throw new Error('แท็บ CONFIG ไม่มีคอลัมน์ "' + k + '" — ตรวจก่อนรัน');
+  });
+
+  const cur = {};
+  readTable_('CONFIG').forEach(function(r) {
+    if (String(r.section || '').toUpperCase() === 'SETTINGS') cur[String(r.key).trim()] = true;
+  });
+
+  let added = 0;
+  rows.forEach(function(row) {
+    if (cur[row[0]]) return;
+    appendObj_('CONFIG', {
+      key: row[0], value: row[1], labelTh: row[2], labelEn: row[3],
+      note: row[4], section: 'SETTINGS'
+    });
+    added++;
+  });
+  const msg = 'เพิ่มค่าใหม่ ' + added + ' รายการ · มีอยู่แล้ว ' + (rows.length - added) + ' รายการ';
+  Logger.log(msg);
+  return msg;
+}
+
+/** เวลาที่สำรองข้อมูลล่าสุด (ใช้เป็นเงื่อนไขบังคับก่อนเขียนย้อนหลัง) */
+function feeBackupAt_() {
+  const v = PropertiesService.getScriptProperties().getProperty('FEE_BACKUP_AT');
+  return Number(v) || 0;
+}
+
+/** สำรองแท็บเทรดก่อนแก้ย้อนหลัง (สร้างชีตใหม่ชื่อ BAK_...) */
+function backupTradeSheets_() {
+  const ssc   = ss_();
+  const stamp = Utilities.formatDate(new Date(), TZ, 'yyyyMMdd_HHmmss');
+  const made  = [];
+  ['TRADES', 'THAI_TRADES'].forEach(function(name) {
+    const src = ssc.getSheetByName(name);
+    if (!src) return;
+    const cp = src.copyTo(ssc);
+    cp.setName('BAK_' + name + '_' + stamp);
+    made.push(cp.getName());
+  });
+  if (!made.length) throw new Error('ไม่พบแท็บ TRADES / THAI_TRADES — ยังไม่ได้สำรอง');
+  PropertiesService.getScriptProperties().setProperty('FEE_BACKUP_AT', String(Date.now()));
+  const msg = 'สำรองแล้ว: ' + made.join(', ');
+  Logger.log(msg);
+  return msg;
+}
+
+/** คำนวณค่าธรรมเนียมใหม่ทั้งตาราง — dryRun = true คือดูผลก่อน ไม่เขียนชีต */
+function recalcAllFees_(dryRun) {
+  const apply = (dryRun === false);
+
+  /* บังคับสำรองข้อมูลก่อนเขียนทับ — กันพลาดลบประวัติ */
+  if (apply) {
+    const at    = feeBackupAt_();
+    const ageHr = at ? (Date.now() - at) / 3600000 : Infinity;
+    if (!(ageHr >= 0 && ageHr <= 24)) {
+      throw new Error('ยังไม่ได้สำรองข้อมูล — กรุณารัน backupTradeSheets_() ก่อน (ต้องสำรองภายใน 24 ชม.)');
+    }
+  }
+
+  ensureFeeColumns_('TRADES');
+  ensureFeeColumns_('THAI_TRADES');
+
+  const rules = feeRules_();
+  const ssc   = ss_();
+  const tasks = [];
+
+  ['TRADES', 'THAI_TRADES'].forEach(function(name) {
+    const sh = ssc.getSheetByName(name);
+    if (!sh || sh.getLastRow() < 2) return;
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]
+                   .map(function(h) { return String(h).trim(); });
+    tasks.push({
+      sheet: name,
+      head:  head,
+      rows:  sh.getRange(2, 1, sh.getLastRow() - 1, head.length).getValues()
+    });
+  });
+
+  /* เรียงตามเวลาจริง เพื่อแจกสิทธิ์เทรดฟรีไม้แรกของเดือนได้ถูกต้อง */
+  const flat = [];
+  tasks.forEach(function(t) {
+    const iDate = t.head.indexOf('date'), iSide = t.head.indexOf('side'), iId = t.head.indexOf('id');
+    t.rows.forEach(function(row, ri) {
+      const side = String(row[iSide] || '').toUpperCase().trim();
+      if (side === 'W-BUY' || side === 'W-SELL') return;
+      const d       = row[iDate];
+      const dateStr = (d instanceof Date)
+        ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd')
+        : String(d || '').trim().slice(0, 10);
+      flat.push({ sheet: t.sheet, task: t, rowIndex: ri, side: side,
+                  date: dateStr, id: String(row[iId] || '') });
+    });
+  });
+  flat.sort(function(a, b) {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    if (a.sheet !== b.sheet) return a.sheet < b.sheet ? -1 : 1;
+    return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+  });
+
+  const usedMonth = {};
+  const summary   = { TRADES: { rows: 0, feeOld: 0, feeNew: 0, free: 0 },
+                      THAI_TRADES: { rows: 0, feeOld: 0, feeNew: 0, free: 0 } };
+  const samples   = [];
+
+  /* รอบที่ 0: เก็บหลักฐานไม้ฟรีจากข้อมูลเดิม (แถวที่ค่าธรรมเนียมเป็น 0 อยู่แล้ว
+     เช่น ไม้ที่ Dime ยกเว้นค่าคอมจริง) เพื่อไม่ให้การคำนวณใหม่ไปย้ายสิทธิ์ฟรีไปไม้ที่ไม่ใช่ */
+  const presetFree  = {};
+  const presetMonth = {};
+  const pickSet     = {};
+  const pickMonth   = {};
+  const picks       = rules.freeTradePicks || [];
+
+  flat.forEach(function(item) {
+    const t   = item.task;
+    const row = t.rows[item.rowIndex];
+    const i   = function(k) { return t.head.indexOf(k); };
+    const oldFee = Number(row[i('totalFee')]) || 0;
+    const gross  = (Number(row[i('shares')]) || 0) * (Number(row[i('price')]) || 0);
+    const isUS = (item.sheet !== 'THAI_TRADES');
+    const isSellSide = (item.side === 'SELL' || item.side === 'W-SELL');
+    if (oldFee === 0 && gross > 0 && !(isUS && isSellSide)) {
+      presetFree[item.sheet + '|' + item.rowIndex] = true;
+      const mk0 = monthKeyOf_(item.date);
+      presetMonth[mk0] = (presetMonth[mk0] || 0) + 1;
+    }
+    /* ไม้ที่ผู้ใช้ระบุเองใน CONFIG freeTradePicks */
+    if (picks.indexOf(String(item.id)) > -1) {
+      pickSet[item.sheet + '|' + item.rowIndex] = true;
+      const mk1 = monthKeyOf_(item.date);
+      pickMonth[mk1] = (pickMonth[mk1] || 0) + 1;
+    }
+  });
+
+  flat.forEach(function(item) {
+    const t   = item.task;
+    const row = t.rows[item.rowIndex];
+    const i = function(k) { return t.head.indexOf(k); };
+    const oldFee = Number(row[i('totalFee')]) || 0;
+
+    const mk       = monthKeyOf_(item.date);
+    const isPreset = !!presetFree[item.sheet + '|' + item.rowIndex];
+    const isPick   = !!pickSet[item.sheet + '|' + item.rowIndex];
+    const isUS2   = (item.sheet !== 'THAI_TRADES');
+    const isSell2 = (item.side === 'SELL' || item.side === 'W-SELL');
+    const free    = (!(isUS2 && isSell2)) && (isPick || isPreset || ((rules.freePerMonth > 0)
+                   && isWithinFreebieWindow_(item.date, rules)
+                   && (presetMonth[mk] || 0) === 0
+                   && (pickMonth[mk] || 0) === 0
+                   && (usedMonth[mk] || 0) < rules.freePerMonth));
+
+    const base = { shares: Number(row[i('shares')]) || 0,
+                   price:  Number(row[i('price')])  || 0,
+                   side:   item.side, date: item.date };
+    const f = (item.sheet === 'THAI_TRADES')
+      ? calcThaiFeeCore_(base, free, rules, isPick)
+      : calcFeeCore_(Object.assign(base, { fxRate: Number(row[i('fxRate')]) || 0 }), free, rules, isPick);
+
+    if (f.freeSlotUsed) usedMonth[mk] = (usedMonth[mk] || 0) + 1;
+
+    const s = summary[item.sheet];
+    s.rows++; s.feeOld += oldFee; s.feeNew += f.totalFee;
+    if (f.isFreeTrade) s.free++;
+
+    const next = row.slice();
+    const put = function(k, v) { const idx = t.head.indexOf(k); if (idx > -1) next[idx] = v; };
+
+    if (item.sheet === 'THAI_TRADES') {
+      put('commission', f.commission);
+      put('clearingFee', f.clearingFee);
+      put('setFee', f.setFee);
+      put('tsdFee', f.tsdFee);
+      put('regulatoryFee', f.regFee);
+      put('vat', f.vat);
+      put('totalFee', f.totalFee);
+      put('netTHB', f.netTHB);
+    } else {
+      put('commission', f.commission);
+      put('vat', f.vat);
+      put('secFee', f.secFee);
+      put('tafFee', f.tafFee);
+      put('totalFee', f.totalFee);
+      put('netUSD', f.netUSD);
+      put('fxRate', f.fxRate);
+      /* แถวเก่าที่ไม่มี fxRate ให้คง netTHB เดิมไว้ ไม่คำนวณทับ */
+      if (Number(row[i('fxRate')]) > 0) put('netTHB', f.netTHB);
+    }
+    put('isFreeTrade', f.isFreeTrade ? 'TRUE' : 'FALSE');
+    put('feeRule', f.feeRule);
+
+    t.rows[item.rowIndex] = next;
+
+    if (samples.length < 15 && Math.abs(oldFee - f.totalFee) >= 0.01) {
+      samples.push({ sheet: item.sheet, id: item.id, date: item.date, side: item.side,
+                     feeOld: oldFee, feeNew: f.totalFee, rule: f.feeRule });
+    }
+  });
+
+  const report = {
+    mode:        apply ? 'APPLIED' : 'DRY-RUN (ยังไม่เขียนชีต)',
+    totalFeeOld: r2_(summary.TRADES.feeOld + summary.THAI_TRADES.feeOld),
+    totalFeeNew: r2_(summary.TRADES.feeNew + summary.THAI_TRADES.feeNew),
+    TRADES:      summary.TRADES,
+    THAI_TRADES: summary.THAI_TRADES,
+    rates:       { usBuy: rules.usBuyRate, usSell: rules.usSellRate,
+                   thBuy: rules.thBuyRate, thSell: rules.thSellRate,
+                   clubLevel: rules.clubLevel, freeBuyDates: rules.freeBuyDates.length,
+                   freePerMonth: rules.freePerMonth,
+                   freebieMaxUSD: rules.freebieMaxUSD, freebieMaxTHB: rules.freebieMaxTHB },
+    backupAt:    apply ? Utilities.formatDate(new Date(feeBackupAt_()), TZ, 'yyyy-MM-dd HH:mm:ss') : '',
+    preservedFree: Object.keys(presetFree).length,
+    picksApplied:  Object.keys(pickSet).length,
+    picksMissing:  picks.filter(function(id) {
+                     return !flat.some(function(it) { return String(it.id) === String(id); });
+                   }),
+    samples:     samples
+  };
+
+  if (apply) {
+    tasks.forEach(function(t) {
+      ssc.getSheetByName(t.sheet).getRange(2, 1, t.rows.length, t.head.length).setValues(t.rows);
+    });
+  }
+
+  Logger.log(JSON.stringify(report));
+  return report;
+}
+
+/* ══════════════════════════════════════════════════════════════
+ *  ตัวช่วยสำหรับรันจากหน้า Editor — Apps Script UI ส่ง argument ไม่ได้
+ *  ใช้ 2 ฟังก์ชันนี้แทน แล้วอ่านผลในแท็บ FEE_CHECK
+ * ══════════════════════════════════════════════════════════════ */
+
+/** ดูผลก่อนแก้ (ไม่เขียนชีตเทรด) แล้วเขียนสรุปลงแท็บ FEE_CHECK */
+function previewFeeRecalc() {
+  return feeReportToSheet_(recalcAllFees_(true));
+}
+
+/** เขียนค่าธรรมเนียมใหม่จริง — ต้องรัน backupTradeSheets() ก่อน */
+function applyFeeRecalc() {
+  return feeReportToSheet_(recalcAllFees_(false));
+}
+
+/* ── ชื่อสำหรับเลือกใน dropdown ของ Editor (ห้ามลงท้ายด้วย _) ── */
+
+/** สำรองแท็บ TRADES / THAI_TRADES ก่อนแก้ข้อมูล */
+function backupTradeSheets() {
+  return backupTradeSheets_();
+}
+
+/** เติมค่าเริ่มต้นค่าธรรมเนียม Dime ลงแท็บ CONFIG */
+function seedFeeSettings() {
+  return seedFeeSettingsV952_();
+}
+
+/** แปลง report ของ recalcAllFees_ เป็นตารางในแท็บ FEE_CHECK */
+function feeReportToSheet_(report) {
+  const ssc = ss_();
+  let sh = ssc.getSheetByName('FEE_CHECK');
+  if (!sh) sh = ssc.insertSheet('FEE_CHECK');
+
+  const rows = [['หัวข้อ', 'ค่า']];
+  rows.push(['mode',            report.mode]);
+  rows.push(['totalFeeOld',     report.totalFeeOld]);
+  rows.push(['totalFeeNew',     report.totalFeeNew]);
+  rows.push(['ผลต่าง',           r2_((report.totalFeeNew || 0) - (report.totalFeeOld || 0))]);
+  rows.push(['preservedFree',   report.preservedFree]);
+  rows.push(['picksApplied',    report.picksApplied === undefined ? '' : report.picksApplied]);
+  rows.push(['picksMissing',    (report.picksMissing && report.picksMissing.length)
+                                  ? report.picksMissing.join(', ') : '(ไม่มี)']);
+  rows.push(['backupAt',        report.backupAt || '(dry-run ไม่ต้องใช้)']);
+
+  ['TRADES', 'THAI_TRADES'].forEach(function(k) {
+    const s = report[k] || {};
+    ['rows', 'feeOld', 'feeNew', 'free'].forEach(function(f) {
+      rows.push([k + '.' + f, r2_(s[f] || 0)]);
+    });
+  });
+
+  Object.keys(report.rates || {}).forEach(function(k) {
+    const v = report.rates[k];
+    rows.push(['rates.' + k, Array.isArray(v) ? v.join(' / ') : v]);
+  });
+
+  (report.samples || []).forEach(function(s, i) {
+    rows.push(['sample ' + (i + 1),
+      s.sheet + ' · ' + s.id + ' · ' + s.date + ' · ' + s.side +
+      ' · fee ' + s.feeOld + ' -> ' + s.feeNew + ' (' + s.rule + ')']);
+  });
+
+  sh.clear();
+  sh.getRange(1, 1, rows.length, 2).setValues(rows);
+  sh.getRange(1, 1, 1, 2).setFontWeight('bold')
+    .setBackground('#1A1F26').setFontColor('#E6EDF3');
+  sh.setColumnWidth(1, 220);
+  sh.setColumnWidth(2, 520);
+  sh.setFrozenRows(1);
+
+  const msg = 'เขียนผลลงแท็บ FEE_CHECK แล้ว — mode: ' + report.mode;
+  Logger.log(msg);
+  return msg;
+}
