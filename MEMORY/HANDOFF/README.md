@@ -9,8 +9,16 @@
 
 | คำสั่ง | ทำอะไร | ใช้เมื่อ |
 |---|---|---|
-| `End Topic` | ส่งไม้: เขียน Context Summary + แถว TASK + ไม้ลง `HANDOFF.md` | จบหัวข้อ ก่อนสลับฝั่ง |
+| `End Topic` | ส่งไม้: เขียน Context Summary + แถว TASK · **เขียนไม้เฉพาะ session scope `code` / `trade`** | จบหัวข้อ ก่อนสลับฝั่ง |
 | `SYNC` | รับไม้: อ่าน `HANDOFF.md` + ตรวจ 4 ข้อ + ประกาศงานถัดไป | เปิด Session ใหม่ หรือกลับเข้าหัวข้อเดิม |
+
+> **ขอบเขต (ตัดสิน 2026-12-10):** `Swap` และ `SYNC` ใช้เฉพาะ SS-CODE กับ SS-TRADE
+> session อื่น (KB, OCR, วิเคราะห์) ใช้ `End Topic` ได้ แต่ **ห้ามเขียน `HANDOFF.md`**
+> ตรวจสิทธิ์ด้วย `python DSH-Tools\session-scope\session_scope.py check code`
+> และตรวจไม้ด้วย `python DSH-Tools\site-scan\verify_handoff.py` ก่อนส่ง
+>
+> เหตุการณ์จริง 2026-12-10: SS-OBSIDIAN ทำ `End Session` ตามลำดับเดิม แล้วเขียนไม้ `K01-001` ทับ `T01-004`
+> เพราะกฎเดิมไม่ได้ระบุชั้นของ session — ไม้ถูกกู้คืนและแยกไฟล์ KB แล้ว
 
 เหตุผลที่แยกสองคำ: ผู้เขียนไม้ควรมีคำสั่งเดียวที่ชัดเจน การให้ `SYNC` เขียนด้วยจะเสี่ยงเขียนทับไม้ที่ยังไม่ถูกใช้
 
@@ -22,7 +30,7 @@
 
 | ไฟล์ | บทบาท | ใครเขียน |
 |---|---|---|
-| `MEMORY/HANDOFF/HANDOFF.md` | ไม้ปัจจุบัน (เขียนทับทุกครั้ง) | Session ที่สั่ง `HANDOFF` |
+| `MEMORY/HANDOFF/HANDOFF.md` | ไม้ปัจจุบัน (เขียนทับทุกครั้ง) | Session scope `code` / `trade` เท่านั้น |
 | `MEMORY/HANDOFF/handoff.json` | คู่เครื่องอ่าน | เขียนพร้อมกัน |
 | `MEMORY/HANDOFF/HANDOFF_LOG.md` | ประวัติ 1 บรรทัดต่อครั้ง | ต่อท้ายทุกครั้ง |
 
