@@ -1,0 +1,75 @@
+{
+  "schema": "9au.handoff.v1",
+  "baton_id": "T01-003",
+  "from": "code_01",
+  "to": "code_01",
+  "at": "2026-12-09T13:33:00+07:00",
+  "system_version": "9.7.30",
+  "deployed": true,
+  "headline": [
+    "verdict sizing S2-S4 complete and 9.7.30 deployed",
+    "next is watching advisory reach 3 runs before plans are written",
+    "action=version is trustworthy only from 9.7.30 onward"
+  ],
+  "next_tasks": [
+    { "id": "N1", "task": "watch advisory reach 3 runs (cron 20:15, only rounds with P1)", "check": "alertAgent dry-run sizing.runs / sizing.ready", "gate": "ready = true" },
+    { "id": "N2", "task": "verify first written plans match advisory", "check": "DAY_TRADE TIER/SHARES/STOP/RISK_THB/SIZE_STATUS", "gate": "identical to sizing row" },
+    { "id": "N3", "task": "confirm why DAY_TRADE has zero rows and restore if accidental", "check": "Google Sheets File > Version history", "gate": "cause known" },
+    { "id": "N4", "task": "fix POLICY section 7 TISCO risk 128 to 191", "check": "POLICY/VERDICT_SIZING_2026-12-09.md", "gate": "matches 12750 x 1.5%" }
+  ],
+  "open_questions": [
+    "DAY_TRADE was already empty at 13:23 before the 9.7.30 deploy; deliberate clear or accidental?"
+  ],
+  "recently_closed": [
+    "S2 sizePlan_ pure function plus 7 tests (9.7.27)",
+    "S3 advisory sizing 3 runs without writing plans (9.7.28)",
+    "S4 plan writer with TIER/RISK_THB/SIZE_STATUS (9.7.29)",
+    "action=version hardcode fixed to APP_VERSION (9.7.30)"
+  ],
+  "files_touched": [
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.27.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.28.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.29.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.30.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_V9.7.30_ReleaseNote.md",
+    "CODE-GS/PORTFOLIO_DB/portfolio_db_v9_7_30_release.json",
+    "tools/test_v9727.js",
+    "tools/test_v9728.js",
+    "tools/test_v9729.js",
+    "tools/test_v9730.js",
+    "Context Summary/2026-12-09_Context_Summary_VerdictSizing_S2-S4.md",
+    "Context Summary/INDEX.md",
+    "MEMORY/HANDOFF/ARCHIVE/HANDOFF_T01-002.md"
+  ],
+  "measured": {
+    "api_version": "9.7.30",
+    "api_version_at": "2026-12-09 13:27:12",
+    "ping_version": "9.7.30",
+    "day_trade_columns": 28,
+    "day_trade_rows": 0,
+    "tests_passed": 105,
+    "task_rows_added": 4
+  },
+  "decisions": [
+    "WARN_COUNT means slot-full (adding the plan that reaches 2)",
+    "status priority BLOCKED > WARN_LOT > WARN_COUNT > WARN_EXPOSURE > WARN_TIER > OK",
+    "tier cap floored to whole baht, risk budget rounded to whole baht",
+    "stop defaults TH 1.5 percent, US 4 percent, stored as percent",
+    "plans written only when sizing.ready (3 advisory runs)",
+    "single APP_VERSION constant for the reported version"
+  ],
+  "traps": [
+    "do not spam apply=true to reach 3 runs",
+    "if version still shows 9.7.26 the deployment points at an old version",
+    "rounds without P1 do not increment the counter",
+    "dry-run does not persist the frozen base",
+    "PENDING rows must be filtered from summary and stats",
+    "daily loss caps stay separate: TH 747, US 1733"
+  ],
+  "pickup_checks": [
+    "action=version is 9.7.30 or newer",
+    "files in files_touched exist",
+    "open questions count is 1",
+    "first next task is N1 advisory runs"
+  ]
+}

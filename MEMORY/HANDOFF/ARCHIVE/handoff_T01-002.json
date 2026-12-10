@@ -1,0 +1,68 @@
+{
+  "schema": "9au.handoff.v1",
+  "baton_id": "T01-002",
+  "from": "trade_01",
+  "to": "code_01",
+  "at": "2026-12-09T12:58:00+07:00",
+  "system_version": "9.7.26",
+  "headline": [
+    "verdict sizing policy approved with zero open questions",
+    "start with S2 sizePlan_ pure function plus 7 tests",
+    "never touch grandTotalTHB, keep 2 slots, keep daily caps split by market"
+  ],
+  "next_tasks": [
+    { "id": "S2", "task": "pure function sizePlan_(verdict, price, stop, tier, base) returns tier/shares/value/risk/status", "file": "PORTFOLIO_DB_Code_V9.7.27.gs", "gate": "7 tests pass" },
+    { "id": "S3", "task": "alert agent calls sizePlan_ advisory for 3 runs without writing plans", "file": "alertAgent", "gate": "no phantom plans" },
+    { "id": "S4", "task": "write plans with TIER/SHARES/STOP/RISK_THB/SIZE_STATUS", "file": "addDayTrade plus new columns", "gate": "matches S3" }
+  ],
+  "open_questions": [],
+  "recently_closed": [
+    "8 sizing decisions closed",
+    "two US alert plans cancelled by owner",
+    "swap/end-topic/end-session/sync protocol installed"
+  ],
+  "files_touched": [
+    "POLICY/VERDICT_SIZING_2026-12-09.md",
+    "POLICY/verdict_sizing_2026-12-09.json",
+    "Context Summary/2026-12-09_Context_Summary_VerdictSizing_Handoff.md",
+    "MEMORY/HANDOFF/README.md",
+    "MEMORY/DAYTRADE/STATUS.md",
+    "AGENTS.md"
+  ],
+  "constants": {
+    "thai_base_thb": 37330,
+    "networth_thb": 231099,
+    "tier_a_thb": 13065,
+    "tier_b_thb": 7466,
+    "tier_c_thb": 3733,
+    "exposure_cap_thb": 26131,
+    "max_concurrent": 2,
+    "thai_risk_budget_thb": 280,
+    "us_position_cap_thb": 23110,
+    "us_risk_budget_thb": 1733,
+    "daily_cap_th_thb": 747,
+    "daily_cap_us_thb": 1733
+  },
+  "tests": [
+    "T1 raise tier on strong confirmation",
+    "T2 lower tier on weak volume",
+    "T3 block on HS_P3",
+    "T4 lot exemption for DELTA",
+    "T5 warn on second concurrent A",
+    "T6 block US buy when wallet empty",
+    "T7 base stays frozen intraday"
+  ],
+  "traps": [
+    "weight cap binds before risk budget",
+    "base must be frozen at 08:45",
+    "US buy blocked without sell_usd balance",
+    "daily caps are separate per market",
+    "PENDING rows must be filtered from summary and stats"
+  ],
+  "pickup_checks": [
+    "action=version matches 9.7.26 or newer",
+    "files in files_touched exist",
+    "open questions count is zero",
+    "first next task is S2"
+  ]
+}

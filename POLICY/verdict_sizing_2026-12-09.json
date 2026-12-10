@@ -1,0 +1,122 @@
+{
+  "schema": "9au.verdict_sizing.v1",
+  "date": "2026-12-09",
+  "status": "approved_principles",
+  "human_doc": "POLICY/VERDICT_SIZING_2026-12-09.md",
+  "daily_loss_caps": {
+    "th": { "thb": 747, "base": "2% of thai base 37330" },
+    "us": { "thb": 1733, "base": "0.75% of networth 231099" },
+    "rule": "a market stops when its own cap is hit; the other market continues"
+  },
+  "base": {
+    "type": "actual_thai_market_value",
+    "value_thb": 37330,
+    "freeze_at": "08:45",
+    "recalc": "daily"
+  },
+  "sleeve": {
+    "risk_pct_of_base": 0.0075,
+    "risk_budget_thb": 280,
+    "max_concurrent": 2,
+    "max_total_exposure_pct": 0.7,
+    "max_daily_loss_pct": 0.02,
+    "enforce_mode": "warn"
+  },
+  "tiers": [
+    { "id": "A", "source": "HS_P1_confirmed", "cap_pct": 0.35, "cap_thb": 13065, "risk_at_1_5pct": 196 },
+    { "id": "B", "source": "HS_P1_partial_or_HS_P2_confirmed", "cap_pct": 0.2, "cap_thb": 7466, "risk_at_1_5pct": 112 },
+    { "id": "C", "source": "holding_plus_HS_P2", "cap_pct": 0.1, "cap_thb": 3733, "risk_at_1_5pct": 56 },
+    { "id": "W", "source": "HS_P2_unconfirmed", "cap_pct": 0, "cap_thb": 0, "risk_at_1_5pct": 0 },
+    { "id": "X", "source": "HS_P3", "cap_pct": 0, "cap_thb": 0, "risk_at_1_5pct": 0 }
+  ],
+  "tier_adjustment": {
+    "max_steps": 1,
+    "up": ["rr_gte_2_5_and_volume_gte_1_5x", "above_vwap_and_ema9_gt_ema21"],
+    "down": ["rr_lt_2_5_or_volume_lt_1x", "against_daily_ema20"],
+    "floor": "W",
+    "ceiling": "A"
+  },
+  "calculation_order": [
+    "universe_and_hs_verdict",
+    "verdict_to_tier",
+    "technique_adjust_tier",
+    "lot_check_with_exemption",
+    "risk_budget_from_frozen_base",
+    "position_by_risk_and_cap",
+    "round_to_board_lot",
+    "portfolio_checks",
+    "emit_plan_with_size_status"
+  ],
+  "lot_exemption": {
+    "enabled": true,
+    "max_lots": 1,
+    "condition": "one_lot_times_stop_pct_lte_0_01_of_base",
+    "max_per_day": 1,
+    "example": { "ticker": "DELTA", "price": 183, "lot_value": 18300, "risk": 274.5, "limit": 373 }
+  },
+  "us_rules": {
+    "buy_allowed_when": "sell_usd wallet sufficient",
+    "max_position_pct_of_networth": 0.1,
+    "budget_thb": 23110,
+    "risk_base": "networth",
+    "risk_pct": 0.0075,
+    "risk_budget_thb": 1733,
+    "stop_pct_range": [0.03, 0.05],
+    "risk_at_cap_stop4pct": 924,
+    "fractional_shares": true,
+    "sell_commission_pct": 0.15,
+    "counts_toward_concurrent_limit": true
+  },
+  "ranking": {
+    "order_by": "rsi_lowest",
+    "th_vs_us": "same_scoreboard",
+    "side_effect": "US names usually win because RSI swings harder"
+  },
+  "three_slots_analysis": {
+    "with_current_caps": {
+      "exposure_cap_pct": 0.7,
+      "feasible": ["A+B+C 65.0%", "B+B+B 60.0%", "A+A 70.0%"],
+      "infeasible": ["A+A+C 80.0%", "A+A+B 90.0%", "A+A+A 105.0%"],
+      "conclusion": "3rd slot only usable with at most one A, which contradicts RSI-lowest ranking"
+    },
+    "alternative_caps": {
+      "A": 0.25, "B": 0.15, "C": 0.1, "exposure_cap_pct": 0.75,
+      "values": { "A": 9333, "B": 5600, "C": 3733 },
+      "three_A_total": 27998,
+      "risk_per_A_at_1_5pct": 140,
+      "full_risk_3A": 420,
+      "commission_per_full_cycle_thb": 178
+    },
+    "compare": {
+      "two_slots": { "full_risk": 392, "commission_thb": 166 },
+      "three_slots": { "full_risk": 420, "commission_thb": 178 },
+      "note": "exposure cap governs total risk, not slot count"
+    }
+  },
+  "size_status": ["OK", "WARN_TIER", "WARN_LOT", "WARN_EXPOSURE", "WARN_COUNT", "BLOCKED"],
+  "examples": [
+    { "ticker": "BDMS", "price": 21.2, "stop_pct": 0.015, "tier": "A", "shares": 600, "value": 12720, "risk": 191 },
+    { "ticker": "TISCO", "price": 127.5, "stop_pct": 0.015, "tier": "A", "shares": 100, "value": 12750, "risk": 191 },
+    { "ticker": "DELTA", "price": 183, "stop_pct": 0.015, "tier": "A", "shares": 100, "value": 18300, "risk": 275, "status": "WARN_LOT" }
+  ],
+  "tests": [
+    "T1 raise tier on strong confirmation",
+    "T2 lower tier on weak volume",
+    "T3 block on HS_P3",
+    "T4 lot exemption for DELTA",
+    "T5 warn on second concurrent A",
+    "T6 block US buy when wallet empty",
+    "T7 base stays frozen intraday"
+  ],
+  "open": [],
+  "confirmed": {
+    "base_type": "market_value",
+    "lot_exemption": true,
+    "max_concurrent": 2,
+    "us_buy_funding": "sell_usd_wallet_only",
+    "us_risk_base": "networth",
+    "ranking": "rsi_lowest",
+    "th_vs_us": "compete_on_score",
+    "daily_caps": "split per market"
+  }
+}

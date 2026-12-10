@@ -1,77 +1,73 @@
-# HANDOFF — ไม้ปัจจุบัน
+﻿# HANDOFF — ไม้ปัจจุบัน
 
-> จาก: `KB-01` → ไป: `KB-01` (session ถัดไป)
-> ไม้เลขที่: `K01-001` · เขียนเมื่อ: 2026-12-10 07:45 · ระบบ version: 9.7.31 (ไม่เปลี่ยน)
+> จาก: `CODE-01` → ไป: `CODE-01` (session ถัดไป)
+> ไม้เลขที่: `T01-005` · เขียนเมื่อ: 2026-12-10 08:05 · ระบบ version: 9.7.31 (deploy แล้ว)
+> scope: `code` — SYNC ใน session นี้รับเฉพาะไม้ฝั่ง CODE
 > สั่งด้วยคำว่า `SYNC` เพื่อรับไม้ · ไม้ใบนี้ใช้ได้ครั้งเดียว
 > ไม้ก่อนหน้า: `MEMORY/HANDOFF/ARCHIVE/HANDOFF_T01-004.md`
-> เอกสารเต็ม: `Context Summary/2026-12-10_Context_Summary_Obsidian_KB.md`
+> ไม้ฝั่ง KB แยกที่: `MEMORY/HANDOFF/KB/HANDOFF_K01-001.md`
+> เอกสารเต็ม: `Context Summary/2026-12-09_Context_Summary_VerdictSizing_S2-S4.md`
 
 ## 0) อ่าน 3 บรรทัดนี้ก่อน
 
-1. Obsidian KB ครบ 7 สาขา 84 note · link แตก 0 · orphan 0 · ชื่อซ้ำ 0
-2. repo `OBSIDIAN` เป็น private แล้ว · push 91 ไฟล์ · ไม่มี `.mq5`
-3. งาน CODE-01 (N1/N5) ยังเปิดอยู่ — session นี้ไม่ได้ปิดหรือแก้
+1. 9.7.31 deploy แล้วจริง (`?action=version` = 9.7.31) · advisory ยัง 0/3
+2. ไม้ KB `K01-001` แยกออกไปที่ `MEMORY/HANDOFF/KB/` แล้ว — ไฟล์นี้เป็นของ CODE เท่านั้น
+3. วันนี้ 2026-12-10 ตลาดไทยหยุด (วันรัฐธรรมนูญ) → รอบเช้า 08:45 จะไม่ส่งข้อความ
 
 ## 1) งานที่ต้องทำต่อ
 
 | # | งาน | วิธีตรวจ | เกตผ่าน |
 |---|---|---|---|
-| K1 | ตรวจ link/orphan + regen `index.json` เดือนละครั้ง | สคริปต์นับ wikilink เทียบ basename | แตก 0 · orphan 0 |
-| K2 | เพิ่ม thesis รายหุ้นใน KB | note ใน `STOCKS_TH` / `STOCKS_US` | มีเหตุผลซื้อ/ขาย ไม่ใช่ราคา |
-| K3 | Playbook เทรดมือ | note ใน FOREX/Manual_Trade ของ vault | ได้กฎจากเจ้าของระบบก่อน |
-| K4 | เกณฑ์ IPO | `ANALYSIS/IPO.md` | WO-IPO-01 พ้น PLANNED |
-| N1 | เฝ้า advisory 3 รอบ (งานเดิม CODE-01) | `action=alertAgent` ดู `sizing.runs` | `ready = true` |
-| N5 | O29 Telegram แยกรอบ (งานเดิม CODE-01) | ข้อความ 2 รอบ | หัวข้อบอกตลาด · 747/1,733 |
+| N1 | เฝ้า advisory 3 รอบ (รอบที่มี P1 เท่านั้น) | `action=alertAgent` payload `{"apply":false,"withHs":true}` ดู `sizing.runs` / `sizing.ready` | `ready = true` |
+| N2 | ตรวจแผนที่เขียนจริงครั้งแรก เทียบ digest advisory | DAY_TRADE: `TIER` · `SHARES` · `STOP` · `RISK_THB` · `SIZE_STATUS` | ตรงกันทุกช่อง |
+| N5 | O29 Telegram แยกรอบ — โค้ด 9.7.31 deploy แล้ว | ข้อความรอบ 20:15 วันนี้ | หัวข้อบอกตลาด · 747/1,733 · HS scan |
+
+N4 (POLICY TISCO 128→191) ปิดแล้ว 2026-12-10 · O31 (R_MULTIPLE เว้นว่าง) บันทึกใน BACKLOG แล้ว
 
 ## 2) ค่าคงที่ที่วัดได้ ณ วันเขียนไม้
 
 | ค่า | ตัวเลข |
 |---|---|
-| Vault note | 84 |
-| Link แตก / orphan / ชื่อซ้ำ | 0 / 0 / 0 |
-| ไฟล์บน git | 91 |
-| Commit สุดท้าย | 46a425f (vault repo) |
-| Remote | `github.com/Au1uzv8/OBSIDIAN` (private) |
-| local = remote | ตรงกัน |
-| EA ที่ซิงก์รายงานล่าสุด | 10 จาก 12 (BTC รอรายงาน · SILVER_TREND legacy) |
-| BE version | 9.7.31 (ไม่แตะ) |
+| `action=version` | 9.7.31 (2026-12-10 00:32:16) |
+| `action=ping` | 9.7.31 (00:32:18) |
+| DAY_TRADE | 4 แผน RECORDED · 28 คอลัมน์ |
+| HS_SCAN 09/12 | 2 แถว · QQQ P2 · TSLA P2 · ไม่มี P1 |
+| advisory | 0/3 (`sizing = null`) |
+| ชุดทดสอบ | 141 เคส (29 + 25 + 39 + 13 + 35) |
+| git HEAD 9AU-PORTFOLIO | `30ef5ac` (docs เท่านั้น — ไฟล์ .gs ยัง untracked) |
+| ไม้ KB | `MEMORY/HANDOFF/KB/HANDOFF_K01-001.md` แยกแล้ว |
 
 ## 3) กติกาที่ตัดสินแล้ว (ห้ามแก้โดยไม่ถาม)
 
 | # | เรื่อง | คำตอบ |
 |---|---|---|
-| 1 | ที่เก็บ vault | นอก repo เว็บ · git repo แยก |
-| 2 | ขอบเขต vault | Full MD · ไม่ผูกกับหน้าเว็บ |
-| 3 | ชื่อ hub | `<BRANCH>_INDEX` |
-| 4 | ตัวเลข EA | ยึดรายงานล่าสุด + ระบุ period |
-| 5 | Backtest note | append-only |
-| 6 | `.mq5` | ไม่ขึ้น remote |
-| 7 | NDAQ | อยู่กลุ่ม Compound |
-| 8 | เนื้อหา | เก็บกฎ/สูตร/เหตุผล ไม่เก็บราคา |
+| 1 | `WARN_COUNT` | นับ "เต็มโควตา" |
+| 2 | ลำดับ status | BLOCKED → WARN_LOT → WARN_COUNT → WARN_EXPOSURE → WARN_TIER → OK |
+| 3 | เพดาน Tier | ปัดลงเป็นบาท · risk budget ปัดเป็นบาท |
+| 4 | stop | ไทย 1.5% · สหรัฐ 4% |
+| 5 | เขียนแผนเมื่อ | `sizing.ready` = advisory ครบ 3 รอบ |
+| 6 | version | `APP_VERSION` ที่เดียว |
+| 7 | Telegram | แยกรอบไทย 08:45 / สหรัฐ 20:15 · HS scan ทั้งสองรอบ |
+| 8 | SYNC | ใช้เฉพาะ CODE↔TRADE · ไม้แยกตาม scope (2026-12-10) |
+| 9 | R_MULTIPLE | เว้นว่างจนมีสูตร R (O31) |
 
 ## 4) กับดัก
 
-| กับดัก | ทางเลี่ยง |
+| กับดัก | รายละเอียด |
 |---|---|
-| ชื่อไฟล์ซ้ำทำให้ link กำกวม | ตั้งชื่อ hub/doc ให้ unique ก่อนสร้าง |
-| Git HTTPS บนเครื่องนี้ใช้ schannel ไม่ได้ | repo ตั้ง `http.sslBackend=openssl` |
-| repo เริ่มเป็น public | เปลี่ยน private ก่อน push ทุกครั้ง |
-| Period รายงานต่างกัน 9–31 เดือน | ห้ามเทียบ Net Profit ข้าม EA |
-| ตัวเลขใน POLICY อิงฐาน ณ วันนั้น | ใช้สูตร ไม่ใช่ค่าคงที่ |
+| SYNC ผิด scope | ถ้าไม้ที่อ่านมี `scope` ไม่ใช่ code → หยุด รายงาน ไม่ประกาศรับไม้ |
+| `sheetRows limit` | ตัดแถวท้ายชีต · DAY_TRADE มีแถวว่างต่อท้าย ใช้ limit สูงหรือ `listDayTrade` |
+| `action=dayTrade` | ไม่มีใน route · ใช้ `listDayTrade` / `dayTradeStats` |
+| push ≠ โค้ดขึ้น | commit ที่มีแต่ docs ทำให้เข้าใจผิด · ต้องเช็คว่าไฟล์ .gs ถูก track |
+| รัน apply รัว | สร้างแผนจริงและนับรอบโดยไม่มีการเฝ้า |
+| วันหยุดไทย | รอบเช้าข้ามทั้งรอบ รวม HS scan |
 
-## 5) ไฟล์ที่แตะ
+## 5) ไฟล์ที่แตะรอบนี้
 
-- `Obsidian_Vault/9AU_INDEX.md`
-- `Obsidian_Vault/index.json`
-- `Obsidian_Vault/VAULT_README.md`
-- `Obsidian_Vault/{DASHBOARD,ANALYSIS,CASHFLOW,STOCKS_TH,STOCKS_US,SYSTEM}/`
-- `Obsidian_Vault/FOREX/EA_Trade/` (EA 12 · SRC 12 · Backtest 20)
-- `Obsidian_Vault/.gitignore`
-- `Obsidian_Vault/.obsidian/graph.json`
-- `Context Summary/2026-12-10_Context_Summary_Obsidian_KB.md`
-- `MEMORY/HANDOFF/HANDOFF.md`
-- `MEMORY/HANDOFF/handoff.json`
-- `MEMORY/HANDOFF/HANDOFF_LOG.md`
+- `MEMORY/HANDOFF/HANDOFF.md` · `MEMORY/HANDOFF/handoff.json` · `MEMORY/HANDOFF/HANDOFF_LOG.md`
+- `MEMORY/HANDOFF/KB/HANDOFF_K01-001.md` · `MEMORY/HANDOFF/KB/handoff_K01-001.json`
+- `D:\#DEV_BOT\DSH\AGENTS.md` (§14 — scope ของ SYNC อยู่ที่ workspace root ไม่ใช่ใน repo)
+- `CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.31.gs` (+ release note/json)
 
 ## 6) คำถามที่รอคำตอบ
 
@@ -79,11 +75,11 @@
 
 ## 7) ตรวจรับไม้ 4 ข้อ
 
+- [ ] `?action=version` = 9.7.31 หรือใหม่กว่า
 - [ ] ไฟล์ใน §5 มีอยู่จริง
-- [ ] `Obsidian_Vault` git status สะอาด และ HEAD = 46a425f
-- [ ] จำนวน note = 84 และ link แตก = 0
-- [ ] งานถัดไปข้อแรก = K1 หรือ N1
+- [ ] คำถามค้าง = 0
+- [ ] งานถัดไป = N1 (0/3) · วันนี้ตลาดไทยหยุด รอรอบ 20:15
 
 ---
 
-*ไม้จาก KB-01 · 2026-12-10 07:45*
+*ไม้จาก CODE-01 · 2026-12-10 08:05*

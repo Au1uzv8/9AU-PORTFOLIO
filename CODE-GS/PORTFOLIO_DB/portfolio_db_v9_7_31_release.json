@@ -1,0 +1,44 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.31",
+  "date": "2026-12-10",
+  "based_on": "9.7.30",
+  "file": "PORTFOLIO_DB_Code_V9.7.31.gs",
+  "task": "N5 (O29)",
+  "baton": "T01-004",
+  "added": [
+    { "symbol": "DT_ROUND_CFG_", "kind": "const", "purpose": "AM TH 08:45 / PM US 20:15 plus risk caps" },
+    { "symbol": "dtFmt_", "kind": "function", "pure": true },
+    { "symbol": "dtPlanPnlTHB_", "kind": "function", "pure": true, "purpose": "plan P/L in THB with fx for US" },
+    { "symbol": "dtDigest_", "kind": "function", "pure": true, "purpose": "build round message" }
+  ],
+  "changed": [
+    { "symbol": "dayTradeCron", "change": "picks round by hour, skips market holiday, runs agent with HS scan both rounds, sends dtDigest_ message" },
+    { "symbol": "POLICY/VERDICT_SIZING_2026-12-09.md", "change": "TISCO risk 128 to 191, percent 0.34 to 0.51, footer status" },
+    { "symbol": "POLICY/verdict_sizing_2026-12-09.json", "change": "examples TISCO risk 191" }
+  ],
+  "removed": [
+    "netWorth x 25% x 2% daily risk formula",
+    "single mixed Telegram digest with emoji header"
+  ],
+  "rounds": {
+    "AM": { "market": "TH", "slot": "08:45", "risk_cap": 747, "excludes": ["US P/L"] },
+    "PM": { "market": "US", "slot": "20:15", "risk_cap": 1733, "excludes": ["TH holding ages"] }
+  },
+  "risk_cap_formula": { "TH": "2% of frozen DT_BASE_THB", "US": "0.75% of netWorthTHB" },
+  "tests": {
+    "o29": { "runner": "tools/test_v9731.js", "passed": 35, "failed": 0 },
+    "version": { "runner": "tools/test_v9730.js", "passed": 13, "failed": 0, "note": "now reads APP_VERSION instead of a fixed literal" },
+    "s4": { "runner": "tools/test_v9729.js", "passed": 39, "failed": 0 },
+    "s3": { "runner": "tools/test_v9728.js", "passed": 25, "failed": 0 },
+    "s2": { "runner": "tools/test_v9727.js", "passed": 29, "failed": 0 },
+    "total": 141
+  },
+  "wiring": { "telegram_rounds": true, "hs_scan_both_rounds": true, "deployed": false },
+  "open": [
+    "deploy 9.7.31 and verify action=version",
+    "observe one real 08:45 and one 20:15 message",
+    "R_MULTIPLE stays blank per O31"
+  ]
+}

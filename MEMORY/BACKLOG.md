@@ -52,12 +52,32 @@
 | D29 | P2.2 gate `slip_scan` ตาม DONE/CANCELLED/PARTIAL | DONE=FALSE → PENDING `DONE_NOT_TICKED` · CANCELLED skip · PARTIAL/OVER_FILL flag |
 | D30 | P4 คอลัมน์วัดผล + dayTradeStats | 9.7.15 · PAPER 0 · ALL 2 · maxDD แก้ใน 9.7.16 |
 | D31 | P5 วงเงินเสี่ยง + TELEGRAM_LOG | 9.7.16 · log ทำงาน · maxDD 0.67% ของ sleeve |
+| D32 | แก้ข้อความเป้าสัดส่วน 12/22/66 → 12/25/63 | 9.7.17 · `?action=version` คืน 9.7.17 |
+| D33 | ปิด IREN + สลิป + RECORDED | `T-261208213817-739` · net 67.78 USD (ระบบคิด 67.89) · audit `A-261208213912-243` |
+| D34 | ALERT RULES 2 ชีต + DST อัตโนมัติ + 20 กฎ | 9.7.18 · `ALERTS` 20 กฎ · `ALERT_TARGETS` 16 แถว · log +RULE_ID · DST ทดสอบ 26/26 |
+| D35 | `setTargetPrice` ใช้งานได้แล้ว | FE US/Thai ตั้งเป้าราคาไม่ error · เขียนลง `ALERT_TARGETS` |
+| D36 | แก้ `R-ALLOC` ก้อนเงินสด + เร่ง `alertRules` | 9.7.19 · เงินสด = Group-1 + กระเป๋า (12.8%) · `alertRules` 19.2 → 4.4 วิ |
+| D37 | `slip_scan` dry-run ไม่กินไฟล์ใหม่ | 2026-12-08 · skip state write เมื่อ counts.new > 0 · compile + dry-run ผ่าน |
+| D38 | O21 ค่าคอมขาย US กลับมาคิด 0.15% | 9.7.20 + `usSellCommissionRate=0.0015` · IREN คำนวณใหม่ net 67.78 ตรงสลิป · rotation แก้เป็น 67.78/2,301.88 |
+| D39 | O22 `dayTradeStats` เป็นบาททุกแถว | 9.7.20 · SPCX +381.38 · IREN -730.50 · DELTA -388.50 · maxDD 1,119 (1.94% ของ sleeve) |
+| D40 | SLIP_VALID — ย้ายสลิปที่ปิดงานอัตโนมัติ | `slip_flow.py` + `slip_monitor.py` · ทดสอบกฎย้ายผ่าน 100% · migrate 27 → VALID 21 / ค้าง 6 |
+| D41 | WO-HS-01 HolyShit P1 เข้า Alert Agent | 9.7.22 · กฎ `R-HS` · ตรวจรอบ 20:15 · สร้างแผน BUY PLANNED · ทะเบียน `SCOPE_OF_WORK.md` |
+| D42 | แก้บั๊ก HolyShit เงียบใน Agent | 9.7.23 · `hsBuildSummary_` คืน `{ok, items}` · ตัด `R-TEST` ออกจากเมทริกซ์ · dry-run เห็น `hsScanned 14` |
+| D43 | HS P1 เกณฑ์ปรับได้ + ด่านโมเมนตัม/ส่วนลด + dedupe 7 วัน | 9.7.24 · MOAT≥4 · RSI≤45 · ใต้EMA50 · MACD<Signal · RSI ขึ้น · dd≤-5% · CONFIG `hsMinMoat/hsRsiMax/hsDdMax/hsMomentum` |
+| D44 | HS Scan Log — บันทึก verdict P1–P3 ลงชีต `HS_SCAN` | 9.7.25 · SIGNAL BUY/WATCH_BUY/OVERBOUGHT/DOWNTREND · 1 แถว/หุ้น/วัน · แผน DAY_TRADE เฉพาะ P1 · dd ผ่อนเป็น -3% |
+| D45 | action อ่านอย่างเดียว 3 ตัว | 9.7.26 · `hsScanRows` · `hsPlans` · `sheetRows` (whitelist 14 ชีต) · ไม่มีการเขียนข้อมูล |
 
 ## 2) OPEN
 
 | ID | งาน | รายละเอียด | ต้องยืนยัน |
 |---|---|---|---|
-| O19 | Paper 20 ไม้ก่อนใช้เงินจริง | ทำหลัง Phase-I · แยก MODE=PAPER · ต้องมี expectancy เป็นบวกก่อนใช้เงินจริง | พี่อู |
+| O25 | Alert ที่ Note ไว้ทำทีหลัง | `R-H52` ย้ำ 60 นาทีควรเป็นวันละครั้ง · hysteresis SL · กันวันหยุดตลาด · โหมดปิดเสียงกลางคืน · ดู `POLICY/ALERT_RULES.md` §10 | พี่อู |
+| O26 | ค่าธรรมเนียม Dime ส่วนที่ยังไม่จำลอง | ไม้ฟรีรายเดือน (Dime ให้ทั้งซื้อและขาย 1 ไม้/เดือน) · ค่าธรรมเนียมตลาดขั้นต่ำ 0.01 บนไม้เล็ก · **ห้ามรัน `feeRecalc` apply ก่อนแก้ O26** — dry-run 2026-12-08 ชี้ค่า US เปลี่ยน +8.84 USD จาก 43 แถว | พี่อู |
+| O27 | ภาพที่ไม่ใช่สลิป 5 ใบค้าง INBOX | ปิดแล้ว — พี่อูลบไฟล์เอง 2026-12-08 |
+| O28 | WO-IPO-01 แผนสรรหาหุ้น IPO | ร่างเกณฑ์ 8 ข้อไว้ใน `MEMORY/SCOPE_OF_WORK.md` §2 แล้ว · ยังไม่เขียนโค้ด · รอพี่อูยืนยัน 4 ข้อ (ใช้ครบ 8 หรือ 1–6 · แหล่ง Market Cap · แจ้งเตือนหรือสร้างแผน · วิธีคิด P1–P3) | พี่อู |
+| O29 | Telegram แยกรอบตามตลาด | ยืนยัน 2026-12-10: เช้า 08:45 = ไทย + HS scan · ค่ำ 20:15 = สหรัฐ + HS scan · หัวข้อบอกตลาด · อีกฝั่งแสดงบรรทัดเดียว · ข้ามวันหยุดตามตลาด · วงเงินเสี่ยงไทย 747 / สหรัฐ 1,733 · **โค้ดเสร็จ 9.7.31 รอ deploy + ตรวจข้อความจริง** | Session เทคนิค |
+| O30 | parser อ่านสลิปหน้าราคาตลาด (Market) ไม่ได้ | `7357_0.jpg` (ขาย RKLB @ Market) ให้ date = null → unknown ทั้งที่บันทึกแล้ว · ต้องรับบรรทัด "ใช้ราคาตลาด (Market)" และวันที่จากหน้าล่าง | Session เทคนิค |
+| O31 | R_MULTIPLE เว้นว่าง | ยืนยัน 2026-12-10: แผน DAY_TRADE ไม่กรอก R_MULTIPLE · ปล่อยว่างจนมีสูตร R ที่รับรอง · ผลข้างเคียง: `dayTradeStats` จะได้ avgR/expectancy = 0 จนกว่าจะกรอกตอนปิดไม้ | Session เทคนิค |
 
 ## 3) CLOSED (ปิดด้วยการตัดสินใจ)
 
@@ -82,6 +102,7 @@
 | X3 | ส่งสรุป P1–P3 เข้า Telegram | ยังไม่เคยมี P1–P3 · คงพฤติกรรมเดิม |
 | X4 | ทดสอบ dewarp ภาพเอียง | ผู้ใช้ไม่เคยถ่ายรูปสลิป |
 | X5 | ทดสอบตัวเลขไทย ๐–๙ | Dime แสดงเลขอารบิกทั้งหมด |
+| X6 | Paper 20 ไม้ (O19) | **ยกเลิกถาวร 2026-12-08 ตามคำสั่งพี่อู** · ไม่ทำ paper ก่อนใช้เงินจริง · ห้ามรื้อกลับโดยไม่ถาม |
 
 ---
 
