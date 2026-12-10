@@ -14,8 +14,8 @@
 
 > **ขอบเขต (ตัดสิน 2026-12-10):** `Swap` และ `SYNC` ใช้เฉพาะ SS-CODE กับ SS-TRADE
 > session อื่น (KB, OCR, วิเคราะห์) ใช้ `End Topic` ได้ แต่ **ห้ามเขียน `HANDOFF.md`**
-> ตรวจสิทธิ์ด้วย `python DSH-Tools\session-scope\session_scope.py check code`
-> และตรวจไม้ด้วย `python DSH-Tools\site-scan\verify_handoff.py` ก่อนส่ง
+> ตรวจสิทธิ์ด้วย `python tools\session_scope.py check code`
+> และตรวจไม้ด้วย `python tools\verify_handoff.py` (ก่อนเขียนใช้ `--pre`) ก่อนส่ง
 >
 > เหตุการณ์จริง 2026-12-10: SS-OBSIDIAN ทำ `End Session` ตามลำดับเดิม แล้วเขียนไม้ `K01-001` ทับ `T01-004`
 > เพราะกฎเดิมไม่ได้ระบุชั้นของ session — ไม้ถูกกู้คืนและแยกไฟล์ KB แล้ว
