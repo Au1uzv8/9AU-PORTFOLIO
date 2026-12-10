@@ -1,4 +1,4 @@
-// Local harness for v9.7.31 (O29): split Telegram rounds by market.
+﻿// Local harness for v9.7.31 (O29): split Telegram rounds by market.
 const fs = require('fs');
 const path = process.argv[2] ||
   'D:\\#DEV_BOT\\DSH\\9AU-PORTFOLIO\\CODE-GS\\PORTFOLIO_DB\\PORTFOLIO_DB_Code_V9.7.31.gs';
@@ -72,7 +72,8 @@ const noBase = D.dtDigest_(Object.assign({}, CTX, { round: 'AM', baseTH: 0 }));
 check('ไม่มีฐาน → fallback 747', noBase.indexOf('วงเงินเสี่ยงไทยวันนี้: 747') > -1);
 const noNw = D.dtDigest_(Object.assign({}, CTX, { round: 'PM', summary: {} }));
 check('ไม่มี netWorth → fallback 1,733', noNw.indexOf('วงเงินเสี่ยงสหรัฐวันนี้: 1,733') > -1);
-check('APP_VERSION = 9.7.31', D.APP_VERSION === '9.7.31', D.APP_VERSION);
+const vNum = String(D.APP_VERSION).split('.').map(Number);
+check('APP_VERSION ≥ 9.7.31', vNum[0] > 9 || (vNum[0] === 9 && (vNum[1] > 7 || (vNum[1] === 7 && vNum[2] >= 31))), D.APP_VERSION);
 
 // ── P/L แปลง USD เป็นบาท ───────────────────────────────────
 const pnl = D.dtPlanPnlTHB_({ MARKET: 'US', SHARES: 5, ENTRY: 100, EXIT: 110 }, 33.81);

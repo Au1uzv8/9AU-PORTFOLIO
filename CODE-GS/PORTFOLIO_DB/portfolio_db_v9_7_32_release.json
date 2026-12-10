@@ -1,0 +1,34 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.32",
+  "date": "2026-12-10",
+  "based_on": "9.7.31",
+  "file": "PORTFOLIO_DB_Code_V9.7.32.gs",
+  "type": "fix",
+  "issue": "Telegram alert fired on Thai market holiday 2026-12-10 09:34 for BKK:TISCO",
+  "root_cause": "marketOpenAt_ checked weekday and time only, never the holiday calendars",
+  "added": [
+    { "symbol": "marketOpenOn_", "kind": "function", "pure": true, "purpose": "weekday + holiday + time window" }
+  ],
+  "changed": [
+    { "symbol": "marketOpenAt_", "change": "delegates to marketOpenOn_ with holiday check" },
+    { "symbol": "checkPortfolioAlerts_", "change": "skips when both markets are closed" }
+  ],
+  "affected_paths": ["price targets alerts", "holding auto alerts", "watchlist proximity", "portfolio rules guard"],
+  "holidays_source": ["TH_HOLIDAYS", "US_HOLIDAYS"],
+  "tests": {
+    "holiday_gate": { "runner": "tools/test_v9732.js", "passed": 15, "failed": 0 },
+    "regression": { "passed": 141, "failed": 0 },
+    "total": 156
+  },
+  "post_deploy": {
+    "2026_12_10_th": "closed (Constitution Day) - no Thai alerts",
+    "2026_12_10_us": "open at 20:15 BKK",
+    "2026_12_11": "normal Friday"
+  },
+  "open": [
+    "deploy 9.7.32 and verify action=version",
+    "US early close days are not enforced yet"
+  ]
+}
