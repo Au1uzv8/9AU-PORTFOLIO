@@ -1,4 +1,4 @@
-// Local harness for v9.7.33: US early-close days are half trading days, not full holidays.
+﻿// Local harness for v9.7.33: US early-close days are half trading days, not full holidays.
 const fs = require('fs');
 const path = process.argv[2] ||
   'D:\\#DEV_BOT\\DSH\\9AU-PORTFOLIO\\CODE-GS\\PORTFOLIO_DB\\PORTFOLIO_DB_Code_V9.7.33.gs';
@@ -51,7 +51,8 @@ check('ขยายหน้าต่าง 400 นาที → ถูกตั
 const longWinNoEarly = E.usNotifyWindowCalc_(false, 400, false);
 check('ไม่มี early close → ไม่ตัด', longWinNoEarly.endAbsMin === 1690, longWinNoEarly.endAbsMin);
 
-check('APP_VERSION = 9.7.33', E.APP_VERSION === '9.7.33', E.APP_VERSION);
+const v33 = String(E.APP_VERSION).split('.').map(Number);
+check('APP_VERSION ≥ 9.7.33', v33[0] > 9 || (v33[0] === 9 && (v33[1] > 7 || (v33[1] === 7 && v33[2] >= 33))), E.APP_VERSION);
 
 console.log('\n' + pass + ' passed · ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

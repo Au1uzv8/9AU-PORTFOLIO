@@ -1,0 +1,36 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.34",
+  "date": "2026-12-10",
+  "based_on": "9.7.33",
+  "file": "PORTFOLIO_DB_Code_V9.7.34.gs",
+  "tasks": ["C1", "C2", "C3", "B4"],
+  "changed": [
+    { "symbol": "SIZE_CFG_.maxPlans", "from": 2, "to": 3 },
+    { "symbol": "runAlertAgent_", "change": "opts.send === false skips direct Telegram send" },
+    { "symbol": "dayTradeCron", "change": "calls agent with send:false, merges digests, single send" },
+    { "symbol": "dayTradeCron holiday branch", "change": "runs HS scan before returning holiday skip" },
+    { "symbol": "alertDiagnostics_", "change": "reports APP_VERSION instead of hardcoded 9.7.18" }
+  ],
+  "added": [
+    { "symbol": "mergeAgentDigest_", "kind": "function", "pure": true, "purpose": "merge and cap at 4000 chars" }
+  ],
+  "policy": {
+    "slots": 3,
+    "max_concurrent_updated": ["POLICY/VERDICT_SIZING_2026-12-09.md section 1/3/9", "verdict_sizing_2026-12-09.json max_concurrent"]
+  },
+  "tests": {
+    "v9734": { "runner": "tools/test_v9734.js", "passed": 16, "failed": 0 },
+    "s2": { "runner": "tools/test_v9727.js", "passed": 30, "failed": 0, "note": "T5 updated for 3 slots" },
+    "s3": { "passed": 25 }, "s4": { "passed": 39 }, "version": { "passed": 13 },
+    "o29": { "passed": 35 }, "holiday": { "passed": 15 }, "early_close": { "passed": 19 },
+    "total": 192
+  },
+  "known_effects": {
+    "single_message": "one Telegram message per round",
+    "holiday": "HS_SCAN still written, no round digest",
+    "exposure": "70% cap still binds; A+A+C is blocked"
+  },
+  "open": ["deploy 9.7.34 and verify action=version", "O25 R-H52 once per day next"]
+}

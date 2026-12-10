@@ -1,4 +1,4 @@
-{
+﻿{
   "schema": "9au.verdict_sizing.v1",
   "date": "2026-12-09",
   "status": "approved_principles",
@@ -17,7 +17,7 @@
   "sleeve": {
     "risk_pct_of_base": 0.0075,
     "risk_budget_thb": 280,
-    "max_concurrent": 2,
+    "max_concurrent": 3,
     "max_total_exposure_pct": 0.7,
     "max_daily_loss_pct": 0.02,
     "enforce_mode": "warn"
@@ -112,7 +112,7 @@
   "confirmed": {
     "base_type": "market_value",
     "lot_exemption": true,
-    "max_concurrent": 2,
+    "max_concurrent": 3,
     "us_buy_funding": "sell_usd_wallet_only",
     "us_risk_base": "networth",
     "ranking": "rsi_lowest",
