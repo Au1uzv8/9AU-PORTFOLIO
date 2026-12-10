@@ -1,0 +1,38 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.28",
+  "date": "2026-12-09",
+  "based_on": "9.7.27",
+  "file": "PORTFOLIO_DB_Code_V9.7.28.gs",
+  "task": "S3",
+  "baton": "T01-002",
+  "policy": "POLICY/VERDICT_SIZING_2026-12-09.md",
+  "added": [
+    { "symbol": "SIZE_ADV_LIMIT_", "kind": "const", "value": 3 },
+    { "symbol": "sizeAdvBump_", "kind": "function", "pure": false, "purpose": "advisory run counter" },
+    { "symbol": "sizeAdvStore_", "kind": "function", "purpose": "Script Properties store for SIZE_ADV_RUNS" },
+    { "symbol": "sizeAdvisoryBuild_", "kind": "function", "pure": true, "purpose": "advisory sizing rows" }
+  ],
+  "changed": [
+    { "symbol": "runAlertAgent_", "change": "returns sizing field, computes summary for dry-run when P1 exists, appends advisory digest block" }
+  ],
+  "advisory": {
+    "block_markers": ["S3-ADVISORY-BEGIN", "S3-ADVISORY-END"],
+    "forbidden_calls": ["agentPlan_", "addDayTrade_", "appendRow", "setValues", "appendObj_"],
+    "counter_key": "SIZE_ADV_RUNS",
+    "limit": 3,
+    "bumps_when": "apply=true AND withHs=true AND hsItems.length > 0",
+    "ready_field": "sizing.ready"
+  },
+  "sizing_output": ["ticker", "market", "price", "stopPct", "tier", "shares", "value", "risk", "status", "reason"],
+  "stop_defaults": { "TH": 1.5, "US": 4.0 },
+  "tests": {
+    "runner": "tools/test_v9728.js",
+    "passed": 25,
+    "failed": 0,
+    "regression": { "runner": "tools/test_v9727.js", "on": "9.7.28", "passed": 29, "failed": 0 }
+  },
+  "wiring": { "alert_agent": true, "add_day_trade": false, "deployed": false },
+  "next": "S4 write TIER/SHARES/STOP/RISK_THB/SIZE_STATUS to DAY_TRADE"
+}

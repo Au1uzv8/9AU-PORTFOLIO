@@ -1,0 +1,49 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.29",
+  "date": "2026-12-09",
+  "based_on": "9.7.28",
+  "file": "PORTFOLIO_DB_Code_V9.7.29.gs",
+  "task": "S4",
+  "baton": "T01-002",
+  "policy": "POLICY/VERDICT_SIZING_2026-12-09.md",
+  "added": [
+    { "symbol": "dayTradeRec_", "kind": "function", "pure": true, "purpose": "build DAY_TRADE record without writing" },
+    { "symbol": "sizePlanRow_", "kind": "function", "pure": true, "purpose": "map sizing result to plan fields" }
+  ],
+  "changed": [
+    { "symbol": "DAYTRADE_COLS", "change": "25 to 28 columns, appends TIER, RISK_THB, SIZE_STATUS" },
+    { "symbol": "addDayTrade_", "change": "uses dayTradeRec_, accepts tier/riskTHB/sizeStatus" },
+    { "symbol": "updateDayTrade_", "change": "accepts tier/riskTHB/sizeStatus" },
+    { "symbol": "agentPlan_", "change": "10th arg extra merges tier/riskTHB/sizeStatus/amountTHB/stop" },
+    { "symbol": "runAlertAgent_", "change": "HS P1 BUY plans come from sizing rows when sizing.ready; removed held-shares path" }
+  ],
+  "day_trade_columns": {
+    "count": 28,
+    "appended": ["TIER", "RISK_THB", "SIZE_STATUS"],
+    "existing_used": ["SHARES", "STOP", "PRICE_REF", "AMOUNT_THB"]
+  },
+  "writer_rules": [
+    "skip status BLOCKED",
+    "respect SIZE_CFG_.maxPlans (2 concurrent)",
+    "single lot exemption per day",
+    "7-day dedupe via agentPlan_",
+    "write only when sizing.ready (advisory runs >= 3)"
+  ],
+  "tests": {
+    "s4": { "runner": "tools/test_v9729.js", "passed": 39, "failed": 0 },
+    "s3": { "runner": "tools/test_v9728.js", "on": "9.7.29", "passed": 25, "failed": 0 },
+    "s2": { "runner": "tools/test_v9727.js", "on": "9.7.29", "passed": 29, "failed": 0 }
+  },
+  "gate_s3_match": {
+    "fixture": "DELTA 183 THB tier A base 37330",
+    "expected": { "SHARES": 100, "STOP": 1.5, "TIER": "A", "RISK_THB": 275, "SIZE_STATUS": "WARN_LOT", "AMOUNT_THB": 18300 },
+    "actual": "match"
+  },
+  "wiring": { "alert_agent": true, "add_day_trade": true, "deployed": false },
+  "open": [
+    "deploy to Apps Script and verify action=version 9.7.29",
+    "POLICY section 7 TISCO risk 128 vs formula 191"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.30",
+  "date": "2026-12-09",
+  "based_on": "9.7.29",
+  "file": "PORTFOLIO_DB_Code_V9.7.30.gs",
+  "type": "fix",
+  "issue": "action=version and action=ping hardcoded '9.7.26', so deployed version could not be verified",
+  "added": [{ "symbol": "APP_VERSION", "kind": "const", "value": "9.7.30", "purpose": "single source of reported version" }],
+  "changed": [
+    { "symbol": "route_ ping", "change": "uses APP_VERSION" },
+    { "symbol": "route_ version", "change": "uses APP_VERSION" }
+  ],
+  "deploy_evidence": {
+    "checked_action": "alertAgent",
+    "payload": { "apply": false, "withHs": true },
+    "result": "response contains sizing field, proving 9.7.28+ code is live",
+    "version_before_fix": "9.7.26"
+  },
+  "tests": {
+    "v9730": { "runner": "tools/test_v9730.js", "passed": 12, "failed": 0 },
+    "s4": { "runner": "tools/test_v9729.js", "passed": 39, "failed": 0 },
+    "s3": { "runner": "tools/test_v9728.js", "passed": 25, "failed": 0 },
+    "s2": { "runner": "tools/test_v9727.js", "passed": 29, "failed": 0 }
+  },
+  "rule": "bump APP_VERSION and header together; never hardcode version strings elsewhere",
+  "pending": "owner redeploy and confirm action=version returns 9.7.30"
+}

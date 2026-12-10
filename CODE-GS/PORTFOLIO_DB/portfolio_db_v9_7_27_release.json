@@ -1,0 +1,52 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.27",
+  "date": "2026-12-09",
+  "based_on": "9.7.26",
+  "file": "PORTFOLIO_DB_Code_V9.7.27.gs",
+  "task": "S2",
+  "baton": "T01-002",
+  "policy": "POLICY/VERDICT_SIZING_2026-12-09.md",
+  "added": [
+    { "symbol": "SIZE_CFG_", "kind": "const", "purpose": "sizing constants" },
+    { "symbol": "sizePlan_", "kind": "function", "pure": true, "purpose": "verdict to shares/value/risk/status" },
+    { "symbol": "sizeTierFromVerdict_", "kind": "function", "pure": true },
+    { "symbol": "sizeTechDelta_", "kind": "function", "pure": true },
+    { "symbol": "sizeShiftTier_", "kind": "function", "pure": true },
+    { "symbol": "dtBaseResolve_", "kind": "function", "pure": true, "purpose": "freeze thai base once per day" },
+    { "symbol": "dtBaseToday_", "kind": "function", "pure": false, "purpose": "Properties-backed base freeze" }
+  ],
+  "signature": "sizePlan_(verdict, price, stop, tier, base, opts)",
+  "returns": ["market", "verdict", "price", "stopPct", "base", "baseTier", "tier", "tierCap", "riskBudget", "shares", "value", "risk", "status", "statuses", "flags", "reason", "exposureUsed", "slotsAfter"],
+  "constants": {
+    "tier_pct": { "A": 35, "B": 20, "C": 10 },
+    "risk_pct": { "TH": 0.75, "US": 0.75 },
+    "exposure_pct": 70,
+    "max_plans": 2,
+    "us_cap_pct": 10,
+    "lot_size": 100,
+    "lot_exempt_risk_pct": 1.0,
+    "daily_cap_pct": { "TH": 2.0, "US": 0.75 }
+  },
+  "status_values": ["OK", "WARN_TIER", "WARN_LOT", "WARN_EXPOSURE", "WARN_COUNT", "BLOCKED"],
+  "tests": {
+    "runner": "tools/test_v9727.js",
+    "passed": 29,
+    "failed": 0,
+    "cases": [
+      { "id": "T1", "expect": "A", "got": "A" },
+      { "id": "T2", "expect": "B", "got": "B" },
+      { "id": "T3", "expect": "BLOCKED", "got": "BLOCKED" },
+      { "id": "T4", "expect": "WARN_LOT 100 shares 18300 risk 275", "got": "WARN_LOT 100 18300 275" },
+      { "id": "T5", "expect": "WARN_COUNT", "got": "WARN_COUNT" },
+      { "id": "T6", "expect": "BLOCKED", "got": "BLOCKED" },
+      { "id": "T7", "expect": "base stays 37330", "got": "37330" }
+    ]
+  },
+  "wiring": { "alert_agent": false, "add_day_trade": false, "deployed": false },
+  "doc_issues": [
+    { "where": "POLICY §7", "issue": "TISCO risk shows 128 but 12750 x 1.5% = 191.25", "status": "open" }
+  ],
+  "checks": { "node_syntax": "pass", "version_header": "9.7.27" }
+}

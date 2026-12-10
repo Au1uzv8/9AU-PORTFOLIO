@@ -23,7 +23,7 @@ import re
 import sys
 
 try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stdout.reconfigure(encoding="utf-8-sig", errors="replace")
 except Exception:
     pass
 
@@ -37,7 +37,7 @@ def load_session_scope() -> dict:
     rec = {}
     if SCOPE_REG.exists():
         try:
-            data = json.loads(SCOPE_REG.read_text(encoding="utf-8"))
+            data = json.loads(SCOPE_REG.read_text(encoding="utf-8-sig"))
             rec = (data.get("sessions") or {}).get(sid, {})
         except Exception:
             rec = {}
@@ -95,7 +95,7 @@ def main() -> int:
     ok = False
     detail = str(handoff)
     try:
-        data = json.loads(handoff.read_text(encoding="utf-8"))
+        data = json.loads(handoff.read_text(encoding="utf-8-sig"))
         ok = bool(str(data.get("baton_id", "")).strip())
         detail = "baton_id=" + str(data.get("baton_id", ""))
     except Exception as exc:
@@ -137,12 +137,12 @@ def main() -> int:
     # 6
     in_log = False
     try:
-        in_log = baton in log.read_text(encoding="utf-8")
+        in_log = baton in log.read_text(encoding="utf-8-sig")
     except Exception:
         pass
     in_md = False
     try:
-        in_md = baton in md.read_text(encoding="utf-8")
+        in_md = baton in md.read_text(encoding="utf-8-sig")
     except Exception:
         pass
     check("6 log + HANDOFF.md อ้างไม้เดียวกัน", in_log and in_md,
