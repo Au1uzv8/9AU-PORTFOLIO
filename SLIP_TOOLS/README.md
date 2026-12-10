@@ -1,30 +1,50 @@
 # SLIP_TOOLS — ระบบอ่านสลิป Dime บน PC
 
-> ทำงานคู่กับ `SLIP_INBOX\` (โฟลเดอร์วางสลิป แบน ไม่มีโฟลเดอร์ย่อย)
+> ทำงานคู่กับ 2 โฟลเดอร์
+> `SLIP_INBOX\` = กล่องรับของใหม่ (วางแล้วต้องมีของ) · แบน ไม่มีโฟลเดอร์ย่อย
+> `SLIP_VALID\` = คลังสลิปที่ปิดงานแล้ว (ระบบย้ายให้เอง)
 > OCR: OpenThai 2.2 OCR Text (OpenVINO) · วัดแล้ว 2.57 วิ/ภาพ · ฟิลด์การเงิน 229/229
+
+## 0) กฎการย้ายไฟล์ (สำคัญ)
+
+สลิปจะถูกย้าย `SLIP_INBOX` → `SLIP_VALID` เมื่อ **เขียนลงชีตครบ + ไม่มีรายการรออนุมัติเหลือ**
+สลิปที่ถูกยกเลิกทั้งใบ / อ่านไม่ชัด / ไม่ใช่สลิป ให้ค้างใน `SLIP_INBOX` เพื่อให้เห็นว่ายังไม่ผ่าน
+
+| สถานะใน `.slip_state.json` | ความหมาย | อยู่ในโฟลเดอร์ |
+|---|---|---|
+| `SEEN` | dry-run ยังไม่เขียนชีต | INBOX |
+| `APPLIED` | เขียนชีตแล้ว รออนุมัติ | INBOX |
+| `APPLIED_DUP` | รายการมีอยู่แล้ว (สลิปซ้ำ) | INBOX → ย้ายได้ |
+| `REJECTED` | ไม่ผ่านเกณฑ์ | INBOX (คงไว้) |
+| `MOVED` | ย้ายเข้า SLIP_VALID แล้ว | VALID |
+
+**ข้อยกเว้น (คำสั่งพี่อู 2026-12-10):** สลิปที่เป็นการ์ดสรุปคำสั่งหรือ OCR แยกเป็นรายการไม่ได้ แต่พี่อูยืนยันรายละเอียดและบันทึกไม้ด้วยมือแล้ว → ย้ายเข้า `SLIP_VALID` พร้อมหมายเหตุ "บันทึกด้วยมือจากคำสั่งขาย" และตั้ง `status = MOVED` ใน `.slip_state.json` · **ห้ามทิ้งไฟล์ค้างใน INBOX**
 
 ## 1) วงจรการทำงาน
 
 ```
-วางไฟล์ .jpg ใน SLIP_INBOX
-   → "ตรวจสลิป"   slip_scan.py --apply
-        OCR → parse (ซื้อ/ขาย/ปันผล/ภาษี/ค่าธรรมเนียม)
-        เทียบของเดิม 3 ชั้น (hash ไฟล์ / หลักฐานตัวเลข / ชื่อ ticker)
-        เขียนเฉพาะรายการใหม่ + reviewStatus = PENDING
+วางไฟล์ .jpg/.png ใน SLIP_INBOX
+   → "เฝ้าของใหม่" slip_monitor.py            (ไม่ OCR ของเก่า)
+   → "ตรวจสลิป"    slip_scan.py --apply
+        OCR → parse → เทียบของเดิม 3 ชั้น → เขียนเฉพาะรายการใหม่ + reviewStatus = PENDING
    → "ปิดงานตรวจ"  slip_review.py --approve-all
-        ล้างธงเป็น OK + สร้าง cashflow rotation (ขายเข้า/ซื้อออกจากกระเป๋า)
+        ล้างธงเป็น OK + สร้าง cashflow rotation + ย้ายไฟล์ที่ปิดครบเข้า SLIP_VALID อัตโนมัติ
 ```
 
 ## 2) คำสั่ง
 
 | คำสั่ง | ทำอะไร |
 |---|---|
+| `python slip_monitor.py` | สรุปสั้น: ไฟล์ใหม่ · รออนุมัติ · ของค้าง · จำนวนใน VALID |
+| `python slip_monitor.py --finalize` | ย้ายไฟล์ที่เข้าเกณฑ์เข้า SLIP_VALID |
+| `python slip_flow.py --status` | ดูการจำแนกไฟล์ใน INBOX ทุกใบ |
+| `python slip_flow.py --finalize` | ย้ายไฟล์ที่เข้าเกณฑ์ (ไม่เรียก API) |
 | `python slip_scan.py` | ตรวจว่ามีไฟล์ใหม่อะไร อ่านได้กี่รายการ (ไม่เขียนชีต) |
 | `python slip_scan.py --apply` | เขียนรายการใหม่ลงชีตพร้อมธง PENDING |
 | `python slip_scan.py --recheck` | ประมวลผลซ้ำทุกไฟล์ ไม่สนทะเบียนเดิม |
 | `python slip_review.py` | ดูรายการค้าง + แผนที่จะทำ |
-| `python slip_review.py --approve-all` | ยืนยันทั้งหมด (ล้างธง + rotation) |
-| `python slip_review.py --approve <id>` | ยืนยันรายการเดียว |
+| `python slip_review.py --approve-all` | ยืนยันทั้งหมด (ล้างธง + rotation + ย้ายไฟล์) |
+| `python slip_review.py --approve <id>` | ยืนยันรายการเดียว (ย้ายเมื่อค้างเป็น 0) |
 | `python slip_review.py --reject <id>` | ลบรายการที่ผิด |
 
 ## 3) กฎการกันซ้ำ

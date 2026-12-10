@@ -1,13 +1,34 @@
 {
   "tool": "slip-tools",
-  "version": "1.0",
-  "date": "2026-12-06",
-  "works_with": {"be": "PORTFOLIO_DB V9.7.0", "ocr": "OpenThai2.2-OCR-Text-20261127 + OpenVINO"},
+  "version": "1.1",
+  "date": "2026-12-08",
+  "works_with": {"be": "PORTFOLIO_DB V9.7.20", "ocr": "OpenThai2.2-OCR-Text-20261127 + OpenVINO"},
   "folders": {
-    "inbox": "9AU-PORTFOLIO/SLIP_INBOX (flat, no subfolders)",
+    "inbox": "9AU-PORTFOLIO/SLIP_INBOX (flat, no subfolders) — of new or failed slips only",
+    "valid": "9AU-PORTFOLIO/SLIP_VALID (flat) — closed slips, moved by the tool",
     "tools": "9AU-PORTFOLIO/SLIP_TOOLS"
   },
+  "lifecycle": {
+    "rule": "move INBOX -> VALID only after every row is written AND no pending review remains",
+    "cancelled_only": "stay in INBOX",
+    "duplicate": "counts as passed (record already exists) -> movable",
+    "no_rows": "stay in INBOX",
+    "rejected_or_unknown": "stay in INBOX",
+  "manual_recorded": "order-summary slip or OCR cannot parse rows, owner confirms details and trade is recorded by hand -> move to SLIP_VALID with note 'บันทึกด้วยมือจากคำสั่งขาย' and status MOVED; never leave files in INBOX (owner rule 2026-12-10)",
+    "move_trigger": "slip_review approve (auto) or slip_flow/monitor --finalize",
+    "status": {
+      "SEEN": "dry-run only, not written",
+      "APPLIED": "written to sheet, awaiting approval",
+      "APPLIED_DUP": "record already existed (duplicate slip)",
+      "REJECTED": "failed gate, kept in INBOX",
+      "MOVED": "moved to SLIP_VALID"
+    }
+  },
   "commands": {
+    "monitor": "python slip_monitor.py",
+    "monitor_finalize": "python slip_monitor.py --finalize",
+    "flow_status": "python slip_flow.py --status",
+    "flow_finalize": "python slip_flow.py --finalize",
     "scan_dry": "python slip_scan.py",
     "scan_apply": "python slip_scan.py --apply",
     "scan_recheck": "python slip_scan.py --recheck",
@@ -38,9 +59,21 @@
     "scan_log": "slip_scan.log",
     "audit": "review_log.jsonl"
   },
+  "safety": {
+    "never_delete": true,
+    "move_only": true,
+    "name_collision": "append __2 before extension",
+    "dry_run_registers_new_files": false
+  },
   "known_limits": [
     "rows cut off at screen edge are reported as unknown, never written",
-    "non-slip images report NO_ROWS",
+    "non-slip images report NO_ROWS and stay in INBOX",
     "sell fees are logged, not recorded"
-  ]
+  ],
+  "migration_20261208": {
+    "inbox_before": 27,
+    "moved_to_valid": 21,
+    "kept_in_inbox": 6,
+    "kept_reasons": {"no_rows": 5, "rejected_or_unknown": 1}
+  }
 }
