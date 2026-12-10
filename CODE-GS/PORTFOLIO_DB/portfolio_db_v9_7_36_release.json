@@ -53,8 +53,18 @@
       "RR skips BKK: tickers (US only)",
       "RR pair is atomic: created + 2 <= max",
       "blocked message includes the deviation in points",
-      "new action realtimeClear"
-    ]
+      "new action realtimeClear",
+      "RR capacity guard moved after candidate filtering"
+    ],
+    "data_state": {
+      "watchlist_rows": 18,
+      "realtime_cleared": ["BKK:DELTA"],
+      "realtime_added": ["BKK:WHA"],
+      "seeded_targets": "buy = low52*1.05, sell = high52*0.95",
+      "dry_run_us": { "rr": ["SPCX"], "plans": 2 },
+      "dry_run_th": { "state": "HOLD", "deviation_pts": 8.99, "nearest": "BKK:ADVANC 3.38%" },
+      "day_trade_plans": 5
+    }
   },
   "fe_push": {
     "commit": "7deddd2",

@@ -1178,17 +1178,17 @@ function rebalancePlan_(opts) {
     const rr = rrMap_();
     Object.keys(held).forEach(function(t) {
       if (t.indexOf('BKK:') === 0) return;            /* RR ฝั่งสหรัฐเท่านั้น */
+      const h = rr[t], px = Number(priceMap[t]) || 0, sh = held[t];
+      if (!h || !(px > 0) || !(sh > 0)) return;
+      if (!(h.sell > 0) || !(h.rebuy > 0)) return;
+      if (px < h.sell) return;
+      if (h.rebuy > h.sell * 0.95) return;
       if (ctx.created.length + 2 > ctx.max) {         /* คู่ขาย+ซื้อต้องเข้าด้วยกันเสมอ */
         if (out.blocked.indexOf('RR คิวเต็ม (เพดาน ' + ctx.max + ' แผน/รอบ)') === -1) {
           out.blocked.push('RR คิวเต็ม (เพดาน ' + ctx.max + ' แผน/รอบ)');
         }
         return;
       }
-      const h = rr[t], px = Number(priceMap[t]) || 0, sh = held[t];
-      if (!h || !(px > 0) || !(sh > 0)) return;
-      if (!(h.sell > 0) || !(h.rebuy > 0)) return;
-      if (px < h.sell) return;
-      if (h.rebuy > h.sell * 0.95) return;
       const proceeds = sh * px;
       const buySh    = r4_(proceeds / h.rebuy);
       const madeSell = makePlan(t, 'EXIT', r4_(sh), r2_(px), 'RR',
