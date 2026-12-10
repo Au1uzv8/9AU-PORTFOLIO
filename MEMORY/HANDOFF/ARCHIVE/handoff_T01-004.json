@@ -1,0 +1,70 @@
+{
+  "schema": "9au.handoff.v1",
+  "baton_id": "T01-004",
+  "from": "code_01",
+  "to": "code_01",
+  "at": "2026-12-10T00:17:00+07:00",
+  "system_version": "9.7.30",
+  "deployed": true,
+  "headline": [
+    "9.7.30 live, advisory counter still 0 of 3 because 09/12 produced only P2",
+    "DAY_TRADE was never empty: 4 RECORDED plans present, earlier alarm was a read error",
+    "new work O29 from TRADE: split Telegram rounds by market"
+  ],
+  "next_tasks": [
+    { "id": "N1", "task": "watch advisory reach 3 runs (cron 20:15, only rounds with P1)", "check": "alertAgent dry-run sizing.runs / sizing.ready", "gate": "ready = true" },
+    { "id": "N2", "task": "verify first written plans match advisory", "check": "DAY_TRADE TIER/SHARES/STOP/RISK_THB/SIZE_STATUS", "gate": "identical to sizing row" },
+    { "id": "N4", "task": "fix POLICY section 7 TISCO risk 128 to 191", "check": "POLICY/VERDICT_SIZING_2026-12-09.md", "gate": "matches 12750 x 1.5%" },
+    { "id": "N5", "task": "O29 split Telegram rounds by market (TH 08:45, US 20:15)", "check": "two Telegram digests", "gate": "heading names market, TH cap 747, US cap 1733, HS scan both rounds" }
+  ],
+  "closed": [
+    { "id": "N3", "reason": "DAY_TRADE was never empty; sheetRows limit 10 sliced trailing blank rows, and action=dayTrade does not exist", "evidence": "listDayTrade returns 4 RECORDED plans: SPCX 07/12, IREN 07/12, BKK:DELTA 07/12, RKLB 09/12" }
+  ],
+  "open_questions": [],
+  "measured": {
+    "api_version": "9.7.30",
+    "api_version_at": "2026-12-10 00:11:50",
+    "day_trade_rows": 4,
+    "day_trade_columns": 28,
+    "hs_scan_2026_12_09": { "rows": 2, "QQQ": "P2", "TSLA": "P2", "p1": 0 },
+    "advisory_runs": 0,
+    "advisory_limit": 3,
+    "sizing_state": "null (no P1 today)",
+    "tests_passed": 105
+  },
+  "decisions": [
+    "WARN_COUNT means slot-full (adding the plan that reaches 2)",
+    "status priority BLOCKED > WARN_LOT > WARN_COUNT > WARN_EXPOSURE > WARN_TIER > OK",
+    "tier cap floored to whole baht, risk budget rounded to whole baht",
+    "stop defaults TH 1.5 percent, US 4 percent, stored as percent",
+    "plans written only when sizing.ready (3 advisory runs)",
+    "single APP_VERSION constant for the reported version",
+    "telegram rounds split by market: TH 08:45, US 20:15, HS scan in both, R_MULTIPLE left blank",
+    "daily loss caps: TH 747, US 1733, never netWorth x 25% x 2%"
+  ],
+  "traps": [
+    "sheetRows limit slices the tail of the sheet, and DAY_TRADE has trailing blank rows",
+    "action=dayTrade is not a route; use listDayTrade or dayTradeStats",
+    "do not spam apply=true to reach 3 runs",
+    "if version still shows 9.7.26 the deployment points at an old version",
+    "rounds without P1 do not increment the counter",
+    "dry-run does not persist the frozen base",
+    "PENDING rows must be filtered from summary and stats",
+    "daily loss caps stay separate: TH 747, US 1733"
+  ],
+  "files_touched": [
+    "MEMORY/HANDOFF/HANDOFF.md",
+    "MEMORY/HANDOFF/handoff.json",
+    "MEMORY/HANDOFF/HANDOFF_LOG.md",
+    "MEMORY/HANDOFF/ARCHIVE/HANDOFF_T01-003.md",
+    "MEMORY/HANDOFF/ARCHIVE/handoff_T01-003.json",
+    "MEMORY/BACKLOG.md",
+    "Context Summary/2026-12-09_Context_Summary_VerdictSizing_S2-S4.md"
+  ],
+  "pickup_checks": [
+    "action=version is 9.7.30 or newer",
+    "files in files_touched exist",
+    "open questions count is zero",
+    "first next task is N1 advisory runs"
+  ]
+}

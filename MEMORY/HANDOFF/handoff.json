@@ -1,0 +1,71 @@
+{
+  "schema": "9au.handoff.v1",
+  "baton_id": "K01-001",
+  "from": "kb_01",
+  "to": "kb_01",
+  "at": "2026-12-10T07:45:00+07:00",
+  "system_version": "9.7.31",
+  "deployed": true,
+  "headline": [
+    "Obsidian KB complete: 7 branches, 84 notes, 0 broken links, 0 orphans",
+    "private repo OBSIDIAN pushed, 91 files, mq5 ignored",
+    "CODE-01 work N1/N5 remains open and untouched by this session"
+  ],
+  "next_tasks": [
+    { "id": "K1", "task": "monthly link/orphan check + regenerate index.json", "check": "wikilink scan vs basename", "gate": "0 broken, 0 orphans" },
+    { "id": "K2", "task": "add per-stock thesis notes", "check": "STOCKS_TH / STOCKS_US", "gate": "reasoning only, no price snapshots" },
+    { "id": "K3", "task": "manual trade playbook", "check": "FOREX/Manual_Trade", "gate": "rules confirmed by owner" },
+    { "id": "K4", "task": "IPO criteria", "check": "ANALYSIS/IPO.md", "gate": "WO-IPO-01 leaves PLANNED" },
+    { "id": "N1", "task": "carry: watch advisory reach 3 runs", "check": "alertAgent sizing.runs", "gate": "ready = true" },
+    { "id": "N5", "task": "carry: O29 split Telegram rounds", "check": "two digests", "gate": "market heading, caps 747 / 1733" }
+  ],
+  "open_questions": [],
+  "measured": {
+    "vault_notes": 84,
+    "broken_links": 0,
+    "orphans": 0,
+    "duplicate_basenames": 0,
+    "git_files": 91,
+    "head_commit": "46a425f",
+    "api_version": "9.7.31",
+    "api_version_at": "2026-12-10 07:46:13",
+    "remote": "github.com/Au1uzv8/OBSIDIAN",
+    "remote_private": true,
+    "local_equals_remote": true,
+    "ea_synced": 10,
+    "ea_pending": ["BTC (no CAP300 report)", "SILVER_TREND (legacy, no file)"]
+  },
+  "decisions": [
+    "vault lives outside the site repo, own private git repo",
+    "branch hubs use BRANCH_INDEX, never duplicate 00_INDEX",
+    "EA numbers follow latest Strategy Tester report with period stated",
+    "backtest notes are append-only timeline",
+    "mq5 copies never pushed, SRC notes point to ForexDoc/EA",
+    "NDAQ classified Compound after EqDD 17.59 percent",
+    "KB stores rules and rationale, not prices or position sizes"
+  ],
+  "traps": [
+    "duplicate basenames make wikilinks ambiguous",
+    "schannel fails on this machine, keep http.sslBackend=openssl",
+    "never push while repo is public",
+    "report periods differ 9 to 31 months, never compare net profit directly",
+    "POLICY numbers are anchored to a base date, use formulas"
+  ],
+  "files_touched": [
+    "Obsidian_Vault/9AU_INDEX.md",
+    "Obsidian_Vault/index.json",
+    "Obsidian_Vault/VAULT_README.md",
+    "Obsidian_Vault/.gitignore",
+    "Obsidian_Vault/.obsidian/graph.json",
+    "Context Summary/2026-12-10_Context_Summary_Obsidian_KB.md",
+    "MEMORY/HANDOFF/HANDOFF.md",
+    "MEMORY/HANDOFF/handoff.json",
+    "MEMORY/HANDOFF/HANDOFF_LOG.md"
+  ],
+  "pickup_checks": [
+    "files in files_touched exist",
+    "Obsidian_Vault git status clean and HEAD is 46a425f",
+    "vault notes count is 84 and broken links are 0",
+    "first next task is K1 or N1"
+  ]
+}

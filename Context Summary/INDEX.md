@@ -33,3 +33,8 @@
 | 2026-12-08 | `2026-12-08_Context_Summary_DayTrade_Tech_Handoff.md` | DayTrade Tech Handoff | active |
 | 2026-12-08 | `2026-12-08_Context_Summary_DayTrade_Tech_PhaseI.md` | DayTrade Tech Phase-I | active |
 | 2026-12-08 | `2026-12-08_Session_Handover.md` | Handover | active |
+| 2026-12-09 | `2026-12-09_Context_Summary_AlertAgent_HolyShit.md` | Alert Agent + HolyShit | active |
+| 2026-12-09 | `2026-12-09_Context_Summary_SlipFlow_MOAT.md` | SlipFlow + MOAT + Scope | active |
+| 2026-12-09 | `2026-12-09_Session_Handover.md` | Handover | active |
+| 2026-12-09 | `2026-12-09_Context_Summary_VerdictSizing_S2-S4.md` | Verdict Sizing S2–S4 | active |
+| 2026-12-10 | `2026-12-10_Context_Summary_Obsidian_KB.md` | Obsidian KB (7 สาขา · 84 note) | active |
