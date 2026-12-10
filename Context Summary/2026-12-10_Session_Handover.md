@@ -1,4 +1,4 @@
-# Session Handover — 2026-12-10
+﻿# Session Handover — 2026-12-10
 
 ## 1) สถานะระบบ ณ วันปิด
 
@@ -7,7 +7,7 @@
 | BE version | 9.7.34 (deploy 10/12 11:17) |
 | `action=version` | 9.7.34 |
 | `alertDiagnostics.version` | 9.7.34 |
-| git HEAD | `bf0676c` |
+| git HEAD | `8b9d3e4` (bf0676c release notes · 8b9d3e4 session docs) |
 | DAY_TRADE | 5 แผน · RECORDED ทั้งหมด |
 | SPCX คงเหลือ | 3.8303 หุ้น |
 | sellUSD | 1,238.65 |
