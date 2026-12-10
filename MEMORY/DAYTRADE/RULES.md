@@ -1,4 +1,4 @@
-# DAY TRADE — RULES
+﻿# DAY TRADE — RULES
 
 ## Phase-I (07/12/2026 – 31/12/2026)
 
@@ -63,4 +63,4 @@ Phase-I บันทึกคะแนนเพื่ออ้างอิง ·
 4. ถ้าตัวเลขไม่ตรงกับแผน → รายงานก่อนบันทึก ห้ามเดา
 
 ที่เก็บคำสั่งคู่เครื่องอ่าน: ชีต `Memory` — `ตรวจสลิป (DAY_TRADE → SLIP_INBOX)`
-5. **ก่อนย้ายไฟล์ออกจาก SLIP_INBOX** ต้องตรวจรายการ DAY_TRADE ที่แก้ไขว่าครบ: `STATUS=RECORDED` · `SHARES` · `ENTRY` · `EXIT` · `AMOUNT_THB` · `DONE_DATE` · `SLIP_FILE` · `NOTE` — ไม่ครบให้เติมก่อน (คำสั่งพี่อู 2026-12-10)
+5. **ก่อนย้ายไฟล์ออกจาก SLIP_INBOX** ต้องตรวจรายการ DAY_TRADE ที่แก้ไขว่าครบ: `STATUS=RECORDED` · `SHARES` · `PRICE_REF` · `ENTRY` · `EXIT` · `AMOUNT_THB` · `DONE_DATE` · `SLIP_FILE` · `SCORE` · `NOTE` (ครบ 10 ฟิลด์) — ไม่ครบให้เติมก่อน (คำสั่งพี่อู 2026-12-10)

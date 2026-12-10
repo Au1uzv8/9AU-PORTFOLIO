@@ -2,7 +2,10 @@
   "tool": "slip-tools",
   "version": "1.1",
   "date": "2026-12-08",
-  "works_with": {"be": "PORTFOLIO_DB V9.7.20", "ocr": "OpenThai2.2-OCR-Text-20261127 + OpenVINO"},
+  "works_with": {
+    "be": "PORTFOLIO_DB V9.7.20",
+    "ocr": "OpenThai2.2-OCR-Text-20261127 + OpenVINO"
+  },
   "folders": {
     "inbox": "9AU-PORTFOLIO/SLIP_INBOX (flat, no subfolders) — of new or failed slips only",
     "valid": "9AU-PORTFOLIO/SLIP_VALID (flat) — closed slips, moved by the tool",
@@ -14,8 +17,8 @@
     "duplicate": "counts as passed (record already exists) -> movable",
     "no_rows": "stay in INBOX",
     "rejected_or_unknown": "stay in INBOX",
-  "manual_recorded": "order-summary slip or OCR cannot parse rows, owner confirms details and trade is recorded by hand -> move to SLIP_VALID with note 'บันทึกด้วยมือจากคำสั่งขาย' and status MOVED; never leave files in INBOX (owner rule 2026-12-10)",
-  "move_gate": "before moving any file out of INBOX, verify the edited DAY_TRADE row is complete: STATUS=RECORDED, SHARES, ENTRY, EXIT, AMOUNT_THB, DONE_DATE, SLIP_FILE, NOTE; fill missing fields first (owner rule 2026-12-10)",
+    "manual_recorded": "order-summary slip or OCR cannot parse rows, owner confirms details and trade is recorded by hand -> move to SLIP_VALID with note 'บันทึกด้วยมือจากคำสั่งขาย' and status MOVED; never leave files in INBOX (owner rule 2026-12-10)",
+    "move_gate": "before moving any file out of INBOX, verify the edited DAY_TRADE row is complete: STATUS=RECORDED, SHARES, PRICE_REF, ENTRY, EXIT, AMOUNT_THB, DONE_DATE, SLIP_FILE, SCORE, NOTE (10 fields); fill missing fields first (owner rule 2026-12-10)",
     "move_trigger": "slip_review approve (auto) or slip_flow/monitor --finalize",
     "status": {
       "SEEN": "dry-run only, not written",
@@ -38,7 +41,11 @@
     "review_one": "python slip_review.py --approve <id>",
     "review_reject": "python slip_review.py --reject <id>"
   },
-  "review_status": {"\"\"": "manual or approved", "PENDING": "from slip, awaiting review", "OK": "reviewed"},
+  "review_status": {
+    "\"\"": "manual or approved",
+    "PENDING": "from slip, awaiting review",
+    "OK": "reviewed"
+  },
   "dedupe": {
     "file": "sha256 in .slip_state.json",
     "trade": "date +/-1 day AND shares within 1e-7",
@@ -48,10 +55,22 @@
   },
   "rotation": {
     "created_on": "approve",
-    "buy": {"wallet": "sell_usd", "type": "out"},
-    "sell": {"wallet": "sell_usd", "type": "in"},
-    "thai_buy": {"wallet": "sell_thb", "type": "out"},
-    "thai_sell": {"wallet": "sell_thb", "type": "in"},
+    "buy": {
+      "wallet": "sell_usd",
+      "type": "out"
+    },
+    "sell": {
+      "wallet": "sell_usd",
+      "type": "in"
+    },
+    "thai_buy": {
+      "wallet": "sell_thb",
+      "type": "out"
+    },
+    "thai_sell": {
+      "wallet": "sell_thb",
+      "type": "in"
+    },
     "skip_if_exists": true
   },
   "outputs": {
@@ -75,6 +94,9 @@
     "inbox_before": 27,
     "moved_to_valid": 21,
     "kept_in_inbox": 6,
-    "kept_reasons": {"no_rows": 5, "rejected_or_unknown": 1}
+    "kept_reasons": {
+      "no_rows": 5,
+      "rejected_or_unknown": 1
+    }
   }
 }
