@@ -1,0 +1,29 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.44",
+  "date": "2026-12-11",
+  "based_on": "9.7.43",
+  "file": "PORTFOLIO_DB_Code_V9.7.44.gs",
+  "tasks": ["ADV-PERSIST"],
+  "problem": {
+    "symptom": "planner skipped BKK:PHAT with 'no ADV20' although BE had computed 238991 at 14:38",
+    "root_cause": "ipoSaveState_ replaced the whole IPO_STATE with the FE payload, dropping adv20 and BE-only tickers"
+  },
+  "changed": [
+    { "symbol": "ipoSaveState_", "change": "merges with the previous state, keeps adv20, keeps tickers the FE did not send" },
+    { "symbol": "ipoScanServer_ merge", "change": "carries adv20 across in every branch" }
+  ],
+  "tests": {
+    "v9744": { "runner": "tools/test_v9744.js", "passed": 11, "failed": 0 },
+    "syntax": "node --check passed"
+  },
+  "post_deploy": [
+    "action=version returns 9.7.44",
+    "action=ipoScanNow restores adv20",
+    "action=ipoState shows PHAT adv20 238991",
+    "previewRound no longer reports missing liquidity",
+    "send a test message before the Thai market closes"
+  ],
+  "open": ["9.7.45 MACD divergence + volume dry-up in BE", "O26 fee engine", "confirm MOAT for 8 Thai names"]
+}
