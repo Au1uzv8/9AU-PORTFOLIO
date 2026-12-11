@@ -1,0 +1,41 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.45",
+  "date": "2026-12-11",
+  "based_on": "9.7.44",
+  "file": "PORTFOLIO_DB_Code_V9.7.45.gs",
+  "tasks": ["CLEANUP-P1"],
+  "scope": "behavior preserving refactor",
+  "changed": [
+    { "symbol": "API_computeSummary_", "change": "removed the duplicate REALTIME sheet read; uses rt.priceMap and rt.stats52" },
+    { "symbol": "checkHoldingAutoAlerts_ fallback", "change": "delegates to readRealtime_" },
+    { "symbol": "checkWatchlistProximity_ fallback", "change": "delegates to readRealtime_" },
+    { "symbol": "getSettings_", "change": "per-execution memo with resetSettingsCache_ on CONFIG writes" },
+    { "symbol": "seedMarketHours / seedFeeSettingsV952_", "change": "share seedConfigRows_" }
+  ],
+  "added": [
+    { "symbol": "SETTINGS_MEMO_ / resetSettingsCache_", "purpose": "single CONFIG read per request" },
+    { "symbol": "seedConfigRows_", "purpose": "shared CONFIG seeding" }
+  ],
+  "metrics": {
+    "lines_before": 6111,
+    "lines_after": 6063,
+    "realtime_readers_before": 3,
+    "realtime_readers_after": 1,
+    "config_reads_per_request_before": 12,
+    "config_reads_per_request_after": 1
+  },
+  "tests": {
+    "v9745": { "runner": "tools/test_v9745.js", "passed": 18, "failed": 0 },
+    "regressions": "v9736, v9740-v9744 pass except their own version pins",
+    "syntax": "node --check passed"
+  },
+  "post_deploy": [
+    "action=version returns 9.7.45",
+    "cronStatus shows a normal 5s run",
+    "systemLog CRON_SLOW (if any) should have a smaller portfolio phase",
+    "summary numbers unchanged"
+  ],
+  "open": ["P2 profiling of API_computeSummary_", "P3 split large functions", "O26 fee engine", "confirm MOAT"]
+}
