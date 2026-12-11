@@ -78,18 +78,27 @@ function buildAndSyncFundamentalsSheet() {
     var item    = holdings[i];
     var raw     = fundMap[item.ticker] || null;
     var prev    = prevMap[String(item.ticker).toUpperCase()] || null;
-    var carried = false;
-    if (!raw && prev && (prev.pe != null || prev.pb != null || prev.eps != null)) {
-      raw = { pe: prev.pe, pb: prev.pb, beta: prev.beta, eps: prev.eps,
-              divYield: prev.divYield, marketCap: prev.marketCap };
+    var carried = false, keepPrevMoat = null, prevType = prev ? String(prev.type || '') : '';
+    var isEtfPrev = prevType.toUpperCase() === 'ETF';
+    var noFund    = !raw || (raw.pe == null && raw.pb == null && raw.eps == null);
+
+    /* v9.7.53 — ETF และแถวที่ดึงค่าไม่ได้: คงค่าเดิมทั้งแถว (MOAT/Type) ไม่เขียนทับ */
+    if (prev && (isEtfPrev || noFund)) {
       carried = true;
+      if (isEtfPrev) {
+        keepPrevMoat = { score: prev.moatScore, level: prev.moatLevel,
+                         passed: String(prev.moatPassed || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean),
+                         missing: String(prev.moatMissing || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean) };
+      } else if (!raw) {
+        raw = { pe: prev.pe, pb: prev.pb, beta: prev.beta, eps: prev.eps,
+                divYield: prev.divYield, marketCap: prev.marketCap };
+      }
     }
-    var sig     = signalMap[item.ticker] || { signal: '', priority: '' };
-    var moat    = calculateMoatScore_(raw);
+    var moat    = keepPrevMoat || calculateMoatScore_(raw);
     var verdict = combinedVerdict_(sig.priority, moat.score);
 
     results.push({
-      market: item.market, group: item.group, ticker: item.ticker,
+      market: item.market, group: item.group, ticker: item.ticker, type: prevType,
       updatedAt: carried ? (prev.updatedAt || syncTime) : syncTime,
       pe:        raw ? raw.pe        : null,
       pb:        raw ? raw.pb        : null,
@@ -321,7 +330,7 @@ function writeFundamentalsSheet_(ss, results) {
   /* v9.7.50 — เรียงให้ตรง FUND_HEADERS 30 คอลัมน์ (เดิม 17 ทำให้ setValues ฟ้อง) */
   var rows  = sorted.map(function(r) {
     return [
-      r.market, r.group, r.ticker, '', r.updatedAt,
+      r.market, r.group, r.ticker, String(r.type || ''), r.updatedAt,
       num(r.pe,2), num(r.peForward,2), num(r.pb,2), num(r.beta,2), num(r.eps,2),
       num(r.divYield,2), bil(r.marketCap),
       '', '', '', '', '',
