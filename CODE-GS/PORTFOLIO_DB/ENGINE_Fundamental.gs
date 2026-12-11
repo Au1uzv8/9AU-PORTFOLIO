@@ -63,18 +63,34 @@ function buildAndSyncFundamentalsSheet() {
   var tickers   = holdings.map(function(h) { return h.ticker; });
   var fundMap   = fetchAllGoogleFinance_(ss, tickers);
 
+  /* v9.7.52 — กันข้อมูลหาย: ถ้า GoogleFinance ไม่คืนค่า ใช้ค่าเดิมในชีตต่อ ไม่เขียนทับด้วย null */
+  var prevMap = {};
+  try {
+    (listFundamentals_().items || []).forEach(function(p) {
+      if (p && p.ticker) prevMap[String(p.ticker).toUpperCase()] = p;
+    });
+  } catch (e) {}
+
   var results  = [];
   var syncTime = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm');  /* v9.7.51 ISO */
 
   for (var i = 0; i < holdings.length; i++) {
     var item    = holdings[i];
     var raw     = fundMap[item.ticker] || null;
+    var prev    = prevMap[String(item.ticker).toUpperCase()] || null;
+    var carried = false;
+    if (!raw && prev && (prev.pe != null || prev.pb != null || prev.eps != null)) {
+      raw = { pe: prev.pe, pb: prev.pb, beta: prev.beta, eps: prev.eps,
+              divYield: prev.divYield, marketCap: prev.marketCap };
+      carried = true;
+    }
     var sig     = signalMap[item.ticker] || { signal: '', priority: '' };
     var moat    = calculateMoatScore_(raw);
     var verdict = combinedVerdict_(sig.priority, moat.score);
 
     results.push({
-      market: item.market, group: item.group, ticker: item.ticker, updatedAt: syncTime,
+      market: item.market, group: item.group, ticker: item.ticker,
+      updatedAt: carried ? (prev.updatedAt || syncTime) : syncTime,
       pe:        raw ? raw.pe        : null,
       pb:        raw ? raw.pb        : null,
       beta:      raw ? raw.beta      : null,
@@ -87,7 +103,7 @@ function buildAndSyncFundamentalsSheet() {
       signal: sig.signal, priority: sig.priority, verdict: verdict
     });
 
-    var label = raw ? ('MOAT ' + moat.score + '/5 (' + moat.level + ')') : 'N/A';
+    var label = (raw ? ('MOAT ' + moat.score + '/5 (' + moat.level + ')') : 'N/A') + (carried ? ' [carry]' : '');
     Logger.log('[' + (i+1) + '/' + holdings.length + '] ' + item.ticker +
                ' | ' + label + ' | ' + (sig.priority||'Normal') + ' | ' + verdict);
   }
