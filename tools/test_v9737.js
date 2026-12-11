@@ -20,9 +20,8 @@ check('slow threshold 60 วิ', C.CRON_SLOW_MS_ === 60000, C.CRON_SLOW_MS_);
 check('summary gate 15 นาที', C.SUMMARY_MIN_GAP_MS_ === 900000, C.SUMMARY_MIN_GAP_MS_);
 
 // cron guards
-check('ใช้ LockService ใน cron', src.indexOf('LockService.getScriptLock()') > -1);
-check('tryLock ก่อนทำงาน', src.indexOf('lock.tryLock(8000)') > -1);
-check('ปลด lock ใน finally', src.indexOf('lock.releaseLock()') > -1);
+check('มีกลไกกันรอบซ้อน', src.indexOf('lock.tryLock(8000)') > -1 || src.indexOf('cronLeaseAcquire_()') > -1);
+check('ปลดกลไกใน finally', src.indexOf('lock.releaseLock()') > -1 || src.indexOf('cronLeaseRelease_()') > -1);
 check('มี budget guard', src.indexOf('CRON_BUDGET_MS_ - budgetLeft') > -1);
 check('แยกช่วงเป็น phase()', src.indexOf("phase('targets'") > -1 && src.indexOf("phase('portfolio'") > -1);
 check('บันทึก CRON_SLOW', src.indexOf("sysLog_('CRON_SLOW'") > -1);

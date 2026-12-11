@@ -1,0 +1,42 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.38",
+  "date": "2026-12-11",
+  "based_on": "9.7.37",
+  "file": "PORTFOLIO_DB_Code_V9.7.38.gs",
+  "tasks": ["SOFT-LEASE"],
+  "problem": {
+    "symptom": "cronStatus request timed out while version and systemLog responded",
+    "root_cause": "checkPriceAlertsCron held LockService.getScriptLock(); cronStatus -> exitsToday_ -> listDayTrade_ -> ensureDayTradeSheet_ waits on the same script-wide lock",
+    "evidence": {
+      "version": "ok 9.7.37",
+      "systemLog": "empty (expected, no slow run since deploy)",
+      "cronStatus": "timeout 60s"
+    }
+  },
+  "changed": [
+    { "symbol": "checkPriceAlertsCron", "change": "LockService replaced by soft lease, no blocking of other API calls" },
+    { "symbol": "cronLeaseAcquire_ / cronLeaseRelease_ / cronLeaseInfo_", "kind": "function", "purpose": "property-based lease with auto expiry" },
+    { "symbol": "exitsToday_", "change": "reads DAY_TRADE via readTable_ instead of listDayTrade_" },
+    { "symbol": "cronStatus", "change": "adds lease info" }
+  ],
+  "config": {
+    "lease_ttl_ms": "budget 180000 + 60000",
+    "skip_reason": "lease"
+  },
+  "tests": {
+    "v9738": { "runner": "tools/test_v9738.js", "passed": 21, "failed": 0 },
+    "v9731_on_9738": { "passed": 35 }, "v9733_on_9738": { "passed": 19 },
+    "v9736_on_9738": { "passed": 56, "failed": 1, "note": "version pin" },
+    "v9737_on_9738": { "passed": 38, "failed": 1, "note": "version pin" },
+    "syntax": "node --check passed"
+  },
+  "post_deploy": [
+    "run tools/check_system.ps1",
+    "cronStatus returns fast",
+    "cron.lease.active is false when idle",
+    "cron.at advances every 5 minutes"
+  ],
+  "open": ["O26 fee engine", "confirm MOAT for 8 Thai names"]
+}
