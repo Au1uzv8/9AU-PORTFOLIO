@@ -64,7 +64,7 @@ function buildAndSyncFundamentalsSheet() {
   var fundMap   = fetchAllGoogleFinance_(ss, tickers);
 
   var results  = [];
-  var syncTime = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'dd/MM/yyyy HH:mm:ss');
+  var syncTime = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm');  /* v9.7.51 ISO */
 
   for (var i = 0; i < holdings.length; i++) {
     var item    = holdings[i];
@@ -179,7 +179,7 @@ function fetchAllGoogleFinance_(ss, tickers) {
     // P/B = price / bookvalue per share
     var pb       = (price != null && bv != null && bv > 0) ? (price / bv) : null;
     // yieldpct จาก GOOGLEFINANCE เป็น % เช่น 3.5 → decimal 0.035
-    var divYield = (yld != null && yld > 0) ? (yld / 100) : null;
+    var divYield = (yld != null && yld > 0) ? yld : null;
 
     var pe     = n(row[GF_I.pe]);
     var eps    = n(row[GF_I.eps]);
@@ -196,6 +196,12 @@ function fetchAllGoogleFinance_(ss, tickers) {
     else Logger.log('GF: ' + tickers[i] + ' — ✓ price=' + price +
                     ' | pe=' + pe + ' | beta=' + beta + ' | div=' + divYield);
   }
+  var loaded = Object.keys(map).filter(function(k){ return !!map[k]; }).length;
+  try {
+    PropertiesService.getScriptProperties().setProperty("GF_LAST_RUN_AT",
+      Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyy-MM-dd HH:mm") + " | loaded " + loaded + "/" + tickers.length);
+  } catch(e) {}
+  Logger.log("GF: loaded " + loaded + "/" + tickers.length);
   return map;
 }
 
