@@ -18,6 +18,7 @@
  * CONFIG สำหรับ Fundamental
  * ============================================================================ */
 
+var ENGINE_FUND_BUILD = '9.7.53b';  /* v9.7.54 — ป้ายตรวจว่า deploy ถึง */
 var CONFIG_FUND = {
   FUNDAMENTALS_TAB:  'FUNDAMENTALS',
   HELPER_TAB:        '_FUND_HELPER',   // sheet ชั่วคราว ซ่อนจากผู้ใช้
