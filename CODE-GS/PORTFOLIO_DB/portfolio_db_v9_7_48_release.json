@@ -1,0 +1,32 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.48",
+  "date": "2026-12-11",
+  "based_on": "9.7.47",
+  "files": ["PORTFOLIO_DB_Code_V9.7.48.gs", "ENGINE_Signals_Code.gs", "ENGINE_Signals.gs", "ENGINE_Output.gs", "ENGINE_Fundamental.gs"],
+  "tasks": ["48a-MERGE-ENGINE"],
+  "merged_from": "MyAssets_Signals (Signals_Code_V3.0.gs, Signals.gs, Output.gs, Fundamental.gs)",
+  "changed": [
+    { "symbol": "doGet", "change": "engine doGet removed; single doGet in Code.gs" },
+    { "symbol": "route_", "change": "7 engine routes added after requireToken_" },
+    { "symbol": "CONFIG.TELEGRAM_ENABLED", "change": "true -> false" },
+    { "symbol": "sendTelegramAlerts_", "change": "hard gate on TELEGRAM_ENABLED" },
+    { "symbol": "calculateMoatScore_", "change": "delegates to computeFundMoat_ (percent rule)" },
+    { "symbol": "CONFIG_FUND.MOAT_DIV_MIN", "change": "0.01 -> 1 (percent)" },
+    { "symbol": "MyAssets_Analysis.js", "change": "new endpoint + token on every call" }
+  ],
+  "routes": ["signals", "signalsRefresh", "candles", "fundamentals", "fundamentalsSync", "savefundamental", "sendfantong"],
+  "tests": {
+    "v9748": { "runner": "tools/test_v9748.js", "passed": 23, "failed": 0 },
+    "syntax": "node --check passed for 5 .gs files and Analysis.js",
+    "collisions": { "functions": 0, "globals": 0, "doGet": 1 }
+  },
+  "install_steps": [
+    "create 4 files in the PORTFOLIO_DB Apps Script project",
+    "deploy a new version on the existing deployment id",
+    "remove triggers in the old MyAssets_Signals project",
+    "verify version/signals/fundamentals/candles"
+  ],
+  "open": ["48b planner integration", "48c HS single formula + RR Fibo", "install engine triggers in new project"]
+}

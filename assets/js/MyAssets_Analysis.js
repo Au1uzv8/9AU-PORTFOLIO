@@ -1,5 +1,6 @@
 /* MyAssets_Analysis.js — extracted from MyAssets_Analysis.html */
-const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxD5U7trEyVLaVvehHqJPUYtlIeRvXUWQTvw9JEDWWkS1Hs_wrXRaUOVmG8FBHq1QDOaw/exec";
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw_P74pybIzkQ0SSa0RuO8lFgjbgDh5KSerIoL9NcNR1IVAOJ0Jyz3Vb4-khVlsEfNN/exec";
+const currentToken = localStorage.getItem("portfolio_token") || "";
 const SHEET_ID = "1Mt8YLa-O2L1yXjm7CK2HvJ8DA9dpFudrsoc7yo25sX8";
 const SIGNALS_TAB_NAME = "SIGNALS";
 
@@ -203,7 +204,7 @@ function drawSparkline(canvasId, closes, item) {
 }
 
 async function callWebAppApi(queryParams) {
-  const fullUrl = `${WEB_APP_URL}?${queryParams}&_=${Date.now()}`;
+  const fullUrl = `${WEB_APP_URL}?${queryParams}&token=${encodeURIComponent(currentToken)}&_=${Date.now()}`;
   try {
     const res = await fetch(fullUrl);
     if (res.ok) {
@@ -211,7 +212,7 @@ async function callWebAppApi(queryParams) {
       if (json) return { data: json, mode: "fetch" };
     }
   } catch (e) {}
-  const jsonpData = await fetchJsonp(`${WEB_APP_URL}?${queryParams}`);
+  const jsonpData = await fetchJsonp(`${WEB_APP_URL}?${queryParams}&token=${encodeURIComponent(currentToken)}`);
   return { data: jsonpData, mode: "jsonp" };
 }
 
@@ -228,7 +229,9 @@ function fetchJsonp(url) {
     }
 
     window[callbackName] = function(data) { cleanup(); resolve(data); };
-    script.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + callbackName;
+    script.src = url + (url.indexOf("?") >= 0 ? "&" : "?") +
+                 (url.indexOf("token=") >= 0 ? "" : "token=" + encodeURIComponent(currentToken) + "&") +
+                 "callback=" + callbackName;
     script.onerror = () => { cleanup(); reject(new Error("JSONP script load error")); };
     document.body.appendChild(script);
   });
