@@ -1,0 +1,41 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.42",
+  "date": "2026-12-11",
+  "based_on": "9.7.41",
+  "file": "PORTFOLIO_DB_Code_V9.7.42.gs",
+  "tasks": ["IPO-LIQUIDITY-GATE"],
+  "decision": {
+    "rejected": ["fixed share cap (arbitrary, not risk-based)", "daily value cap per IPO (duplicates tier C)"],
+    "chosen": "ADV20 liquidity gate at 5%",
+    "reason": "measurable exit risk; data already present in the fetched candles"
+  },
+  "config": {
+    "adv_window_bars": 20,
+    "max_order_pct_of_adv": 5,
+    "min_valid_ratio": 0.8,
+    "statistic": "median of volume * close"
+  },
+  "added": [
+    { "symbol": "ipoAdv20_", "kind": "function", "purpose": "median traded value over 20 bars" }
+  ],
+  "changed": [
+    { "symbol": "ipoScanServer_", "change": "stores adv20 per ticker and copies it to FE-won items during merge" },
+    { "symbol": "ipoPick", "change": "sizes the order by min(tier C, 5% ADV20); skips when liquidity is missing or below one lot" },
+    { "symbol": "plan note/line", "change": "shows ADV20 and order percentage" }
+  ],
+  "tests": {
+    "v9742": { "runner": "tools/test_v9742.js", "passed": 17, "failed": 0 },
+    "v9736_on_9742": { "passed": 56, "failed": 1, "note": "version pin" },
+    "v9740_on_9742": { "passed": 19, "failed": 1, "note": "version pin" },
+    "v9741_on_9742": { "passed": 20, "failed": 1, "note": "version pin" },
+    "syntax": "node --check passed"
+  },
+  "post_deploy": [
+    "action=ipoScanNow fills adv20",
+    "action=ipoState shows adv20 on every item",
+    "previewRound shows the new PHAT sizing and order/ADV percentage"
+  ],
+  "open": ["O26 fee engine", "confirm MOAT for 8 Thai names", "IPO 6-factor score"]
+}

@@ -20,7 +20,7 @@ check('router installIpoTriggers', src.indexOf("case 'installIpoTriggers'") > -1
 check('trigger 08:15', src.indexOf('.atHour(8).nearMinute(15)') > -1);
 check('trigger 19:45', src.indexOf('.atHour(19).nearMinute(45)') > -1);
 check('ใช้ yahooSymbol_', src.indexOf('yahooSymbol_(t, market)') > -1);
-check('merge เก็บระดับสูงสุด', src.indexOf('if (oldR > newR) return;') > -1);
+check('merge เก็บระดับสูงสุด', src.indexOf('if (oldR > newR)') > -1);
 
 // stubs
 const store = {};
@@ -52,10 +52,11 @@ function grab(name) {
   }
   throw new Error('unbalanced ' + name);
 }
-const fns = ['ipoServerLevel_', 'ipoState_', 'ipoScanServer_'].map(grab).join('\n');
+const fns = ['ipoServerLevel_', 'ipoAdv20_', 'ipoState_', 'ipoScanServer_'].map(grab).join('\n');
 const maxMs = (src.match(/const IPO_STATE_MAX_MS_\s*=\s*([^;]+);/) || [])[1] || '86400000';
+const advWin = (src.match(/const IPO_ADV_WIN_\s*=\s*([^;]+);/) || [])[1] || '20';
 eval('var IPO_SCAN_PEAK_ = ' + C.IPO_SCAN_PEAK_ + ';\nvar IPO_LEVEL_RANK_ = ' + JSON.stringify(C.IPO_LEVEL_RANK_) +
-     ';\nvar IPO_STATE_MAX_MS_ = ' + maxMs + ';\n' +
+     ';\nvar IPO_STATE_MAX_MS_ = ' + maxMs + ';\nvar IPO_ADV_WIN_ = ' + advWin + ';\n' +
      fns + '\n;globalThis.__S = { ipoServerLevel_, ipoState_, ipoScanServer_ };');
 const S = globalThis.__S;
 
