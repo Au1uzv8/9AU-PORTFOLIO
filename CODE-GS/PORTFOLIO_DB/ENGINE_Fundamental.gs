@@ -296,14 +296,16 @@ function writeFundamentalsSheet_(ss, results) {
   });
 
   var width = FUND_HEADERS.length;
+  /* v9.7.50 — เรียงให้ตรง FUND_HEADERS 30 คอลัมน์ (เดิม 17 ทำให้ setValues ฟ้อง) */
   var rows  = sorted.map(function(r) {
     return [
-      r.market, r.group, r.ticker, r.updatedAt,
-      num(r.pe,2), num(r.pb,2), num(r.beta,2), num(r.eps,2),
-      pct(r.divYield), bil(r.marketCap),
-      r.moatScore != null ? r.moatScore : '',
-      r.moatLevel, r.moatPassed, r.moatMissing,
-      r.signal, r.priority, r.verdict
+      r.market, r.group, r.ticker, '', r.updatedAt,
+      num(r.pe,2), num(r.peForward,2), num(r.pb,2), num(r.beta,2), num(r.eps,2),
+      num(r.divYield,2), bil(r.marketCap),
+      '', '', '', '', '',
+      '', '', '', '', '', '',
+      r.moatScore != null ? r.moatScore : '', r.moatLevel, r.moatPassed, r.moatMissing,
+      r.verdict, r.signal, r.priority
     ];
   });
 
@@ -338,7 +340,7 @@ function formatFundamentalsSheet_(sheet, sorted, n, width) {
     'Signal P3 (ไม่มีข้อมูลพื้นฐาน)':'#fce5cd',
     'ไม่มีข้อมูลพื้นฐาน':'#f1f5f9'
   };
-  var moatCol=10, verdictCol=16;  // 0-indexed
+  var moatCol=23, verdictCol=27;  // 0-indexed
 
   var bgs=[], weights=[];
   for (var i=0;i<n;i++) {
