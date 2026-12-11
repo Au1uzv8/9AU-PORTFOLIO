@@ -682,8 +682,9 @@ function pushIpoState() {
   if (!token) return;                    /* ยังไม่ล็อกอิน — ข้าม */
   const items = Object.keys(TK_STATE).map(t => {
     const s = TK_STATE[t] || {};
+    /* v9.7.39 rev2 — ส่ง dd เป็นเปอร์เซ็นต์ (state ในหน้าเว็บยังเป็นเศษส่วน) */
     return { ticker: t, level: s.level || 'NONE',
-             price: Number(s.price) || 0, rsi: Number(s.rsi) || 0, dd: Number(s.dd) || 0 };
+             price: Number(s.price) || 0, rsi: Number(s.rsi) || 0, dd: (Number(s.dd) || 0) * 100 };
   }).filter(x => x.price > 0);
   if (!items.length) return;
 
