@@ -94,6 +94,7 @@ function buildAndSyncFundamentalsSheet() {
                 divYield: prev.divYield, marketCap: prev.marketCap };
       }
     }
+    var sig     = signalMap[item.ticker] || { signal: '', priority: '' };
     var moat    = keepPrevMoat || calculateMoatScore_(raw);
     var verdict = combinedVerdict_(sig.priority, moat.score);
 

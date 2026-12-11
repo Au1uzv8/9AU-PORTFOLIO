@@ -29,6 +29,8 @@ check('moat ใช้ keepPrevMoat ก่อน', body.indexOf('keepPrevMoat || 
 check('ผลลัพธ์มี type', body.indexOf('type: prevType') > -1);
 check('writer ใช้ r.type', fund.indexOf("String(r.type || '')") > -1);
 check('ยังมี carry-forward 9.7.52', body.indexOf('prevMap') > -1);
+check('ไม่ตัดบรรทัด sig หาย', body.indexOf('var sig     = signalMap[item.ticker]') > -1);
+check('verdict ยังคำนวณ', body.indexOf('combinedVerdict_') > -1);
 
 // simulate decision table
 function decide(prev, raw) {
