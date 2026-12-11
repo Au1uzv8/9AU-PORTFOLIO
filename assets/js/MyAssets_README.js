@@ -3,6 +3,63 @@
 const currentToken=localStorage.getItem('portfolio_token')||'';
 if(!currentToken){location.replace('MyAssets.html');}
 
+/* v9.7.37 — สุขภาพระบบ: เรียก API แบบ JSONP (ตามแบบหน้า Thai/US) */
+const BACKEND='https://script.google.com/macros/s/AKfycbw_P74pybIzkQ0SSa0RuO8lFgjbgDh5KSerIoL9NcNR1IVAOJ0Jyz3Vb4-khVlsEfNN/exec';
+function apiCall(action, payload, cb) {
+  const cbName = 'jcb_' + Math.round(1e6 * Math.random());
+  const script = document.createElement('script');
+  let done = false;
+  const timer = setTimeout(() => { if (!done) { done = true; cleanup(); cb({ ok: false, error: 'timeout' }); } }, 20000);
+  window[cbName] = data => { if (!done) { done = true; clearTimeout(timer); cleanup(); cb(data); } };
+  script.onerror = () => { if (!done) { done = true; cleanup(); cb({ ok: false, error: 'network' }); } };
+  const ps = encodeURIComponent(JSON.stringify(payload || {}));
+  script.src = `${BACKEND}?callback=${cbName}&action=${action}&token=${encodeURIComponent(currentToken)}&payload=${ps}&_t=${Date.now()}`;
+  document.body.appendChild(script);
+  function cleanup() { delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
+}
+
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function loadSystemHealth() {
+  const box = document.getElementById('sysHealth');
+  if (!box) return;
+  box.innerHTML = 'กำลังโหลด...';
+  apiCall('cronStatus', {}, st => {
+    if (!st.ok) { box.innerHTML = '<span class="text-rose-400">อ่านสถานะไม่ได้: ' + escHtml(st.error || 'unknown') + '</span>'; return; }
+    const c = (st.data && st.data.cron) || {};
+    const halted = st.data && st.data.halted;
+    const exits = st.data ? st.data.exits_today : 0;
+    const cap = st.data ? st.data.cap : 0;
+    const head = `
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+        <div class="rounded-xl bg-[#161b22] p-3"><div class="text-[10px] text-gray-500">รอบล่าสุด</div>
+          <div class="text-sm font-bold text-white">${escHtml(c.at || '-')}</div></div>
+        <div class="rounded-xl bg-[#161b22] p-3"><div class="text-[10px] text-gray-500">ใช้เวลา</div>
+          <div class="text-sm font-bold ${c.ms > 60000 ? 'text-amber-400' : 'text-emerald-400'}">${c.ms ? Math.round(c.ms / 1000) + ' วิ' : '-'}</div></div>
+        <div class="rounded-xl bg-[#161b22] p-3"><div class="text-[10px] text-gray-500">สถานะ</div>
+          <div class="text-sm font-bold ${c.ok ? 'text-emerald-400' : 'text-rose-400'}">${c.ok ? 'ปกติ' : 'ผิดพลาด'}</div></div>
+        <div class="rounded-xl bg-[#161b22] p-3"><div class="text-[10px] text-gray-500">EXIT วันนี้ / เพดาน</div>
+          <div class="text-sm font-bold ${halted ? 'text-rose-400' : 'text-gray-200'}">${exits} / ${cap}${halted ? ' · หยุด' : ''}</div></div>
+      </div>`;
+    apiCall('systemLog', { limit: 12 }, lg => {
+      const rows = (lg.ok && Array.isArray(lg.data)) ? lg.data : [];
+      const list = rows.length
+        ? rows.map(r => `<div class="flex gap-2 py-1 border-b border-[#21262d]">
+            <span class="text-gray-500 shrink-0">${escHtml(String(r.AT || '').slice(5, 16))}</span>
+            <span class="text-sky-300 shrink-0">${escHtml(r.ACTION || '')}</span>
+            <span class="text-gray-400 truncate">${escHtml(String(r.DETAIL || '').slice(0, 140))}</span>
+          </div>`).join('')
+        : '<div class="text-gray-500 py-2">ยังไม่มีรายการระบบ</div>';
+      box.innerHTML = head + '<div class="font-semibold text-gray-300 mt-2 mb-1">ล่าสุด</div>' + list;
+    });
+  });
+}
+
+window.addEventListener('DOMContentLoaded', () => { try { loadSystemHealth(); } catch (e) {} });
+
+
 let allTaskRows = [];
 
 // สลับ Inner Tab

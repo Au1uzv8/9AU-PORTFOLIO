@@ -84,7 +84,7 @@ check('router rebalance', src.indexOf("case 'rebalance'") > -1);
 check('router refreshPrices', src.indexOf("case 'refreshPrices'") > -1);
 check('whitelist + REALTIME', src.indexOf("'REALTIME', 'WATCHLIST'") > -1);
 check('digest ใช้ cashAll', src.indexOf('const cashAll =') > -1);
-check('RR เฉพาะ US', /if \(mk === 'US'\) \{\s+const rr = rrMap_\(\);/.test(src));
+check('RR เฉพาะ US', /if \(mk === 'US'[^\n]*\{\s+const rr = rrMap_\(\);/.test(src));
 check('RR ข้ามหุ้นไทย', src.indexOf("if (t.indexOf('BKK:') === 0) return;") > -1);
 check('RR ผูกคู่ขาย+ซื้อแบบ atomic', src.indexOf('ctx.created.length + 2 > ctx.max') > -1);
 check('RR ต้อง rebuy ต่ำกว่า sell >=5%', src.indexOf('h.rebuy > h.sell * 0.95') > -1);

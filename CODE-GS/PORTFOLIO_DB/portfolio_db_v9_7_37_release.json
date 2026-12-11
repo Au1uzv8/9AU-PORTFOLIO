@@ -1,0 +1,66 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.37",
+  "date": "2026-12-11",
+  "based_on": "9.7.36",
+  "file": "PORTFOLIO_DB_Code_V9.7.37.gs",
+  "tasks": ["CRON-HARDENING", "DIAG-CHANNEL", "EXIT-CAP", "MARKET-SCOPING"],
+  "problem": {
+    "failures": [
+      { "at": "2026-12-10 00:49:23", "function": "checkPriceAlertsCron", "error": "server error" },
+      { "at": "2026-12-10 06:29:23", "function": "checkPriceAlertsCron", "error": "exceeded maximum execution time" },
+      { "at": "2026-12-10 18:19:23", "function": "checkPriceAlertsCron", "error": "server error" }
+    ],
+    "trigger_minutes": 5,
+    "root_causes": ["overlapping runs", "heavy summary every run", "diagnostics text in trading message"]
+  },
+  "changed": [
+    { "symbol": "checkPriceAlertsCron", "change": "single-flight lock, 180s budget, phased try/catch, timing log" },
+    { "symbol": "summaryGate_", "kind": "function", "purpose": "limit API_computeSummary_ to once per 15 minutes" },
+    { "symbol": "checkPortfolioAlerts_", "change": "accepts sumIn and uses summaryGate_" },
+    { "symbol": "runAlertAgent_", "change": "digest shows only rules with plans; matrix goes to AUDIT" },
+    { "symbol": "runAlertAgent_ plan rules", "change": "TRIM limited to round market; EXIT capped at 2 per day" },
+    { "symbol": "rebalancePlan_ RR", "change": "respects halt and exit cap" },
+    { "symbol": "alertDiagnostics_", "change": "adds cron heartbeat, trading_halted, exits_today" },
+    { "symbol": "dayTradeCron", "change": "logs ROUND_SENT with duration" }
+  ],
+  "added": [
+    { "symbol": "sysLog_", "purpose": "write diagnostics to AUDIT KIND=SYSTEM" },
+    { "symbol": "cronBeat_ / lastCronInfo_", "purpose": "heartbeat in script properties" },
+    { "symbol": "tradingHalted_ / haltTrading_ / exitAllowed_ / exitsToday_", "purpose": "daily exit cap and halt" },
+    { "symbol": "systemLog_ action", "purpose": "read AUDIT KIND=SYSTEM for the web page" },
+    { "symbol": "cronReset_ action", "purpose": "manual halt reset with force" },
+    { "symbol": "installAlertsTrigger_ action", "purpose": "reinstall the scan trigger with N minutes" }
+  ],
+  "config": {
+    "cron_budget_ms": 180000,
+    "cron_slow_ms": 60000,
+    "summary_min_gap_ms": 900000,
+    "exit_daily_cap": 2,
+    "trigger_minutes_current": 5
+  },
+  "ui": {
+    "page": "MyAssets_README.html",
+    "card": "sysHealth",
+    "source": ["cronStatus", "systemLog"],
+    "telegram": "no system diagnostics in trading messages"
+  },
+  "tests": {
+    "v9737": { "runner": "tools/test_v9737.js", "passed": 40, "failed": 0 },
+    "v9731_on_9737": { "passed": 35 }, "v9732_on_9737": { "passed": 15 },
+    "v9733_on_9737": { "passed": 19 },
+    "v9736_on_9737": { "passed": 56, "failed": 1, "note": "fails only the pinned APP_VERSION 9.7.36" },
+    "v9735_on_9737": { "passed": 53, "failed": 2, "note": "version pin + queue budget string" },
+    "v9734_on_9737": { "passed": 15, "failed": 1, "note": "version pin" },
+    "syntax": "node --check passed"
+  },
+  "post_deploy": [
+    "action=version returns 9.7.37",
+    "action=cronStatus shows cron.ms and exits_today",
+    "action=systemLog returns recent SYSTEM rows",
+    "20:15 round has no advice lines",
+    "README system health card renders"
+  ],
+  "open": ["O26 fee engine", "confirm MOAT for 8 Thai names", "optionally set trigger to 10 minutes"]
+}

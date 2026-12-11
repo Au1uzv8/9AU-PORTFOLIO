@@ -56,6 +56,14 @@
 <!-- TAB 1: README CONTENT -->
 <div id="tab-readme" class="tab-panel active">
 <main id="readmeContent" class="max-w-4xl mx-auto px-4 pt-6 pb-10 space-y-6 text-sm text-gray-300 leading-relaxed">
+  <!-- v9.7.37 — สุขภาพระบบ: อ่าน AUDIT KIND=SYSTEM (ไม่ปนกับข้อความเทรด) -->
+  <div class="cd rounded-2xl p-5 border border-sky-500/30">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-sm font-bold text-white">สุขภาพระบบ</h2>
+      <button onclick="loadSystemHealth()" class="text-[11px] px-3 py-1 rounded-full bg-sky-600/20 text-sky-300 border border-sky-500/40">รีเฟรช</button>
+    </div>
+    <div id="sysHealth" class="text-xs text-gray-400">กำลังโหลด...</div>
+  </div>
   <div class="cd rounded-2xl p-6 border border-amber-500/30">
     <div class="flex flex-col md:flex-row items-start justify-between gap-4 border-b border-[#30363d] pb-5 mb-6">
       <div>
