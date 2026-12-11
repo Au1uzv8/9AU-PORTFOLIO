@@ -81,7 +81,8 @@ function buildAndSyncFundamentalsSheet() {
     var prev    = prevMap[String(item.ticker).toUpperCase()] || null;
     var carried = false, keepPrevMoat = null, prevType = prev ? String(prev.type || '') : '';
     var isEtfPrev = prevType.toUpperCase() === 'ETF';
-    var noFund    = !raw || (raw.pe == null && raw.pb == null && raw.eps == null);
+    var noFund    = !raw || (raw.pe == null && raw.pb == null &&
+                               (raw.eps == null || raw.eps <= 0) && raw.divYield == null);
 
     /* v9.7.53 — ETF และแถวที่ดึงค่าไม่ได้: คงค่าเดิมทั้งแถว (MOAT/Type) ไม่เขียนทับ */
     if (prev && (isEtfPrev || noFund)) {
@@ -97,6 +98,13 @@ function buildAndSyncFundamentalsSheet() {
     }
     var sig     = signalMap[item.ticker] || { signal: '', priority: '' };
     var moat    = keepPrevMoat || calculateMoatScore_(raw);
+    /* v9.7.55 — ห้ามลด MOAT ที่เคยมีให้เหลือ 0 เพราะดึงข้อมูลไม่ได้ */
+    if (!moat.score && prev && Number(prev.moatScore) > 0) {
+      moat = { score: Number(prev.moatScore), level: prev.moatLevel,
+               passed: String(prev.moatPassed || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean),
+               missing: String(prev.moatMissing || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean) };
+      carried = true;
+    }
     var verdict = combinedVerdict_(sig.priority, moat.score);
 
     results.push({

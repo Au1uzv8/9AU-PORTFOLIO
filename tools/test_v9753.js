@@ -1,14 +1,14 @@
 // Local harness for v9.7.53 (protect ETF and no-data rows in auto-sync)
 const fs = require('fs');
 const dir = 'D:\\#DEV_BOT\\DSH\\9AU-PORTFOLIO\\CODE-GS\\PORTFOLIO_DB\\';
-const main = fs.readFileSync(dir + 'PORTFOLIO_DB_Code_V9.7.53.gs', 'utf8');
+const main = fs.readFileSync(dir + 'PORTFOLIO_DB_Code_V9.7.55.gs', 'utf8');
 const fund = fs.readFileSync(dir + 'ENGINE_Fundamental.gs', 'utf8');
 
 let pass = 0, fail = 0;
 function check(n, c, x) { if (c) { pass++; console.log('PASS  ' + n); } else { fail++; console.log('FAIL  ' + n + (x !== undefined ? ' :: ' + x : '')); } }
 
 const version = (main.match(/^const APP_VERSION\s*=\s*'([^']+)'/m) || [])[1];
-check('APP_VERSION = 9.7.53', version === '9.7.53', version);
+check('APP_VERSION = 9.7.55', version === '9.7.55', version);
 
 const body = (() => {
   const start = fund.indexOf('function buildAndSyncFundamentalsSheet(');
@@ -29,6 +29,8 @@ check('moat ใช้ keepPrevMoat ก่อน', body.indexOf('keepPrevMoat || 
 check('ผลลัพธ์มี type', body.indexOf('type: prevType') > -1);
 check('writer ใช้ r.type', fund.indexOf("String(r.type || '')") > -1);
 check('ยังมี carry-forward 9.7.52', body.indexOf('prevMap') > -1);
+check('กันลด MOAT เหลือ 0', body.indexOf('if (!moat.score && prev') > -1);
+check('noFund นับ eps<=0', body.indexOf('raw.eps <= 0') > -1);
 check('ไม่ตัดบรรทัด sig หาย', body.indexOf('var sig     = signalMap[item.ticker]') > -1);
 check('verdict ยังคำนวณ', body.indexOf('combinedVerdict_') > -1);
 
