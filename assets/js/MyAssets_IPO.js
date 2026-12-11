@@ -610,7 +610,8 @@ async function scanTicker(ticker) {
   const prevRank  = RANK[prevLevel] ?? 0;
   const curRank   = RANK[result.level] ?? 0;
 
-  TK_STATE[ticker] = { level: result.level, prevLevel, ts: Date.now(), dd: result.dd, note: '' };
+  TK_STATE[ticker] = { level: result.level, prevLevel, ts: Date.now(), dd: result.dd,
+                       price: result.price, rsi: result.rNow, note: '' };
   saveState();
   renderSidebar();
 
@@ -672,6 +673,31 @@ async function scanAll() {
   btn.disabled = false;
   btn.innerHTML = '<i class="fa-solid fa-rotate"></i> สแกนทันที';
   setScanPill(false);
+  pushIpoState();   /* v9.7.39 — ส่งระดับให้ BE ใช้เป็นแหล่งผู้สมัครซื้อ */
+}
+
+/* v9.7.39 — push ระดับ IPO ไป BE (Script Properties) ให้ planner ใช้ */
+function pushIpoState() {
+  const token = localStorage.getItem('portfolio_token') || '';
+  if (!token) return;                    /* ยังไม่ล็อกอิน — ข้าม */
+  const items = Object.keys(TK_STATE).map(t => {
+    const s = TK_STATE[t] || {};
+    return { ticker: t, level: s.level || 'NONE',
+             price: Number(s.price) || 0, rsi: Number(s.rsi) || 0, dd: Number(s.dd) || 0 };
+  }).filter(x => x.price > 0);
+  if (!items.length) return;
+
+  const cbName = 'ipo_' + Math.round(1e6 * Math.random());
+  const script = document.createElement('script');
+  let done = false;
+  const timer = setTimeout(() => { if (!done) { done = true; cleanup(); } }, 15000);
+  window[cbName] = () => { if (!done) { done = true; clearTimeout(timer); cleanup(); } };
+  script.onerror = () => { if (!done) { done = true; cleanup(); } };
+  script.src = WEB_APP_URL + '?callback=' + cbName + '&action=ipoSaveState&token=' +
+               encodeURIComponent(token) + '&payload=' + encodeURIComponent(JSON.stringify({ items: items })) +
+               '&_t=' + Date.now();
+  document.body.appendChild(script);
+  function cleanup() { delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
 }
 
 function scanAllNow() { scanAll(); resetCD(); }

@@ -1,0 +1,55 @@
+{
+  "schema": "9au.release.v1",
+  "system": "PORTFOLIO_DB",
+  "version": "9.7.39",
+  "date": "2026-12-11",
+  "based_on": "9.7.38",
+  "file": "PORTFOLIO_DB_Code_V9.7.39.gs",
+  "tasks": ["IPO-BUY-SOURCE"],
+  "decisions": {
+    "min_level": "ZONE and above",
+    "caps": { "per_round": 1, "new_per_week": 1, "concurrent": 2, "tier": "C", "tier_cap_pct_nw": 10 },
+    "stop_pct": 20,
+    "data_path": "C - FE pushes levels, BE reads with 24h TTL fallback",
+    "storage": "Script Properties IPO_STATE (no new sheet)"
+  },
+  "added": [
+    { "symbol": "ipoSaveState_", "kind": "action", "purpose": "FE pushes level/price/rsi/dd after scanAll" },
+    { "symbol": "ipoState_", "kind": "action", "purpose": "read state with TTL 24h" },
+    { "symbol": "ipoCountSince_ / ipoOpenCount_", "kind": "function", "purpose": "weekly and concurrent IPO caps" },
+    { "symbol": "ipoPick", "kind": "inner function in rebalancePlan_", "purpose": "select IPO candidate before watchlist" }
+  ],
+  "changed": [
+    { "symbol": "rebalancePlan_", "change": "IPO is candidate #1; watchlist buy skipped when an IPO plan is made" },
+    { "symbol": "MyAssets_IPO.js", "change": "stores price/rsi in TK_STATE and pushes state after scanAll" }
+  ],
+  "config": {
+    "ipo_level_rank": { "WATCH": 0, "ZONE": 1, "SETUP": 2, "TRIGGER": 3 },
+    "state_ttl_ms": 86400000,
+    "max_per_week": 1,
+    "max_concurrent": 2,
+    "tier_c_pct": 10
+  },
+  "tests": {
+    "v9739": { "runner": "tools/test_v9739.js", "passed": 31, "failed": 0 },
+    "v9731_on_9739": { "passed": 35 },
+    "v9736_on_9739": { "passed": 56, "failed": 1, "note": "version pin" },
+    "v9737_on_9739": { "passed": 38, "failed": 1, "note": "version pin" },
+    "v9738_on_9739": { "passed": 20, "failed": 1, "note": "version pin" },
+    "syntax": "node --check passed"
+  },
+  "behaviour": {
+    "with_fresh_state": "BUY plan with note [AUTO:IPO] and Tier C sizing",
+    "without_state": "no IPO buy, message states fallback reason",
+    "weekly_cap": "blocked after one IPO plan in 7 days",
+    "concurrent_cap": "blocked when two IPO plans are open",
+    "halt": "IPO buy blocked while TRADING_HALT is set"
+  },
+  "post_deploy": [
+    "action=version returns 9.7.39",
+    "open IPO page once, then action=ipoState shows fresh true",
+    "20:15 message may include an IPO line",
+    "DAY_TRADE IPO plan carries [AUTO:IPO] and Tier C"
+  ],
+  "open": ["O26 fee engine", "confirm MOAT for 8 Thai names", "full 6-factor score ranking"]
+}

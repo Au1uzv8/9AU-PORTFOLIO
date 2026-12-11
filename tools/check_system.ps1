@@ -35,3 +35,7 @@ Write-Host '=== systemLog (8 รายการล่าสุด) ===' -Foregro
 Get-Api 'systemLog' '{"limit":8}'
 
 Write-Host ''
+Write-Host '=== ipoState (v9.7.39) ===' -ForegroundColor Cyan
+Get-Api 'ipoState' ''
+
+Write-Host ''
