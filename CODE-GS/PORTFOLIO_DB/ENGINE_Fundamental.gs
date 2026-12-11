@@ -457,7 +457,7 @@ function listFundamentals_() {
   var sh = getTargetSpreadsheet_().getSheetByName(CONFIG_FUND.FUNDAMENTALS_TAB);
   /* v3.3: nowStr_() ไม่มีในโปรเจกต์ MyAssets_Signals — ใช้ Utilities.formatDate แทน */
   var stamp = function() {
-    return Utilities.formatDate(new Date(), 'Asia/Bangkok', 'dd/MM/yyyy HH:mm:ss');
+    return Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm');
   };
   if (!sh || sh.getLastRow() < 2) return { items: [], count: 0, updatedAt: stamp() };
 
@@ -678,7 +678,7 @@ function saveFundamental_(payload) {
 
   PropertiesService.getScriptProperties().setProperty(
     'LAST_FUND_SYNC_AT',
-    Utilities.formatDate(new Date(), 'Asia/Bangkok', 'dd/MM/yyyy HH:mm:ss')
+    Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm')
   );
 
   return {
