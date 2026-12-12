@@ -39,9 +39,9 @@ const LV_COLORS = { WATCH:'#fbbf24', ZONE:'#fb923c', SETUP:'#60a5fa', TRIGGER:'#
 const RANK      = { NONE:0, WATCH:1, ZONE:2, SETUP:3, TRIGGER:4, INVALID:-1 };
 
 const SIDEBAR_LEVEL_ORDER = {
-  ZONE   : 0,
-  TRIGGER: 1,
-  SETUP  : 2,
+  TRIGGER: 0,
+  SETUP  : 1,
+  ZONE   : 2,
   WATCH  : 3,
   NONE   : 4,
   INVALID: 5

@@ -185,6 +185,13 @@ function evaluateItem(raw) {
     return "NORMAL";
   };
 
+  /* v9.7.59 — คงตัวแปรชุดเดิมไว้เพื่อแสดงผล Setup A ในหน้าจอ
+     ไม่ใช้ตัดสินสัญญาณแล้ว (สัญญาณมาจาก verdict ของ BE) */
+  const isBelowEma50  = ema50 != null && price < ema50;
+  const isRsiDip      = rsi != null && rsi <= 35;
+  const isMacdBearish = macd != null && macdSignal != null && macd < macdSignal;
+  const setupAReentry = isBelowEma50 && isRsiDip && isMacdBearish;
+
   let sigKey = raw.signalKey || "NORMAL";
   if (!raw.signalKey) {
     if (price === 0) sigKey = "NO_DATA";
