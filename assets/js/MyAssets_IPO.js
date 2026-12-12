@@ -752,7 +752,10 @@ async function scanAll(force) {
   btn.disabled = false;
   btn.innerHTML = '<i class="fa-solid fa-rotate"></i> สแกนทันที';
   setScanPill(false);
-  pushIpoState();   /* v9.7.39 — ส่งระดับให้ BE ใช้เป็นแหล่งผู้สมัครซื้อ */
+  /* v9.7.67 — หยุดเขียนระดับกลับไป BE
+     หน้าเว็บคำนวณด้วยข้อมูลกราฟของตัวเอง ซึ่ง peak ต่างจาก BE
+     ทำให้ระดับที่ BE คำนวณไว้ถูกทับและลดลง (ETRA/ATTO/FOIL/ADRX หลุด ZONE)
+     ตั้งแต่รอบนี้ BE เป็นผู้เขียนสถานะเพียงฝ่ายเดียว */
 }
 
 /* v9.7.39 — push ระดับ IPO ไป BE (Script Properties) ให้ planner ใช้ */
