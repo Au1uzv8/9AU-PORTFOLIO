@@ -8,7 +8,8 @@ let pass = 0, fail = 0;
 const check = (n, c, x) => { c ? pass++ : fail++; console.log((c ? 'PASS  ' : 'FAIL  ') + n + (c ? '' : ' :: ' + x)); };
 
 const version = (src.match(/^const APP_VERSION\s*=\s*'([^']+)'/m) || [])[1];
-check('APP_VERSION = 9.7.61', version === '9.7.61', version);
+const expectVer = codeVer.replace(/^V/, '');
+check('APP_VERSION = ' + expectVer, version === expectVer, version);
 
 function bodyOf(name) {
   const start = src.indexOf('function ' + name + '(');

@@ -1,0 +1,66 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.62",
+  "date": "2026-12-12",
+  "status": "code-complete-not-deployed",
+  "title": "IPO follows the original model, F3 plus C1 to C5",
+  "source_model": "NOTES/MyAssets_IPO.html",
+  "changes": [
+    "fibonacci base switched from F2 to F3, that is initMax times one minus p",
+    "the peak is taken from the first 40 bars after the IPO date instead of the trailing 40 bars of a one year series",
+    "condition ladder extended from C1 and C2 to the full C1 to C5",
+    "levels now include SETUP and TRIGGER",
+    "ipoState items carry fib618, pivotLow, rsi, c1 to c5, divInfo and anchor"
+  ],
+  "rule": {
+    "fibMin": 0.50,
+    "fibDeep": 0.618,
+    "rsiP": 9,
+    "rsiOS": 30,
+    "rsiCF": 35,
+    "rsiLB": 10,
+    "pivot": 3,
+    "macd": "12 26 9 using the MACD line",
+    "peakWin": 40
+  },
+  "conditions": {
+    "C1": "close below the IPO price",
+    "C2": "drawdown from the peak at least fifty percent",
+    "C3": "RSI 9 dipped below thirty within ten bars, now above thirty five and rising",
+    "C4": "MACD divergence across two pivot lows, fresh within pivot plus five bars",
+    "C5": "recent three bar low holds above the prior ten bar low and close rises"
+  },
+  "levels": {
+    "WATCH": "C1",
+    "ZONE": "C1 and C2",
+    "SETUP": "C1 and C2 and either C3 or C4",
+    "TRIGGER": "all five"
+  },
+  "impact": {
+    "warning": "F3 is much stricter than F2 because it measures against the peak rather than the peak to IPO range",
+    "SPCX": { "peak": 225.64, "ipo": 135.0, "fib50_old_F2": 180.32, "fib618_old_F2": 169.62, "fib50_new_F3": 112.82, "fib618_new_F3": 86.2 },
+    "expectation": "far fewer ZONE results and several tickers drop from ZONE to WATCH or NONE, which is the intended behaviour of the original model"
+  },
+  "tests": {
+    "test_v9762": "36/36",
+    "test_v9761_against_9762": "13/13",
+    "test_v9760_against_9762": "25/25",
+    "test_v9756_against_9762": "42/42",
+    "test_v9757_against_9762": "29/29",
+    "test_v9758_against_9762": "31/31",
+    "test_hs_parity_against_9762": "27/27",
+    "test_n5_engine": "10/10",
+    "node_check": "passed",
+    "total": 213
+  },
+  "deploy": [
+    "paste PORTFOLIO_DB_Code_V9.7.62.gs over Code.gs and deploy a new version",
+    "action=ipoScanNow returns fresh items carrying c1 to c5",
+    "action=ipoState shows fib618, pivotLow and anchor",
+    "run python tools deploy_gate ack"
+  ],
+  "not_done": [
+    "the IPO web page still does not render the SETUP and TRIGGER ladder or the 61.8 level",
+    "the HOLYSHIT SPCX row still records 5.8303 shares"
+  ]
+}
