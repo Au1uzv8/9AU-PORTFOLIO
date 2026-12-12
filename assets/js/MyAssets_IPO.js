@@ -233,11 +233,16 @@ function evaluate(bars, ipoPrice) {
 // ── API ───────────────────────────────────────────────────────────
 
 async function api(params) {
-  /* v9.7.66 — ใส่ timeout กันหน้าค้างเงียบเมื่อ Apps Script ตอบช้า */
+  /* v9.7.68 — แนบ token เสมอ ถ้ามี
+     ipoState/ipoRule ต้องมี token ไม่งั้น ok=false ทำให้หน้าเว็บไม่เคยได้ระดับจาก BE */
+  const token = (function () {
+    try { return localStorage.getItem('portfolio_token') || ''; } catch (e) { return ''; }
+  })();
+  const q = params + (token ? ('&token=' + encodeURIComponent(token)) : '');
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 20000);
   try {
-    const r = await fetch(WEB_APP_URL + '?' + params, { cache: 'no-store', signal: ctl.signal });
+    const r = await fetch(WEB_APP_URL + '?' + q, { cache: 'no-store', signal: ctl.signal });
     return await r.json();
   } finally {
     clearTimeout(timer);
