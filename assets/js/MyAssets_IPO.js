@@ -51,6 +51,7 @@ const SIDEBAR_TIE_BREAKER = 'drawdown';
 
 // ── STATE ────────────────────────────────────────────────────────
 let IPO_LIST    = [];        // [{cat, ticker, ipoPrice, ipoDate}]
+let BE_STATE    = {};        // v9.7.65 — ระดับจาก BE (แหล่งจริง) {ticker: {level, dd, ...}}
 let TK_STATE    = {};        // {SPCX: {level, prevLevel, ts, dd, note}}
 let BARS_CACHE  = {};        // {SPCX: [...candles]}
 let SELECTED    = null;
@@ -255,16 +256,36 @@ async function loadIpoRule() {
   } catch (e) { /* ใช้ค่าเริ่มต้นในไฟล์ต่อ */ }
 }
 
+async function loadIpoState() {
+  /* v9.7.65 — อ่านระดับจาก BE เป็นแหล่งจริง หน้าเว็บไม่ตัดสินระดับเองอีก */
+  try {
+    const j = await api('action=ipoState');
+    const items = (j && (j.data ? j.data.items : j.items)) || [];
+    BE_STATE = {};
+    items.forEach(function (it) {
+      const t = String(it.ticker || '').toUpperCase();
+      if (!t) return;
+      BE_STATE[t] = it;
+    });
+    return BE_STATE;
+  } catch (e) { return {}; }
+}
+
 async function loadIPOList() {
   setStatus('กำลังโหลด IPO Watchlist…');
   try {
     await loadIpoRule();
+    await loadIpoState();
     const j = await api('action=getIPOList');
     if (!j.ok) throw new Error(j.error || 'API error');
     IPO_LIST = j.items || [];
     const saved = safeParseLS();
     IPO_LIST.forEach(item => {
-      TK_STATE[item.ticker] = saved[item.ticker] || { level: 'NONE', prevLevel: 'NONE', ts: 0, dd: null, note: '' };
+      const be = BE_STATE[String(item.ticker || '').toUpperCase()];
+      const base = saved[item.ticker] || { level: 'NONE', prevLevel: 'NONE', ts: 0, dd: null, note: '' };
+      TK_STATE[item.ticker] = Object.assign({}, base, be
+        ? { level: String(be.level || 'NONE'), dd: be.dd, ts: Date.now(), note: be.ruleReason || '' }
+        : {});
     });
     renderSidebar();
     setStatus(`โหลด ${IPO_LIST.length} Symbols สำเร็จ · Auto-scan ทุก ${SCAN_MIN} นาที`);
@@ -627,11 +648,12 @@ async function scanTicker(ticker) {
   }
 
   const result    = evaluate(bars, item.ipoPrice);
+  const beEntry   = BE_STATE[String(ticker).toUpperCase()];
+  /* v9.7.65 — ระดับยึดตาม BE ถ้ามี · ค่าที่คำนวณในเบราว์เซอร์ใช้แสดงกราฟเท่านั้น */
+  const finalLevel = (beEntry && beEntry.level) ? String(beEntry.level) : result.level;
   const prevLevel = (TK_STATE[ticker] || {}).level || 'NONE';
-  const prevRank  = RANK[prevLevel] ?? 0;
-  const curRank   = RANK[result.level] ?? 0;
 
-  TK_STATE[ticker] = { level: result.level, prevLevel, ts: Date.now(), dd: result.dd,
+  TK_STATE[ticker] = { level: finalLevel, prevLevel, ts: Date.now(), dd: result.dd,
                        price: result.price, rsi: result.rNow, note: '' };
   saveState();
   renderSidebar();
@@ -639,7 +661,7 @@ async function scanTicker(ticker) {
   if (SELECTED === ticker) {
     renderCharts(bars, result, item.ipoPrice);
     renderConditions(result);
-    setBanner(result.level, result.level);
+    setBanner(finalLevel, finalLevel);
     document.getElementById('cond-ts').textContent = 'แท่งล่าสุด: ' + bars[bars.length - 1].time;
   }
 

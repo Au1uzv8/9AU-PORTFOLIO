@@ -50,6 +50,14 @@ check('FE เรียกก่อนโหลดลิสต์', fe.indexOf('a
 check('FE แปลงเปอร์เซ็นต์เป็นเศษส่วน', fe.indexOf('r.fibMin  > 1 ? r.fibMin / 100') > -1);
 check('FE ยังมีค่าเริ่มต้นถ้า API ล่ม', fe.indexOf('catch (e) { /* ใช้ค่าเริ่มต้นในไฟล์ต่อ */ }') > -1);
 
+/* ── v9.7.65: FE ยึดระดับจาก BE ─────────────────────────── */
+check('FE มี BE_STATE', fe.indexOf('let BE_STATE') > -1);
+check('FE มี loadIpoState', fe.indexOf('async function loadIpoState()') > -1);
+check('FE เรียก loadIpoState ก่อนสร้างลิสต์', fe.indexOf('await loadIpoState();') > -1);
+check('FE seed ระดับจาก BE', fe.indexOf("level: String(be.level || 'NONE')") > -1);
+check('FE ใช้ finalLevel จาก BE', fe.indexOf('const finalLevel = (beEntry && beEntry.level)') > -1);
+check('FE ใช้ finalLevel กับ banner', fe.indexOf('setBanner(finalLevel, finalLevel)') > -1);
+
 /* ── 4) จำลองการอ่านกติกา ───────────────────────────────── */
 const ruleSrc = bodyOf(src, 'ipoRule_');
 const bundle = new Function('getSettings_', 'IPO_RULE_',
