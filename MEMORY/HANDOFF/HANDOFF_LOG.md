@@ -4,6 +4,7 @@
 
 | เวลา | ไม้ | จาก → ไป | version | งานถัดไป | คำถามค้าง |
 |---|---|---|---|---|---|
+| 2026-12-12 14:47 | T01-013 | code_05 → code_05 | 9.7.64 | P1 confirm the IPO scan trigger runs daily | 1 |
 | 2026-12-12 09:13 | T01-012 | code_05 → code_05 | 9.7.58 | P1 decide the O26 direction for US commission | 2 |
 | 2026-12-12 08:51 | T01-011 | code_05 → code_05 | 9.7.58 | P1 deploy PORTFOLIO_DB_Code_V9.7.58.gs over Code.gs | 2 |
 | 2026-12-12 08:44 | T01-010 | code_05 → code_05 | 9.7.57 | P1 deploy PORTFOLIO_DB_Code_V9.7.57.gs over Code.gs | 2 |

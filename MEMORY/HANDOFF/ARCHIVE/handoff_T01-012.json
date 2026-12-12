@@ -1,0 +1,120 @@
+﻿{
+  "schema": "9au.handoff.v1",
+  "baton_id": "T01-012",
+  "scope": "code",
+  "from": "code_05",
+  "to": "code_05",
+  "at": "2026-12-12T09:15:00+07:00",
+  "system_version": "9.7.58",
+  "deployed": true,
+  "deployed_version": "9.7.58",
+  "headline": [
+    "deploy gate is live, tools/deploy_gate.py with check, status and ack, plus rule section 15 in AGENTS.md",
+    "Code.gs 9.7.58 is deployed and the gate reports NO DEPLOY NEEDED",
+    "MOAT has a single source in FUNDAMENTALS with 27 rows and 17 manual overrides surviving sync",
+    "N2 now filters SIGNALS SELL names, ranks by P1 to P3 and records score and RSI in the note",
+    "N4 is inside 9.7.58 but RR Fibo stays disabled until rrFiboEnabled is turned on",
+    "N5 and N7 are finished, O26 is measured and waiting for a direction decision"
+  ],
+  "next_tasks": [
+    {
+      "id": "P1",
+      "task": "decide the O26 direction for US commission",
+      "check": "compare QQQ SELL 2026-09-04 with its slip",
+      "gate": "matches the slip"
+    },
+    {
+      "id": "P2",
+      "task": "decide when to enable rrFiboEnabled",
+      "check": "RR plan notes",
+      "gate": "note shows the Fibo zone or the sheet price"
+    },
+    {
+      "id": "P3",
+      "task": "N3 unify the HS formula between FE and BE",
+      "check": "compare P1 counts on both sides",
+      "gate": "same P1 set"
+    },
+    {
+      "id": "P4",
+      "task": "fix the HOLYSHIT SPCX row share count",
+      "check": "the original share cell",
+      "gate": "3.83032"
+    }
+  ],
+  "open_questions": [
+    "O26 should the engine recompute US commission or keep the value recorded on the slip",
+    "when should rrFiboEnabled be turned on"
+  ],
+  "measured": {
+    "api_version_deployed": "9.7.58",
+    "code_version_latest": "9.7.58",
+    "engine_fund_build": "9.7.56",
+    "engine_signals_build": "9.7.56",
+    "fundamentals_rows": 27,
+    "fundamentals_active": 20,
+    "fundamentals_closed": 7,
+    "moat_manual_overrides": 17,
+    "signals_rows": 19,
+    "signals_refresh_sec": 10.5,
+    "fee_total_old": 174.64,
+    "fee_total_new": 183.48,
+    "fee_us_old": 11.36,
+    "fee_us_new": 20.2,
+    "fee_th_old": 163.28,
+    "fee_th_new": 163.28,
+    "trades_free": 3,
+    "git_head": "83ecb89",
+    "deployed": true,
+    "deploy_gate": "NO DEPLOY NEEDED"
+  },
+  "decisions": [
+    "MOAT source of truth is the FUNDAMENTALS sheet only",
+    "WATCHLIST MOAT is a copy synced from FUNDAMENTALS",
+    "closed positions keep their row and carry the CLOSED flag",
+    "Thai MOAT values are manual overrides approved 2026-12-12",
+    "US MOAT overrides follow the MOAT DRAFT for BRK.B 5, SPGP 4, QQQI 3 and TSLA 4",
+    "SPCX is a HolyShit reference case with MOAT 2",
+    "RR uses the latest forty bar swing, not the IPO range",
+    "RR Fibo stays disabled until the user enables rrFiboEnabled",
+    "temporary token files in _runtime are deleted and must not be recreated",
+    "the planner treats SIGNALS as a secondary condition and never blocks when the tab is empty",
+    "the deploy gate is mandatory, run check before and after any Code.gs work",
+    "never keep more than one undeployed version, edit the pending file instead of bumping",
+    "a disabled feature flag never means the file does not need deploying"
+  ],
+  "traps": [
+    "engineInfo reports which builds exist, not which file supplies them",
+    "writeFundamentalsSheet_ calls sheet.clear so only overrides stored in the row survive",
+    "the MOAT formula scores qualitative moat lower than the manual review",
+    "the sheet name is FUNDAMENTALS plural and Thai beta is always blank",
+    "GoogleFinance cannot fetch BKK tickers",
+    "pasting a file without deploying a new version leaves the old code running",
+    "rrFiboEnabled defaults to false so N4 shows no effect until it is enabled",
+    "feeRecalc without apply is a dry run, apply=true writes the sheets and backs them up first",
+    "an empty SIGNALS tab means the planner filters nothing and the technical note reads n/a",
+    "a feature flag that is off does not cancel the need to deploy the file"
+  ],
+  "files_touched": [
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.58.gs",
+    "CODE-GS/PORTFOLIO_DB/ENGINE_Fundamental.gs",
+    "CODE-GS/PORTFOLIO_DB/ENGINE_Signals_Code.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_V9.7.58_ReleaseNote.md",
+    "CODE-GS/PORTFOLIO_DB/portfolio_db_v9_7_58_release.json",
+    "MEMORY/DEPLOY_STATE.json",
+    "MEMORY/2026-12-12_MOAT_FIBO_DECISIONS.md",
+    "MEMORY/moat_fibo_decisions.json",
+    "Context Summary/2026-12-12_Context_Summary_MOAT_SingleSource_RRFibo.md",
+    "tools/deploy_gate.py",
+    "tools/test_v9758.js",
+    "tools/test_n5_engine.js",
+    "D:\\#DEV_BOT\\DSH\\AGENTS.md"
+  ],
+  "pickup_checks": [
+    "python tools deploy_gate check returns NO DEPLOY NEEDED",
+    "action=version is 9.7.58",
+    "action=engineInfo returns fund 9.7.56 and signals 9.7.56",
+    "action=fundamentals returns 27 rows with QQQ CLOSED and 17 MANUAL rows",
+    "first next task is P1 the O26 direction decision"
+  ]
+}

@@ -1,0 +1,114 @@
+﻿{
+  "schema": "9au.handoff.v1",
+  "baton_id": "T01-007",
+  "scope": "code",
+  "from": "code_04",
+  "to": "code_04",
+  "at": "2026-12-11T03:25:00+07:00",
+  "system_version": "9.7.36",
+  "deployed": true,
+  "headline": [
+    "9.7.36 rev3 live: 2 telegram messages per day, watchlist master (18 rows), 2-way rebalance with US-only RR",
+    "first unverified item: the 08:45 and 20:15 rounds of 2026-12-11",
+    "open question: confirm MOAT values for the eight Thai names"
+  ],
+  "next_tasks": [
+    {
+      "id": "N6",
+      "task": "verify the 2026-12-11 08:45 Thai round",
+      "check": "listTelegramLog latest row",
+      "gate": "one message, cash about 20.3 percent, no Thai RR"
+    },
+    {
+      "id": "N7",
+      "task": "verify the 2026-12-11 20:15 US round",
+      "check": "listDayTrade plus TELEGRAM_LOG",
+      "gate": "one message and the SPCX RR pair (EXIT plus BUY)"
+    },
+    {
+      "id": "N8",
+      "task": "confirm MOAT for the eight Thai names",
+      "check": "watchlistList",
+      "gate": "values match what the user approves"
+    },
+    {
+      "id": "N9",
+      "task": "decide the PAT file in .secrets",
+      "check": "folder listing",
+      "gate": "removed or kept by user decision"
+    },
+    {
+      "id": "O26",
+      "task": "align fee engine with slips",
+      "check": "compare commission, VAT, market fee, TAF against slips",
+      "gate": "diff <= 0.01"
+    },
+    {
+      "id": "O25",
+      "task": "confirm R-H52 fires once per day",
+      "check": "ALERTS cooldown 1440",
+      "gate": "max one per day"
+    }
+  ],
+  "open_questions": [
+    "MOAT for the eight Thai names: ADVANC 5, AOT 5, CPALL 4, KBANK 4, PTT 4, GPSC 4, CPN 4, WHA 3 - approved?"
+  ],
+  "measured": {
+    "api_version": "9.7.36",
+    "api_version_at": "2026-12-11 03:20:26",
+    "watchlist_rows": 18,
+    "alert_targets": 20,
+    "day_trade_plans": 5,
+    "cash_thb": 47054.96,
+    "cash_pct": 20.3,
+    "thai_pct": 16.0,
+    "us_pct": 63.6,
+    "net_worth_thb": 231278.3,
+    "alert_queue": 0,
+    "tests_passed": 57,
+    "git_head": "09881a1"
+  },
+  "decisions": [
+    "two telegram messages per day, one message per round",
+    "actionable rules send immediately, informational rules queue for the round",
+    "watchlist is the single master and syncs one way into alert targets",
+    "realtime rows are created and removed by the system",
+    "thai buys only when price is at or below the target",
+    "RR applies to US only with sell and rebuy from the HOLYSHIT sheet",
+    "automatic plans are created as PLANNED and reported in the round message",
+    "blocked decisions must print the reason and the nearest candidate",
+    "buy threshold MOAT stays at 4"
+  ],
+  "traps": [
+    "realtime has 19 rows per market, clear a sold ticker before adding",
+    "HOLYSHIT share counts are stale, use live positions",
+    "dry runs create no plans, verify with the DAY_TRADE count",
+    "RR pairs are atomic, no naked sell when slots run out",
+    "QQQ and RKLB rows in the HOLYSHIT sheet are leftovers",
+    "REALTIME header row is misaligned, do not read it by column name",
+    "R-ALLOC used to send seven arguments and printed only the value"
+  ],
+  "files_touched": [
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.35.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.36.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_V9.7.35_ReleaseNote.md",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_V9.7.36_ReleaseNote.md",
+    "CODE-GS/PORTFOLIO_DB/portfolio_db_v9_7_35_release.json",
+    "CODE-GS/PORTFOLIO_DB/portfolio_db_v9_7_36_release.json",
+    "tools/test_v9735.js",
+    "tools/test_v9736.js",
+    "MyAssets_Thai.html",
+    "MyAssets_US.html",
+    "assets/js/MyAssets_Thai.js",
+    "assets/js/MyAssets_US.js",
+    "Context Summary/2026-12-11_Context_Summary_AlertQueue_Watchlist_Rebalance.md",
+    "Context Summary/INDEX.md"
+  ],
+  "pickup_checks": [
+    "action=version is 9.7.36 or newer",
+    "baton scope is code",
+    "files in files_touched exist",
+    "open questions count is one (MOAT)",
+    "first next task is N6"
+  ]
+}

@@ -1,0 +1,115 @@
+﻿{
+  "schema": "9au.handoff.v1",
+  "baton_id": "T01-008",
+  "scope": "code",
+  "from": "code_04",
+  "to": "code_04",
+  "at": "2026-12-12T07:10:00+07:00",
+  "system_version": "9.7.55",
+  "deployed": true,
+  "headline": [
+    "engine merged into PORTFOLIO_DB: 7 token routes, engine telegram disabled, single MOAT rule",
+    "FUNDAMENTALS repaired: 30-column writer, ISO date, dividend percent, carry-forward, no zero downgrade",
+    "trading logic audit document completed"
+  ],
+  "next_tasks": [
+    {
+      "id": "N1",
+      "task": "48b planner reads MOAT from FUNDAMENTALS instead of HOLYSHIT",
+      "check": "compare planner MOAT with sheet",
+      "gate": "100 percent match"
+    },
+    {
+      "id": "N2",
+      "task": "48b planner uses SIGNALS as a secondary condition",
+      "check": "DAY_TRADE note plus test",
+      "gate": "signal and score recorded"
+    },
+    {
+      "id": "N3",
+      "task": "48c unify HS formula between FE and BE",
+      "check": "compare P1 counts",
+      "gate": "same P1 set"
+    },
+    {
+      "id": "N4",
+      "task": "48c RR becomes Fibo 38.2-61.8 plus reversal plus momentum",
+      "check": "document and tests",
+      "gate": "tests pass"
+    },
+    {
+      "id": "N5",
+      "task": "deploy ENGINE_Signals_Code with ENGINE_SIGNALS_BUILD",
+      "check": "engineInfo.signals",
+      "gate": "not missing-file"
+    },
+    {
+      "id": "N6",
+      "task": "save fundamentals for QQQ, SGOV, NVDA via the web page",
+      "check": "fundamentals rows",
+      "gate": "MOAT not zero"
+    },
+    {
+      "id": "N7",
+      "task": "delete temporary token files in _runtime",
+      "check": "folder listing",
+      "gate": "files gone"
+    },
+    {
+      "id": "O26",
+      "task": "align fee engine with slips",
+      "check": "compare commission, VAT, market fee",
+      "gate": "diff at most 0.01"
+    }
+  ],
+  "open_questions": [
+    "approve MOAT for the eight Thai names: ADVANC 5, AOT 5, CPALL 4, KBANK 4, PTT 4, GPSC 4, CPN 4, WHA 3",
+    "for the Fibo RR, use the latest 40-bar swing or the IPO range"
+  ],
+  "measured": {
+    "api_version": "9.7.55",
+    "api_version_at": "2026-12-12 07:04:27",
+    "engine_fund_build": "9.7.53b",
+    "fundamentals_rows": 19,
+    "signals_rows": 19,
+    "signals_refresh_sec": 16,
+    "fundamentals_sync_sec": 21,
+    "preserved_moat_rows": 14,
+    "git_head": "83ecb89"
+  },
+  "decisions": [
+    "two telegram messages per day, one per round",
+    "watchlist is the single master and syncs one way into alert targets",
+    "MOAT source of truth is the FUNDAMENTALS sheet only",
+    "all engine code lives in the PORTFOLIO_DB project, the MyAssets_Signals sheet is retired",
+    "IPO buys need RSI at most 70 and size at most 5 percent of ADV20",
+    "Thai buys only at or below the target price",
+    "engine telegram stays disabled, the main system is the only sender"
+  ],
+  "traps": [
+    "the sheet name is FUNDAMENTALS plural",
+    "GoogleFinance cannot fetch BKK tickers so Thai fundamentals come from the web page only",
+    "ETF rows must never be scored with stock rules",
+    "engine files must not define doGet",
+    "pasting files without deploying a new version leaves the old code running",
+    "engineInfo confirms whether the engine files were really deployed"
+  ],
+  "files_touched": [
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.55.gs",
+    "CODE-GS/PORTFOLIO_DB/ENGINE_Signals_Code.gs",
+    "CODE-GS/PORTFOLIO_DB/ENGINE_Signals.gs",
+    "CODE-GS/PORTFOLIO_DB/ENGINE_Output.gs",
+    "CODE-GS/PORTFOLIO_DB/ENGINE_Fundamental.gs",
+    "assets/js/MyAssets_Analysis.js",
+    "tools/test_v9753.js",
+    "MEMORY/AUDIT/2026-12-11_AUDIT_Trading_Logic.md",
+    "Context Summary/2026-12-12_Context_Summary_Engine_Merge_Audit.md"
+  ],
+  "pickup_checks": [
+    "action=version is 9.7.55 or newer",
+    "action=engineInfo returns fund 9.7.53b",
+    "action=fundamentals returns 19 rows with SCHD 5",
+    "the audit document is present",
+    "first next task is N1"
+  ]
+}

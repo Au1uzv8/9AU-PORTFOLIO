@@ -44,3 +44,4 @@
 | 2026-12-11 | `2026-12-11_Context_Summary_DSH_Gate_Hooks.md` | DSH Gate core + Claude Code hooks | active |
 | 2026-12-12 | `2026-12-12_Context_Summary_Engine_Merge_Audit.md` | Engine merge + trading logic audit | active |
 | 2026-12-12 | `2026-12-12_Context_Summary_MOAT_SingleSource_RRFibo.md` | MOAT แหล่งเดียว + RR Fibo + ปิด N5 | active |
+| 2026-12-12 | `2026-12-12_Context_Summary_IPO_Model_And_Fixes.md` | IPO โมเดลต้นทาง + ค่าธรรมเนียม + FE fixes | active |

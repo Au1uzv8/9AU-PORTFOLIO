@@ -1,75 +1,75 @@
-﻿# Handoff — T01-012
+﻿# Handoff — T01-013
 
-> scope: code · from: code_05 · to: code_05 · at: 2026-12-12T09:15+07:00
-> system version: 9.7.58 (deploy แล้ว) · engine fund 9.7.56 · engine signals 9.7.56
+> scope: code · from: code_05 · to: code_05 · at: 2026-12-12T14:50+07:00
+> system version: 9.7.64 (deploy แล้ว) · engine fund 9.7.56 · engine signals 9.7.56 · FE `8236bd7`
 
 ## 1) Headline
 
-1. Deploy gate ใช้งานได้แล้ว: `tools/deploy_gate.py` (check · status · ack) + กฎใน `AGENTS.md` §15
-2. Code.gs 9.7.58 ขึ้นเซิร์ฟเวอร์แล้ว · `deploy_gate check` = NO DEPLOY NEEDED
-3. MOAT แหล่งเดียว = FUNDAMENTALS · 27 แถว · override 17 ตัวรอดข้าม sync · สถานะปิดติดธง CLOSED
-4. N2 ทำงานจริงแล้ว: planner ตัดตัวที่ SIGNALS เป็น SELL · เรียงด้วย P1–P3 · note บันทึก score/RSI
-5. N4 อยู่ใน 9.7.58 แล้ว แต่ RR Fibo ยังปิด (`rrFiboEnabled = false`)
-6. N5 ปิดงาน · N7 ปิดงาน · O26 ตรวจแล้วเหลือการตัดสิน
+1. MOAT แหล่งเดียวใน FUNDAMENTALS · CLOSED flag · override 17 ตัว · RR Fibo เปิดใช้ (SPCX 126.82)
+2. P1/P2 ปิดด้วยคำตัดสิน: สลิปเป็นความจริง (เกณฑ์ US ±0.02 · TH ±0.10) · RR ใช้ F1 บนขาเด้งล่าสุด
+3. IPO ย้ายมาใช้โมเดลต้นทาง F3 + C1–C5 · merge ให้ BE ชนะ · ระดับปัจจุบัน ZONE 5 · WATCH 9 · NONE 10
+4. กติกา IPO ปรับได้จากชีต CONFIG (`ipoFibMin` ตั้งไว้ 40) · หน้าเว็บอ่านค่าจริงแล้ว
+5. Deploy Gate ใช้งานจริง: `deploy_gate.py` + `AGENTS.md` §15 + guard `deploy` ใน `gate-core`
+6. FE แก้ 3 ครั้ง: HS ค้าง (setupAReentry) · IPO ค้าง (prevRank/curRank + timeout) · token หายทำให้ไม่เคยอ่านค่าจาก BE
 
 ## 2) งานถัดไป (เรียงลำดับ)
 
 | id | งาน | ตรวจ | เกณฑ์ผ่าน |
 |---|---|---|---|
-| P1 | ตัดสินทิศทาง O26 (ค่าคอมสหรัฐ) | QQQ SELL 2026-09-04 | ตรงกับสลิป |
-| P2 | ตัดสินใจเปิด `rrFiboEnabled` | note ของแผน RR | มี Fibo หรือราคาชีต |
-| P3 | N3 รวม HS ให้เหลือสูตรเดียว (FE = BE) | เทียบ P1 สองฝั่ง | P1 ตรงกัน |
-| P4 | แก้แถว HOLYSHIT ของ SPCX | ช่องจำนวนหุ้นเดิม | 3.83032 |
+| P1 | ยืนยัน trigger สแกน IPO ทำงานทุกวัน | `action=engineTriggersList` + `ipoState.at` | อัปเดตเองภายใน 24 ชม. |
+| P2 | ทบทวน `ipoFibMin = 40` หลังครบสัปดาห์ | เทียบ ZONE ที่เกิดจริง | มีบันทึกผล |
+| P3 | ตรวจแผงรายละเอียดหน้า IPO ว่า Fib 61.8 ครบ | เปิดหน้า + เทียบ `ipoState` | ตัวเลขตรงกัน |
+| P4 | push ไฟล์ DAYTRADE ที่ค้างของ session อื่น | `git status` | ไม่มีไฟล์ค้าง |
 
 ## 3) คำถามค้าง
 
-1. O26: engine ควรคำนวณค่าคอมใหม่ หรือยึดค่าที่สลิปบันทึกจริง
-2. จะเปิด `rrFiboEnabled` เมื่อใด
+1. `ipoFibMin` จะคงที่ 40 หรือปรับตามช่วงตลาด
 
 ## 4) ค่าที่วัดได้ ณ ปิด
 
 | รายการ | ค่า |
 |---|---|
-| api version | 9.7.58 |
+| api version | 9.7.64 |
 | engineInfo.fund / signals | 9.7.56 / 9.7.56 |
 | FUNDAMENTALS | 27 แถว (ACTIVE 20 · CLOSED 7) |
 | MOAT MANUAL | 17 ตัว |
-| SIGNALS | 19 แถว |
-| O26 ค่าเดิม / ใหม่ | 174.64 / 183.48 |
-| O26 สหรัฐ / ไทย | 8.84 / 0.00 |
+| ipoFibMin | 40 |
+| IPO levels | ZONE 5 · WATCH 9 · NONE 10 |
+| ค่าธรรมเนียม OVER | 12 แถวสหรัฐ |
+| RR SPCX | ซื้อคืน 126.82 |
 | deploy gate | NO DEPLOY NEEDED |
-| git head | 83ecb89 |
+| git head | 8236bd7 |
 
 ## 5) กับดัก
 
-- ฟีเจอร์ปิด (feature flag) ไม่เท่ากับ ไฟล์ยังไม่ต้อง deploy — ห้ามใช้เหตุผลนี้ปิดงาน
-- ห้ามมี version ค้างเกิน 1 ตัว · ถ้าค้างให้แก้ไฟล์เดิม ไม่ bump ใหม่
-- `engineInfo` บอกว่ามี build ครบไหม ไม่ได้บอกว่าชื่อไฟล์ใดให้ค่า
-- `writeFundamentalsSheet_` เรียก `sheet.clear()` · ค่าที่ไม่เก็บเป็น override จะหาย
-- สูตร MOAT ให้ต่ำกว่าที่ตรวจด้วยมือ · ต้องใช้ override
-- `FUNDAMENTALS` พหูพจน์ · Beta ไทยว่าง → เพดาน 4
-- GoogleFinance ดึง BKK ไม่ได้
-- `feeRecalc` ไม่ใส่ `apply` = dry-run
-- SIGNALS ว่าง = planner ไม่ตัดใคร (เงื่อนไขเสริมไม่บล็อกเมื่อไม่มีข้อมูล)
+- `ipoState` และ `ipoRule` ต้องมี token · ถ้าไม่แนบจะได้ `ok:false` และหน้าเว็บดูเหมือนสูตรผิด
+- หน้าเว็บเคยเขียนระดับทับ BE · ตอนนี้ BE เป็นผู้เขียนฝ่ายเดียว ห้ามเปิด `pushIpoState` กลับมา
+- `node --check` ไม่จับตัวแปรที่ถูกลบแต่ยังเรียกใช้ · ต้องรัน `tools/test_fe_scope.js`
+- `ipoSaveState_` merge ทุกครั้ง ล้างสถานะด้วย `items: []` ไม่ได้
+- หน้าต่าง Fibo ของ FE กับ BE ต่างกันถ้าไม่ตัดแท่งก่อนวัน IPO
+- เปลี่ยนค่าในชีตแล้วต้อง `ipoScanNow` หนึ่งครั้ง ระดับจึงเปลี่ยน
+- `freePerMonth` คง 0 · ห้ามรัน `feeRecalc apply` เขียนทับสลิป
+- แคชของเบราว์เซอร์: เปลี่ยน LS key เป็น v2 แล้ว ค่าเก่าจะถูกทิ้ง
 
 ## 6) ไฟล์ที่แตะ
 
-- `CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.58.gs`
-- `CODE-GS/PORTFOLIO_DB/ENGINE_Fundamental.gs`
-- `CODE-GS/PORTFOLIO_DB/ENGINE_Signals_Code.gs`
-- `CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_V9.7.58_ReleaseNote.md`
-- `CODE-GS/PORTFOLIO_DB/portfolio_db_v9_7_58_release.json`
-- `MEMORY/DEPLOY_STATE.json`
-- `MEMORY/2026-12-12_MOAT_FIBO_DECISIONS.md`
-- `MEMORY/moat_fibo_decisions.json`
-- `Context Summary/2026-12-12_Context_Summary_MOAT_SingleSource_RRFibo.md`
-- `tools/deploy_gate.py` · `tools/test_v9758.js` · `tools/test_n5_engine.js`
-- `D:\#DEV_BOT\DSH\AGENTS.md` (เพิ่ม §15 Deploy Gate)
+- `CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.60.gs` … `_V9.7.64.gs`
+- `assets/js/MyAssets_IPO.js`
+- `assets/js/MyAssets_HolyShit.js`
+- `MEMORY/2026-12-12_DECISIONS_P1_P2.md`
+- `MEMORY/AUDIT/2026-12-12_ANALYSIS_P2_Fibo.md`
+- `MEMORY/AUDIT/2026-12-12_SPEC_HS_Parity.md`
+- `Context Summary/2026-12-12_Context_Summary_IPO_Model_And_Fixes.md`
+- `Context Summary/2026-12-12_Session_Handover.md`
+- `tools/deploy_gate.py`
+- `tools/test_v9760.js` · `test_v9761.js` · `test_v9762.js` · `test_v9763.js` · `test_v9764.js`
+- `tools/test_fe_scope.js` · `test_hs_parity.js`
 
 ## 7) Pickup checks
 
-1. `python tools\deploy_gate.py check` ต้องได้ NO DEPLOY NEEDED
-2. `action=version` = 9.7.58
-3. `action=engineInfo` ตอบ fund และ signals = 9.7.56
-4. `action=fundamentals` 27 แถว · QQQ CLOSED · MANUAL 17
-5. งานถัดไปข้อแรกคือ P1 (ตัดสิน O26)
+1. `python tools\deploy_gate.py check` = NO DEPLOY NEEDED
+2. `action=version` = 9.7.64
+3. `action=engineInfo` fund และ signals = 9.7.56
+4. `action=ipoRule` fibMin = 40
+5. `action=ipoState` ZONE = 5 (FOIL · ADRX · ATTO · ETRA · MDRN)
+6. งานถัดไปข้อแรกคือ P1 ตรวจ trigger

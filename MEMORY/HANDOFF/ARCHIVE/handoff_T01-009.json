@@ -1,0 +1,117 @@
+﻿{
+  "schema": "9au.handoff.v1",
+  "baton_id": "T01-009",
+  "scope": "code",
+  "from": "code_05",
+  "to": "code_05",
+  "at": "2026-12-12T08:50:00+07:00",
+  "system_version": "9.7.57",
+  "deployed": false,
+  "deployed_version": "9.7.56",
+  "headline": [
+    "MOAT collapsed to a single source in FUNDAMENTALS with MOAT Source, MOAT Override and Status columns",
+    "closed positions are flagged CLOSED instead of deleted, QQQ is now skipped by the planner",
+    "N5 finished, engineInfo fund and signals both report 9.7.56 and signalsRefresh runs in 10.5 seconds",
+    "N4 written in 9.7.57, RR uses a forty bar Fibo 38.2-61.8 zone plus a reversal filter, disabled by default"
+  ],
+  "next_tasks": [
+    {
+      "id": "P1",
+      "task": "deploy PORTFOLIO_DB_Code_V9.7.57.gs over Code.gs",
+      "check": "action=version",
+      "gate": "9.7.57"
+    },
+    {
+      "id": "P2",
+      "task": "decide when to enable rrFiboEnabled",
+      "check": "rebalance US notes",
+      "gate": "note shows the Fibo zone or the sheet price"
+    },
+    {
+      "id": "P3",
+      "task": "N2 let the planner use SIGNALS as a secondary condition",
+      "check": "DAY_TRADE note",
+      "gate": "signal and score recorded"
+    },
+    {
+      "id": "P4",
+      "task": "N3 unify the HS formula between FE and BE",
+      "check": "compare P1 counts on both sides",
+      "gate": "same P1 set"
+    },
+    {
+      "id": "P5",
+      "task": "N7 delete the temporary token files in _runtime",
+      "check": "folder listing",
+      "gate": "files gone"
+    },
+    {
+      "id": "P6",
+      "task": "O26 align the fee engine with the slips",
+      "check": "compare commission, VAT and market fee",
+      "gate": "diff at most 0.01"
+    },
+    {
+      "id": "P7",
+      "task": "fix the HOLYSHIT SPCX row share count",
+      "check": "the original share cell",
+      "gate": "3.83032"
+    }
+  ],
+  "open_questions": [
+    "when should rrFiboEnabled be turned on, it is off now so RR behaves exactly like 9.7.56"
+  ],
+  "measured": {
+    "api_version_deployed": "9.7.56",
+    "code_version_latest": "9.7.57",
+    "engine_fund_build": "9.7.56",
+    "engine_signals_build": "9.7.56",
+    "fundamentals_rows": 27,
+    "fundamentals_active": 20,
+    "fundamentals_closed": 7,
+    "moat_manual_overrides": 17,
+    "signals_rows": 19,
+    "signals_refresh_sec": 10.5,
+    "watchlist_mismatch": 0,
+    "git_head": "83ecb89"
+  },
+  "decisions": [
+    "MOAT source of truth is the FUNDAMENTALS sheet only, HOLYSHIT and WATCHLIST are consumers",
+    "WATCHLIST MOAT is a copy synced from FUNDAMENTALS, not an input",
+    "closed positions keep their row but carry the CLOSED flag, rows are never deleted",
+    "Thai MOAT values are manual overrides approved 2026-12-12",
+    "US MOAT overrides follow the MOAT DRAFT for BRK.B 5, SPGP 4, QQQI 3 and TSLA 4",
+    "SPCX is a HolyShit reference case with MOAT 2",
+    "RR uses the latest forty bar swing, not the IPO range",
+    "RR Fibo stays disabled until the user enables rrFiboEnabled"
+  ],
+  "traps": [
+    "engineInfo reports which builds exist, not which file supplies them, check the file list before deleting anything",
+    "writeFundamentalsSheet_ calls sheet.clear so manual rows vanish unless the value is stored as an override",
+    "the formula scores qualitative moat lower than the manual review, use an override instead of trusting the formula",
+    "the sheet name is FUNDAMENTALS plural and Thai beta is always blank so the formula caps at 4",
+    "GoogleFinance cannot fetch BKK tickers",
+    "pasting a file without deploying a new version leaves the old code running",
+    "rrFiboEnabled defaults to false so N4 shows no effect until it is enabled"
+  ],
+  "files_touched": [
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.57.gs",
+    "CODE-GS/PORTFOLIO_DB/ENGINE_Fundamental.gs",
+    "CODE-GS/PORTFOLIO_DB/ENGINE_Signals_Code.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_V9.7.57_ReleaseNote.md",
+    "CODE-GS/PORTFOLIO_DB/portfolio_db_v9_7_57_release.json",
+    "MEMORY/2026-12-12_MOAT_FIBO_DECISIONS.md",
+    "MEMORY/moat_fibo_decisions.json",
+    "tools/test_v9757.js",
+    "tools/test_n5_engine.js",
+    "tools/seed_moat_v9756.py",
+    "Context Summary/2026-12-12_Context_Summary_MOAT_SingleSource_RRFibo.md"
+  ],
+  "pickup_checks": [
+    "action=version is 9.7.56 or 9.7.57",
+    "action=engineInfo returns fund 9.7.56 and signals 9.7.56",
+    "action=fundamentals returns 27 rows with QQQ CLOSED and 17 MANUAL rows",
+    "action=hsScan skips QQQ",
+    "first next task is P1 deploy 9.7.57"
+  ]
+}
