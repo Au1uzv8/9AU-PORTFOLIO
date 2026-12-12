@@ -10,7 +10,7 @@
  * ============================================================================
  */
 
-var ENGINE_SIGNALS_BUILD = '9.7.53b';
+var ENGINE_SIGNALS_BUILD = '9.7.56';   /* v9.7.56 — ป้ายตรวจว่า deploy ถึง (N5) */
 var CONFIG = {
   // ---------------- แหล่งข้อมูล ----------------
   TARGET_SPREADSHEET_ID: '1R4UnNH7iz4fhRXghF61kk3W8HHkU6Hn6Lxhqz4uxa1A',

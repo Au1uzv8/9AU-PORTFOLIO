@@ -108,6 +108,17 @@ const SIGNAL_META = {
   NO_DATA:            { label: 'N/A (ไม่มีข้อมูล)',             priority: '',   emoji: '',   side: 'NONE'  }
 };
 
+/* v9.7.59 (N3) — ค่าคงที่ HS ชุดเดียวกับ BE · tools/test_hs_parity.js กันเพี้ยน
+   ใช้เฉพาะทางถอย เมื่อ payload จาก action=hsSummary ไม่มี verdict ติดมา */
+const HS_RULE = {
+  minMoat: 4,
+  rsiMax: 45,
+  ddMax: -5,
+  momentum: true,
+  rsiDip: 35,
+  ddConfirmed: -10
+};
+
 let PORTFOLIO = [];
 let SELECTED_TICKER = "";
 let ACTIVE_FILTERS = { priority: 'all', market: 'all' };
@@ -153,20 +164,37 @@ function evaluateItem(raw) {
 
   const ddPct = avgCost > 0 ? ((price - avgCost) / avgCost) * 100 : 0;
 
-  const isBelowEma50 = ema50 != null && price < ema50;
-  const isRsiDip = rsi != null && rsi <= 35;
-  const isMacdBearish = macd != null && macdSignal != null && macd < macdSignal;
-  const setupAReentry = isBelowEma50 && isRsiDip && isMacdBearish;
+  /* v9.7.59 (N3) — ใช้ผลตัดสินจาก BE ก่อน · ถ้าไม่มีจึงคำนวณด้วยค่าคงที่ชุดเดียวกับ BE */
+  const beVerdict = String(raw.verdict || "").toUpperCase();
+  const beSignal  = String(raw.signal || "").toUpperCase();
+  const rsiPrev   = raw.rsiPrev != null ? Number(raw.rsiPrev) : null;
+  const rule      = HS_RULE;
+
+  const okMoat  = moat >= rule.minMoat;
+  const okRsi   = rsi != null && rsi > 0 && rsi <= rule.rsiMax;
+  const okTrend = ema50 != null && price > 0 && price < ema50;
+  const okMacd  = macd != null && macdSignal != null && macd < macdSignal;
+  const okMom   = !rule.momentum || (rsi != null && rsiPrev != null && rsi > rsiPrev);
+  const okDd    = ddPct <= rule.ddMax;
+
+  const beSignalKey = function () {
+    if (beSignal.indexOf("OVERBOUGHT") > -1) return "OVERBOUGHT_TRAIL";
+    if (beSignal.indexOf("DOWNTREND") > -1) return "OVERSOLD_DOWNTREND";
+    if (beSignal.indexOf("SELL") > -1) return "SELL_SIGNAL";
+    if (beSignal.indexOf("MOMENTUM") > -1) return "MOMENTUM_FADING";
+    return "NORMAL";
+  };
 
   let sigKey = raw.signalKey || "NORMAL";
   if (!raw.signalKey) {
     if (price === 0) sigKey = "NO_DATA";
-    else if (moat === 5 && setupAReentry && ddPct <= -10) sigKey = "BUY_CONFIRMED";
-    else if (moat >= 4 && setupAReentry) sigKey = "BUY_PENDING";
-    else if (setupAReentry) sigKey = "SETUP_A_V2";
-    else if (rsi != null && rsi <= 35 && ema200 != null && price > ema200) sigKey = "OVERSOLD_WATCH";
-    else if (rsi != null && rsi <= 35 && ema200 != null && price <= ema200) sigKey = "OVERSOLD_DOWNTREND";
+    else if (beVerdict === "P1") sigKey = "BUY_CONFIRMED";
+    else if (beVerdict === "P2") sigKey = "BUY_PENDING";
+    else if (beVerdict === "P3") sigKey = beSignalKey();
+    else if (okMoat && okRsi && okTrend && okMacd && okMom && okDd) sigKey = "BUY_CONFIRMED";
+    else if (okMoat && okRsi && okTrend) sigKey = "BUY_PENDING";
     else if (rsi != null && rsi >= 70) sigKey = "OVERBOUGHT_TRAIL";
+    else if (ema200 != null && price > 0 && price <= ema200 && rsi != null && rsi > 0 && rsi <= rule.rsiDip) sigKey = "OVERSOLD_DOWNTREND";
     else if (ema50 != null && ema200 != null && ema50 < ema200 && price < ema50) sigKey = "SELL_SIGNAL";
     else if (macdHist != null && macdHist < 0 && rsi != null && rsi < 45) sigKey = "MOMENTUM_FADING";
   }

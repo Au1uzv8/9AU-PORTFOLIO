@@ -1,0 +1,44 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.58",
+  "date": "2026-12-12",
+  "status": "code-complete-not-deployed",
+  "title": "planner uses SIGNALS as a secondary condition",
+  "app_version": "9.7.58",
+  "task": "N2",
+  "before": "the rebalance planner ranked buy candidates by MOAT and price gap only, SIGNALS never reached it",
+  "after": [
+    "candidates whose signal starts with SELL are removed and listed in blocked",
+    "technical priority P1 to P3 is the sort key right after MOAT",
+    "score and RSI are recorded in the plan note"
+  ],
+  "selection_order": [
+    "higher MOAT wins",
+    "tie on MOAT means better technical priority wins",
+    "tie again means lower WATCHLIST PRIORITY number wins",
+    "tie again means bigger gap to the buy target wins"
+  ],
+  "functions_added": ["signalsTechMap_", "techRank_", "techIsSell_"],
+  "signals_columns_read": ["Ticker", "Signal Status", "Priority", "Score (x/5)", "RSI (14)", "Trend (EMA)"],
+  "note_format": "[AUTO:RB] moat <n> · tech <P1|P2|P3|-> <score>/5 rsi <rsi> · gap <pct>%",
+  "blocked_format": "ไม่ซื้อ<market>: เทคนิคเป็น SELL <n> ตัว · <ticker> (<signal>) · ...",
+  "scope": "rebalancePlan_ only, HS scan and IPO are unchanged",
+  "tests": {
+    "test_v9758": "31/31 passed",
+    "test_v9757_against_9758": "29/29 passed no regression",
+    "test_v9756_against_9758": "42/42 passed no regression",
+    "test_n5_engine": "10/10 passed",
+    "node_check": "passed"
+  },
+  "caveats": [
+    "when the SIGNALS tab is empty or has no Ticker column nothing is filtered, the condition is advisory only",
+    "every signal starting with SELL is removed including SELL Death Cross",
+    "HS scan and IPO picker are not affected"
+  ],
+  "files_touched": [
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.58.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_V9.7.58_ReleaseNote.md",
+    "tools/test_v9758.js"
+  ],
+  "deploy": "paste PORTFOLIO_DB_Code_V9.7.58.gs over Code.gs and deploy a new version, then check action=version returns 9.7.58 and the rebalance note contains the word tech"
+}

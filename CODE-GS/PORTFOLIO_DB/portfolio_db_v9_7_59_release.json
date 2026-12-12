@@ -1,0 +1,53 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.59",
+  "date": "2026-12-12",
+  "status": "code-complete-not-deployed",
+  "title": "HolyShit single formula, FE equals BE",
+  "task": "N3",
+  "spec": "MEMORY/AUDIT/2026-12-12_SPEC_HS_Parity.md",
+  "approach": "A with a B-style fallback: BE decides, FE displays BE verdict and only computes with the same constants when the verdict is absent",
+  "fe_files": ["assets/js/MyAssets_HolyShit.js"],
+  "be_files": ["CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.59.gs"],
+  "shared_constants": {
+    "minMoat": 4,
+    "rsiMax": 45,
+    "ddMax": -5,
+    "momentum": true,
+    "rsiDip": 35,
+    "ddConfirmed": -10
+  },
+  "be_added": ["hsRuleInfo_", "hsEvalItem_", "hsSummaryDecorated_"],
+  "be_changed": [
+    "runHsScan_ now calls hsEvalItem_ instead of computing on its own",
+    "route hsSummary now returns hsSummaryDecorated_",
+    "every hsSummary item carries verdict, signal, ruleReason, ruleId, rsiPrev and dd"
+  ],
+  "fe_changed": [
+    "HS_RULE constant block added",
+    "evaluateItem prefers raw.verdict, maps P1 to BUY_CONFIRMED and P2 to BUY_PENDING",
+    "fallback computes with the same rule as BE including the RSI rising test"
+  ],
+  "drift_guard": "tools/test_hs_parity.js compares five constants between FE and BE and fails on mismatch",
+  "tests": {
+    "test_hs_parity": "27/27 passed",
+    "test_v9756_against_9759": "42/42 passed",
+    "test_v9757_against_9759": "29/29 passed",
+    "test_v9758_against_9759": "31/31 passed",
+    "test_n5_engine": "10/10 passed",
+    "node_check": "BE and FE passed",
+    "total": 139
+  },
+  "behaviour_changes": [
+    "the web P1 now matches the planner P1",
+    "SETUP_A_V2 and OVERSOLD_WATCH are no longer produced by the formula because BE has no such levels"
+  ],
+  "deploy": [
+    "BE: paste PORTFOLIO_DB_Code_V9.7.59.gs over Code.gs and deploy a new version",
+    "BE: confirm action=version is 9.7.59 and action=hsSummary has a verdict on every item",
+    "FE: commit and push assets/js/MyAssets_HolyShit.js for GitHub Pages",
+    "FE: open the HolyShit page and compare P1 with action=hsScan",
+    "run python tools deploy_gate ack after both sides are confirmed"
+  ],
+  "ordering_note": "pushing FE first is safe because the fallback uses HS_RULE, but the page may differ from the planner until BE is deployed"
+}

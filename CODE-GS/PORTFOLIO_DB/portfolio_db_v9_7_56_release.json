@@ -1,0 +1,100 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.56",
+  "date": "2026-12-12",
+  "status": "deployed-and-verified",
+  "verified_at": "2026-12-12T08:06:00+07:00",
+  "verification": {
+    "api_version": "9.7.56",
+    "engine_fund_build": "9.7.56",
+    "fundamentals_rows": 27,
+    "active_rows": 20,
+    "closed_rows": 7,
+    "manual_overrides": 17,
+    "auto_rows": 10,
+    "override_survived_sync": true,
+    "watchlist_vs_fundamentals_mismatch": 0,
+    "closed_flag_effective": "QQQ skipped by hsScan when status is CLOSED",
+    "hs_scan": { "scanned": 13, "skipped": ["QQQ"], "p2": ["SCHD", "TSLA", "SPGP"] },
+    "rebalance_th": "HOLD, no CLOSED name leaked"
+  },
+  "backups": [
+    "_BACKUP/fundamentals_2026-12-12_pre_sync_9756.json",
+    "_BACKUP/fundamentals_2026-12-12_after_9756_deploy.json",
+    "_BACKUP/fundamentals_2026-12-12_final_9756.json"
+  ],
+  "title": "MOAT single source and CLOSED status flag",
+  "source_decisions": "MEMORY/2026-12-12_MOAT_FIBO_DECISIONS.md",
+  "app_version": "9.7.56",
+  "engine_fund_build": "9.7.56",
+  "schema_change": {
+    "from_columns": 30,
+    "to_columns": 33,
+    "added": [
+      { "index": 31, "name": "MOAT Source", "values": ["AUTO", "MANUAL"] },
+      { "index": 32, "name": "MOAT Override", "values": "number 0-5 or blank" },
+      { "index": 33, "name": "Status", "values": ["ACTIVE", "CLOSED"] }
+    ]
+  },
+  "status_rule": "ACTIVE when the ticker is in an ACTIVE WATCHLIST row or has a HOLDING position, otherwise CLOSED",
+  "files_touched": [
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.56.gs",
+    "CODE-GS/PORTFOLIO_DB/ENGINE_Fundamental.gs",
+    "tools/test_v9756.js"
+  ],
+  "rollback": {
+    "code": "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.55.gs",
+    "note": "old version file is kept, never delete"
+  },
+  "behavior_changes": [
+    { "site": "rrMap_", "before": "MOAT from HOLYSHIT column", "after": "MOAT from FUNDAMENTALS, sell and rebuy still from HOLYSHIT" },
+    { "site": "rebalancePlan_", "before": "WATCHLIST MOAT", "after": "fundMoatMap_ and skip CLOSED rows" },
+    { "site": "runHsScan_", "before": "HOLYSHIT moat", "after": "fundMoatMap_ and skip CLOSED rows" },
+    { "site": "syncWatchlist_", "before": "never changed MOAT", "after": "copies MOAT from FUNDAMENTALS" }
+  ],
+  "fallback": "when FUNDAMENTALS has no row for a ticker the planner falls back to WATCHLIST MOAT and marks the plan note with wl fallback",
+  "deploy_steps": [
+    "paste ENGINE_Fundamental.gs into the PORTFOLIO_DB project",
+    "paste PORTFOLIO_DB_Code_V9.7.56.gs as Code.gs",
+    "deploy new version",
+    "action=version returns 9.7.56",
+    "action=engineInfo fund equals 9.7.56",
+    "action=fundamentalsSync grows rows to 27",
+    "action=fundamentalsSetMoat with the seed payload writes 12",
+    "action=fundamentals shows the eight Thai names as MANUAL and ACTIVE",
+    "run fundamentalsSync again and confirm the override survives and QQQ is CLOSED",
+    "action=watchlistSync copies MOAT into WATCHLIST",
+    "action=rebalance market TH dry run shows no CLOSED name"
+  ],
+  "seed_payload": {
+    "items": [
+      { "ticker": "BKK:ADVANC", "moat": 5 },
+      { "ticker": "BKK:AOT", "moat": 5 },
+      { "ticker": "BKK:CPALL", "moat": 4 },
+      { "ticker": "BKK:KBANK", "moat": 4 },
+      { "ticker": "BKK:PTT", "moat": 4 },
+      { "ticker": "BKK:GPSC", "moat": 4 },
+      { "ticker": "BKK:CPN", "moat": 4 },
+      { "ticker": "BKK:WHA", "moat": 3 },
+      { "ticker": "BKK:BDMS", "moat": 4 },
+      { "ticker": "BKK:TISCO", "moat": 3 },
+      { "ticker": "BKK:SVT", "moat": 2 },
+      { "ticker": "BKK:RCL", "moat": 2 },
+      { "ticker": "SPCX", "moat": 2 },
+      { "ticker": "BRK.B", "moat": 5 },
+      { "ticker": "SPGP", "moat": 4 },
+      { "ticker": "QQQI", "moat": 3 },
+      { "ticker": "TSLA", "moat": 4 }
+    ]
+  },
+  "tests": {
+    "test_v9756": "42/42 passed",
+    "node_check": "both files passed",
+    "regression_v9753": "10/10 passed"
+  },
+  "not_in_scope": [
+    "N4 fibo RR with reversal and momentum",
+    "N5 deploy ENGINE_Signals_Code",
+    "HOLYSHIT SPCX row still records 5.8303 shares while the holding is 3.83032"
+  ]
+}

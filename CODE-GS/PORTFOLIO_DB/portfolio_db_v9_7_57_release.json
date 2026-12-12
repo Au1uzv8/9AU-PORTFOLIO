@@ -1,0 +1,66 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.57",
+  "date": "2026-12-12",
+  "status": "code-complete-not-deployed",
+  "title": "RR fibo zone with reversal and momentum filter",
+  "app_version": "9.7.57",
+  "decision": "D2 - use the latest forty bar swing, not the IPO range",
+  "default": "disabled, behaviour identical to 9.7.56 until rrFiboEnabled is true",
+  "rule": [
+    "take the last swingBars daily candles, find the highest high and the lowest low",
+    "require an up leg, meaning the index of the low is before the index of the high",
+    "shallow level equals high minus fibShallow times the range",
+    "deep level equals high minus fibDeep times the range",
+    "rebuy is the lower of the shallow level and sell times one minus minGapPct",
+    "skip when the rebuy would fall below the deep level",
+    "skip when RSI 14 of the window is outside rsiFloor to rsiCeil",
+    "record every skip reason in the blocked array of the result"
+  ],
+  "functions_added": [
+    "rrFiboConfig_",
+    "rrFiboCore_",
+    "rrFiboPickRebuy_",
+    "rrFiboPlan_"
+  ],
+  "config_keys": [
+    { "key": "rrFiboEnabled", "default": false },
+    { "key": "rrFiboBars", "default": 40 },
+    { "key": "rrFiboShallow", "default": 38.2 },
+    { "key": "rrFiboDeep", "default": 61.8 },
+    { "key": "rrFiboMinGapPct", "default": 5 },
+    { "key": "rrFiboRsiFloor", "default": 30 },
+    { "key": "rrFiboRsiCeil", "default": 70 }
+  ],
+  "enable_command": "action=setConfig&payload={\"key\":\"rrFiboEnabled\",\"value\":\"true\"}",
+  "files_touched": [
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.57.gs",
+    "CODE-GS/PORTFOLIO_DB/ENGINE_Signals_Code.gs",
+    "tools/test_v9757.js",
+    "tools/test_n5_engine.js"
+  ],
+  "tests": {
+    "test_v9757": "29/29 passed",
+    "test_v9756_against_9756": "42/42 passed",
+    "test_v9756_against_9757": "42/42 passed, no regression",
+    "test_n5_engine": "10/10 passed",
+    "node_check": "passed"
+  },
+  "n5": {
+    "state": "done and verified 2026-12-12 08:36",
+    "root_cause": "the pasted ENGINE_Signals_Code.gs still had the old content without the build var, not a missing file and not a name collision",
+    "correction": "an earlier note claimed an old Signals_Code.gs had to be deleted, that was wrong, the project has eight files and no duplicate",
+    "evidence": {
+      "api_version": "9.7.56",
+      "engine_fund_build": "9.7.56",
+      "engine_signals_build": "9.7.56",
+      "signals_refresh": "ok in 10.5 seconds, 19 rows, updatedAt 08:36",
+      "signals_triggers": 2,
+      "triggers_note": "two buildAndSyncSignalsSheet triggers are by design, Thai round 17:00 and US round 05:00"
+    },
+    "build_stamp": "ENGINE_SIGNALS_BUILD = 9.7.56"
+  },
+  "open_items": [
+    "HOLYSHIT SPCX row still records 5.8303 shares while the holding is 3.83032 and there is no API to update that row"
+  ]
+}

@@ -18,7 +18,7 @@
  * CONFIG สำหรับ Fundamental
  * ============================================================================ */
 
-var ENGINE_FUND_BUILD = '9.7.53b';  /* v9.7.54 — ป้ายตรวจว่า deploy ถึง */
+var ENGINE_FUND_BUILD = '9.7.56';   /* v9.7.56 — MOAT Override + Status CLOSED */
 var CONFIG_FUND = {
   FUNDAMENTALS_TAB:  'FUNDAMENTALS',
   HELPER_TAB:        '_FUND_HELPER',   // sheet ชั่วคราว ซ่อนจากผู้ใช้
@@ -45,8 +45,17 @@ var FUND_HEADERS = [
   'ROE', 'ROA', 'Gross Margin', 'Net Margin', 'D/E',
   'Return 1Y', 'Return 3Y', 'Return YTD', 'Cat 1Y', 'Cat 3Y', 'Category',
   'MOAT Score', 'MOAT Level', 'MOAT Passed', 'MOAT Missing',
-  'Verdict', 'Signal', 'Priority'
-]; // 30 columns — v3.2
+  'Verdict', 'Signal', 'Priority',
+  'MOAT Source', 'MOAT Override', 'Status'
+]; // 33 columns — v9.7.56 (MOAT Source = AUTO | MANUAL · Status = ACTIVE | CLOSED)
+
+/** ระดับ MOAT จากคะแนน — ใช้ร่วมกันทุกทาง ไม่ให้มีสูตรที่สอง */
+function moatLevelOf_(score) {
+  if (score === null || score === undefined || score === '') return 'N/A';
+  var s = Number(score);
+  if (isNaN(s)) return 'N/A';
+  return s >= 4 ? 'Wide' : s >= 3 ? 'Narrow' : s >= 2 ? 'Mixed' : 'Weak';
+}
 
 /* ============================================================================
  * ฟังก์ชันหลัก
@@ -60,8 +69,30 @@ function buildAndSyncFundamentalsSheet() {
   var holdings = getHoldingsList_(ss);
   if (!holdings.length) throw new Error('ไม่พบรายการหุ้นในแท็บ THAI_TRADES / TRADES');
 
+  /* v9.7.56 — รายชื่อแถว = ที่เคยถือ + WATCHLIST ที่ ACTIVE
+     ไม่ลบประวัติของสถานะที่ปิดแล้ว แต่ติดธง CLOSED ให้ planner มองข้าม */
+  var wlMap = readWatchlistMap_(ss);
+  var universe = [], seenTk = {};
+  holdings.forEach(function(h) {
+    var t = String(h.ticker || '').toUpperCase().trim();
+    if (!t || seenTk[t]) return;
+    seenTk[t] = true;
+    universe.push({
+      ticker: t, market: h.market, group: h.group,
+      status: (wlMap[t] || h.position === 'HOLDING') ? 'ACTIVE' : 'CLOSED'
+    });
+  });
+  Object.keys(wlMap).forEach(function(t) {
+    if (seenTk[t]) return;
+    seenTk[t] = true;
+    universe.push({
+      ticker: t, market: t.indexOf('BKK:') === 0 ? 'TH' : 'US',
+      group: String(wlMap[t].group || ''), status: 'ACTIVE'
+    });
+  });
+
   var signalMap = readSignalMap_(ss);
-  var tickers   = holdings.map(function(h) { return h.ticker; });
+  var tickers   = universe.map(function(x) { return x.ticker; });
   var fundMap   = fetchAllGoogleFinance_(ss, tickers);
 
   /* v9.7.52 — กันข้อมูลหาย: ถ้า GoogleFinance ไม่คืนค่า ใช้ค่าเดิมในชีตต่อ ไม่เขียนทับด้วย null */
@@ -75,8 +106,8 @@ function buildAndSyncFundamentalsSheet() {
   var results  = [];
   var syncTime = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm');  /* v9.7.51 ISO */
 
-  for (var i = 0; i < holdings.length; i++) {
-    var item    = holdings[i];
+  for (var i = 0; i < universe.length; i++) {
+    var item    = universe[i];
     var raw     = fundMap[item.ticker] || null;
     var prev    = prevMap[String(item.ticker).toUpperCase()] || null;
     var carried = false, keepPrevMoat = null, prevType = prev ? String(prev.type || '') : '';
@@ -105,6 +136,18 @@ function buildAndSyncFundamentalsSheet() {
                missing: String(prev.moatMissing || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean) };
       carried = true;
     }
+    /* v9.7.56 — MANUAL override ชนะสูตร และคงอยู่ข้าม sync */
+    var prevSource   = prev ? String(prev.moatSource || 'AUTO').toUpperCase() : 'AUTO';
+    var rawOverride  = prev ? prev.moatOverride : null;
+    var overrideNum  = (rawOverride === null || rawOverride === undefined || rawOverride === '')
+                       ? null : Number(rawOverride);
+    if (overrideNum !== null && isNaN(overrideNum)) overrideNum = null;
+    var moatSource   = (prevSource === 'MANUAL') ? 'MANUAL' : 'AUTO';
+    if (moatSource === 'MANUAL' && overrideNum !== null) {
+      moat = { score: overrideNum, level: moatLevelOf_(overrideNum),
+               passed: ['ยืนยันด้วยมือ (MANUAL)'], missing: moat.missing };
+    }
+
     var verdict = combinedVerdict_(sig.priority, moat.score);
 
     results.push({
@@ -119,11 +162,16 @@ function buildAndSyncFundamentalsSheet() {
       moatScore:   moat.score, moatLevel: moat.level,
       moatPassed:  moat.passed.join(', '),
       moatMissing: moat.missing.join(', '),
+      moatSource:  moatSource,
+      moatOverride: (moatSource === 'MANUAL') ? overrideNum : null,
+      status:      item.status,
       signal: sig.signal, priority: sig.priority, verdict: verdict
     });
 
-    var label = (raw ? ('MOAT ' + moat.score + '/5 (' + moat.level + ')') : 'N/A') + (carried ? ' [carry]' : '');
-    Logger.log('[' + (i+1) + '/' + holdings.length + '] ' + item.ticker +
+    var label = (raw ? ('MOAT ' + moat.score + '/5 (' + moat.level + ')') : 'N/A') +
+                (carried ? ' [carry]' : '') + (moatSource === 'MANUAL' ? ' [manual]' : '') +
+                ' [' + item.status + ']';
+    Logger.log('[' + (i+1) + '/' + universe.length + '] ' + item.ticker +
                ' | ' + label + ' | ' + (sig.priority||'Normal') + ' | ' + verdict);
   }
 
@@ -131,6 +179,31 @@ function buildAndSyncFundamentalsSheet() {
   PropertiesService.getScriptProperties().setProperty('LAST_FUND_SYNC_AT', syncTime);
   var secs = Number(((Date.now() - startedAt) / 1000).toFixed(1));
   Logger.log('อัปเดตแท็บ FUNDAMENTALS เสร็จ (' + n + ' รายการ) ใช้เวลา ' + secs + ' วินาที');
+}
+
+/** v9.7.56 — อ่าน WATCHLIST ที่ ACTIVE เป็น { TICKER: {group, moat} } ใช้ขยายรายชื่อแถว */
+function readWatchlistMap_(ss) {
+  var out = {};
+  try {
+    var sh = ss.getSheetByName('WATCHLIST');
+    if (!sh || sh.getLastRow() < 2) return out;
+    var rows = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues();
+    var head = rows.shift().map(function(h) { return String(h).trim().toUpperCase(); });
+    var iT = head.indexOf('TICKER'), iA = head.indexOf('ACTIVE');
+    var iG = head.indexOf('GROUP'), iM = head.indexOf('MOAT');
+    if (iT < 0) return out;
+    rows.forEach(function(r) {
+      var t = String(r[iT] || '').toUpperCase().trim();
+      if (!t) return;
+      if (iA > -1) {
+        var a = String(r[iA] == null ? '' : r[iA]).trim().toUpperCase();
+        if (a !== '' && ['FALSE', '0', 'NO', 'N'].indexOf(a) > -1) return;
+      }
+      out[t] = { group: iG > -1 ? String(r[iG] || '') : '',
+                 moat:  iM > -1 ? (Number(r[iM]) || 0) : 0 };
+    });
+  } catch (e) {}
+  return out;
 }
 
 /* ============================================================================
@@ -346,7 +419,10 @@ function writeFundamentalsSheet_(ss, results) {
       '', '', '', '', '',
       '', '', '', '', '', '',
       r.moatScore != null ? r.moatScore : '', r.moatLevel, r.moatPassed, r.moatMissing,
-      r.verdict, r.signal, r.priority
+      r.verdict, r.signal, r.priority,
+      String(r.moatSource || 'AUTO'),                 // 30: MOAT Source
+      (r.moatOverride == null ? '' : r.moatOverride), // 31: MOAT Override
+      String(r.status || 'ACTIVE')                    // 32: Status
     ];
   });
 
@@ -446,6 +522,9 @@ function getFundamentalsPayload_() {
       /* MOAT + verdict */
       moatScore: num(it.moatScore), moatLevel: it.moatLevel || '',
       moatPassed: arr(it.moatPassed), moatMissing: arr(it.moatMissing),
+      moatSource: String(it.moatSource || 'AUTO').toUpperCase(),
+      moatOverride: num(it.moatOverride),
+      status: String(it.status || 'ACTIVE').toUpperCase(),
       verdict: it.verdict || '', signal: it.signal || '', priority: it.priority || ''
     };
   });
@@ -509,7 +588,8 @@ function listFundamentals_() {
     'Cat 3Y':'cat3y',   'Category':'category',
     'MOAT Score':'moatScore', 'MOAT Level':'moatLevel',
     'MOAT Passed':'moatPassed', 'MOAT Missing':'moatMissing',
-    'Verdict':'verdict', 'Signal':'signal',  'Priority':'priority'
+    'Verdict':'verdict', 'Signal':'signal',  'Priority':'priority',
+    'MOAT Source':'moatSource', 'MOAT Override':'moatOverride', 'Status':'status'
   };
 
   var rows = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues();
@@ -529,6 +609,9 @@ function listFundamentals_() {
         if (h === 'MOAT Score') val = Number(val) || 0;
         obj[key] = (val === '') ? null : val;
       });
+      /* v9.7.56 — แถวเก่าที่ยังไม่มีคอลัมน์ Status ถือว่า ACTIVE */
+      if (!obj.status) obj.status = 'ACTIVE';
+      if (!obj.moatSource) obj.moatSource = 'AUTO';
       return obj;
     });
 
@@ -619,6 +702,7 @@ function saveFundamental_(payload) {
   /* ── หา existing row ─────────────────────────────── */
   var existingRow = -1;
   var existingBeta = null, existingGroup = '', existingSig = '', existingPri = '';
+  var existingSource = 'AUTO', existingOverride = '', existingStatus = 'ACTIVE';
 
   if (sh.getLastRow() > 1) {
     var allH = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
@@ -636,6 +720,9 @@ function saveFundamental_(payload) {
         var si  = allH.indexOf('Signal');   if (si>-1)  existingSig   = String(eRow[si]||'');
         var pi  = allH.indexOf('Priority'); if (pi>-1)  existingPri   = String(eRow[pi]||'');
         var gi  = allH.indexOf('Group');    if (gi>-1)  existingGroup = String(eRow[gi]||'');
+        var mi  = allH.indexOf('MOAT Source');   if (mi>-1) existingSource   = String(eRow[mi]||'AUTO') || 'AUTO';
+        var oi  = allH.indexOf('MOAT Override'); if (oi>-1) existingOverride = eRow[oi];
+        var sti = allH.indexOf('Status');        if (sti>-1) existingStatus  = String(eRow[sti]||'ACTIVE') || 'ACTIVE';
       }
     }
   }
@@ -702,7 +789,10 @@ function saveFundamental_(payload) {
     moat.missing.join(', '),                // 26
     verdict,                                // 27
     finalSig,                               // 28
-    finalPri                                // 29
+    finalPri,                               // 29
+    existingSource,                         // 30 MOAT Source
+    existingOverride,                       // 31 MOAT Override
+    existingStatus                          // 32 Status
   ];
 
   if (existingRow > -1) {
@@ -725,6 +815,97 @@ function saveFundamental_(payload) {
 }
 
 
+
+/**
+ * setFundamentalMoat_(payload) v9.7.56
+ * ตั้ง MOAT แบบยืนยันด้วยมือ (MANUAL) ให้ 1 หรือหลายตัว
+ * payload: { items:[{ticker, moat, status?, group?, type?}], source?:'MANUAL'|'AUTO' }
+ * - มีแถวอยู่แล้ว → เขียนเฉพาะคอลัมน์ MOAT/สถานะ ไม่แตะราคาและค่าพื้นฐาน
+ * - ไม่มีแถว → สร้างแถวใหม่ 33 คอลัมน์ สถานะ ACTIVE
+ */
+function setFundamentalMoat_(payload) {
+  var p = payload || {};
+  var items = Array.isArray(p.items) ? p.items : (p.ticker ? [p] : []);
+  if (!items.length) throw new Error('ต้องระบุ items');
+
+  var ss = getTargetSpreadsheet_();
+  var sh = ss.getSheetByName(CONFIG_FUND.FUNDAMENTALS_TAB);
+  if (!sh) { sh = ss.insertSheet(CONFIG_FUND.FUNDAMENTALS_TAB); }
+  var width = FUND_HEADERS.length;
+  sh.getRange(1, 1, 1, width).setValues([FUND_HEADERS]);   /* ขยายหัวให้ครบ 33 คอลัมน์ */
+
+  var num = function(x) {
+    if (x === null || x === undefined || x === '') return null;
+    var v = Number(x); return isNaN(v) ? null : v;
+  };
+  var head = sh.getRange(1, 1, 1, width).getValues()[0].map(function(h) { return String(h).trim(); });
+  var col = function(name) { return head.indexOf(name); };
+  var cT = col('Ticker'), cMkt = col('Market'), cGrp = col('Group'), cType = col('Type');
+  var cScore = col('MOAT Score'), cLevel = col('MOAT Level');
+  var cPass = col('MOAT Passed'), cMiss = col('MOAT Missing');
+  var cSrc = col('MOAT Source'), cOvr = col('MOAT Override'), cStat = col('Status');
+  var cVer = col('Verdict');
+  if (cT < 0 || cScore < 0) throw new Error('หัวคอลัมน์ FUNDAMENTALS ไม่ครบ');
+
+  var idx = {};
+  if (sh.getLastRow() > 1) {
+    var body = sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues();
+    body.forEach(function(r, i) {
+      var t = String(r[cT] || '').toUpperCase().trim();
+      if (t) idx[t] = i + 2;
+    });
+  }
+
+  var source = (String(p.source || 'MANUAL').toUpperCase() === 'AUTO') ? 'AUTO' : 'MANUAL';
+  var done = [], skipped = [], created = 0;
+
+  items.forEach(function(it) {
+    var t = String(it.ticker || '').toUpperCase().trim();
+    if (!t) return;
+    var m = num(it.moat);
+    if (m === null || m < 0 || m > 5) { skipped.push({ ticker: t, reason: 'moat ต้องอยู่ระหว่าง 0-5' }); return; }
+    var status  = (String(it.status || 'ACTIVE').toUpperCase() === 'CLOSED') ? 'CLOSED' : 'ACTIVE';
+    var level   = moatLevelOf_(m);
+    var verdict = (source === 'MANUAL' && m >= 4) ? 'Fundamental Only' : '';
+
+    if (idx[t]) {
+      var rowNo = idx[t];
+      sh.getRange(rowNo, cScore + 1).setValue(m);
+      if (cLevel > -1) sh.getRange(rowNo, cLevel + 1).setValue(level);
+      if (cPass  > -1) sh.getRange(rowNo, cPass  + 1).setValue('ยืนยันด้วยมือ (MANUAL)');
+      if (cSrc   > -1) sh.getRange(rowNo, cSrc   + 1).setValue(source);
+      if (cOvr   > -1) sh.getRange(rowNo, cOvr   + 1).setValue(source === 'MANUAL' ? m : '');
+      if (cStat  > -1) sh.getRange(rowNo, cStat  + 1).setValue(status);
+      if (cVer   > -1 && verdict) sh.getRange(rowNo, cVer + 1).setValue(verdict);
+      done.push({ ticker: t, moat: m, level: level, status: status, mode: 'updated' });
+    } else {
+      var r = [];
+      for (var k = 0; k < width; k++) r.push('');
+      r[cT] = t;
+      if (cMkt  > -1) r[cMkt]  = (t.indexOf('BKK:') === 0) ? 'TH' : 'US';
+      if (cGrp  > -1) r[cGrp]  = String(it.group || '');
+      if (cType > -1) r[cType] = String(it.type || '');
+      r[cScore] = m;
+      if (cLevel > -1) r[cLevel] = level;
+      if (cPass  > -1) r[cPass]  = 'ยืนยันด้วยมือ (MANUAL)';
+      if (cMiss  > -1) r[cMiss]  = '';
+      if (cSrc   > -1) r[cSrc]   = source;
+      if (cOvr   > -1) r[cOvr]   = source === 'MANUAL' ? m : '';
+      if (cStat  > -1) r[cStat]  = status;
+      if (cVer   > -1 && verdict) r[cVer] = verdict;
+      sh.appendRow(r);
+      created++;
+      done.push({ ticker: t, moat: m, level: level, status: status, mode: 'created' });
+    }
+  });
+
+  PropertiesService.getScriptProperties().setProperty(
+    'LAST_FUND_MOAT_SET_AT',
+    Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm')
+  );
+  return { ok: true, source: source, written: done.length, created: created,
+           items: done, skipped: skipped };
+}
 
 /**
  * sendFanTong_(payload)
