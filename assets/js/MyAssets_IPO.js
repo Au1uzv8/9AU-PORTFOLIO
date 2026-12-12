@@ -233,8 +233,15 @@ function evaluate(bars, ipoPrice) {
 // ── API ───────────────────────────────────────────────────────────
 
 async function api(params) {
-  const r = await fetch(WEB_APP_URL + '?' + params, { cache: 'no-store' });
-  return r.json();
+  /* v9.7.66 — ใส่ timeout กันหน้าค้างเงียบเมื่อ Apps Script ตอบช้า */
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(WEB_APP_URL + '?' + params, { cache: 'no-store', signal: ctl.signal });
+    return await r.json();
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function loadIpoRule() {
@@ -693,24 +700,50 @@ async function scanTicker(ticker) {
   return 'ok';
 }
 
-async function scanAll() {
+async function scanAll(force) {
   const btn = document.getElementById('btn-scan');
   btn.disabled = true;
   setScanPill(true);
 
-  const total = IPO_LIST.length;
+  /* v9.7.66 — ถ้าระดับมาจาก BE แล้ว ไม่ต้องยิงกราฟครบ 24 ตัวตอนเปิดหน้า
+     ซึ่งเป็นสาเหตุที่หน้าค้างเงียบ · กดปุ่มสแกนเองจึงบังคับสแกนเต็ม */
+  const targets = IPO_LIST.filter(function (it) {
+    if (force) return true;
+    return !BE_STATE[String(it.ticker || '').toUpperCase()];
+  });
+
+  if (!targets.length) {
+    const now0 = new Date().toLocaleTimeString('th-TH');
+    document.getElementById('sb-scan-info').textContent = `ใช้ระดับจาก BE · ${now0}`;
+    setStatus(`ใช้ระดับจาก BE ครบ ${IPO_LIST.length} Symbols · กด "สแกนทันที" เพื่อคำนวณกราฟเอง`);
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-rotate"></i> สแกนทันที';
+    setScanPill(false);
+    return;
+  }
+
+  const total = targets.length;
   let okCount = 0;
   let skipOrErrCount = 0;
 
   for (let i = 0; i < total; i++) {
-    const item = IPO_LIST[i];
+    const item = targets[i];
     const idxStr = `${i + 1}/${total}`;
     btn.innerHTML = `<span class="sp"></span> กำลังสแกน ${idxStr} (${esc(item.ticker)})…`;
     setStatus(`กำลังสแกน ${idxStr} · ${item.ticker}…`);
 
-    const res = await scanTicker(item.ticker);
-    if (res === 'ok') okCount++;
-    else skipOrErrCount++;
+    try {
+      const res = await scanTicker(item.ticker);
+      if (res === 'ok') okCount++; else skipOrErrCount++;
+    } catch (err) {
+      /* v9.7.66 — ตัวเดียวพลาดต้องไม่ทำให้ทั้งลูปหยุด */
+      console.warn('[IPO Scan]', item.ticker, err && err.message);
+      skipOrErrCount++;
+      TK_STATE[item.ticker] = Object.assign({}, TK_STATE[item.ticker], {
+        note: 'สแกนไม่สำเร็จ: ' + (err && err.message ? err.message : err)
+      });
+      renderSidebar();
+    }
   }
 
   const now = new Date().toLocaleTimeString('th-TH');
@@ -747,12 +780,12 @@ function pushIpoState() {
   function cleanup() { delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
 }
 
-function scanAllNow() { scanAll(); resetCD(); }
+function scanAllNow() { scanAll(true); resetCD(); }
 
 function startAutoScan() {
   if (SCAN_TIMER) clearInterval(SCAN_TIMER);
   const ms = SCAN_MIN * 60 * 1000;
-  SCAN_TIMER = setInterval(() => { scanAll(); resetCD(); }, ms);
+  SCAN_TIMER = setInterval(() => { scanAll(false); resetCD(); }, ms);
   resetCD();
   startCD();
 }
