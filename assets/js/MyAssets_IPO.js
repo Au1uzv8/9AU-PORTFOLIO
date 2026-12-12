@@ -34,7 +34,7 @@ const P = {
 };
 
 const SCAN_MIN  = 15;
-const LS_KEY    = '9AU_IPO_STATE_v1';
+const LS_KEY    = '9AU_IPO_STATE_v2';
 const LV_COLORS = { WATCH:'#fbbf24', ZONE:'#fb923c', SETUP:'#60a5fa', TRIGGER:'#4ade80', INVALID:'#f87171', NONE:'#9ca3af' };
 const RANK      = { NONE:0, WATCH:1, ZONE:2, SETUP:3, TRIGGER:4, INVALID:-1 };
 
