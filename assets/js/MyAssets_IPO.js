@@ -156,12 +156,13 @@ function evaluate(bars, ipoPrice) {
 
   const c1 = ipoPrice > 0 && price < ipoPrice;
 
+  /* v9.7.64 — ใช้สูตรเดียวกับ BE และโมเดลต้นทาง: fib = initMax × (1 − p)
+     ของเดิมใช้ (initMax − ipoPrice) เป็นช่วง ทำให้ระดับตื้นกว่า BE มาก */
   const dd         = initMax > 0 ? (initMax - price) / initMax : 0;
-  const fibRange   = (ipoPrice > 0 && initMax > ipoPrice) ? initMax - ipoPrice : initMax;
-  const fib50      = initMax - fibRange * P.fibMin;
-  const fib618     = initMax - fibRange * P.fibDeep;
-  const c2EdgeCase = ipoPrice > 0 && price <= ipoPrice;
-  const c2         = ipoPrice > 0 && (c2EdgeCase || price <= fib50);
+  const fib50      = initMax * (1 - P.fibMin);
+  const fib618     = initMax * (1 - P.fibDeep);
+  const c2EdgeCase = ipoPrice > 0 && price <= ipoPrice;   /* ใช้แสดงผลเท่านั้น */
+  const c2         = ipoPrice > 0 && dd >= P.fibMin;
 
   const rsiArr  = rsi(closes, P.rsiP);
   const rNow    = rsiArr[last];
@@ -524,7 +525,7 @@ function renderConditions(r) {
     row('C1  ราคา < IPO_Price',              r.c1, `${f(r.price)} vs ${f(r.ipoPrice)}`) +
     row('C2  Drawdown ≥ Fib Min',            r.c2, r.c2EdgeCase
       ? `Complete round-trip · ต่ำกว่า IPO ${f(r.ipoPrice)} แล้ว`
-      : `Max ${f(r.initMax)} · ย่อ ${(r.dd*100).toFixed(1)}% · โซน Fib (IPO→Max) ${f(r.fib50)} / ${f(r.fib618)}`) +
+      : `Max ${f(r.initMax)} · ย่อ ${(r.dd*100).toFixed(1)}% · โซน Fib ของ Max ${f(r.fib50)} / ${f(r.fib618)}`) +
     row(`C3  RSI(${P.rsiP}) ม้วนหัวกลับ`,  r.c3, `RSI ${f(r.rNow)} (ก่อนหน้า ${f(r.rPrev)}) · เคย < ${P.rsiOS}: ${r.recentOS ? 'ใช่' : 'ไม่'}`) +
     row('C4  MACD Bullish Divergence',        r.c4, r.divInfo) +
     row('C5  Price Stabilization',            r.c5, 'ไม่ทำ Low ใหม่ใน 3 แท่ง + ปิดสูงกว่าแท่งก่อน') +
@@ -627,8 +628,8 @@ async function scanTicker(ticker) {
     const msgs = {
       WATCH  : `ปิด ${f(result.price)} ต่ำกว่า IPO ${f(item.ipoPrice)} (${((result.price / item.ipoPrice - 1) * 100).toFixed(1)}%)`,
       ZONE   : result.c2EdgeCase
-        ? `Complete round-trip · ราคาต่ำกว่า IPO ${f(result.ipoPrice)} · โซน Fib (IPO→Max) ${f(result.fib50)} – ${f(result.fib618)}`
-        : `ย่อ ${(result.dd * 100).toFixed(1)}% จาก Max · โซน Fib (IPO→Max) ${f(result.fib50)} – ${f(result.fib618)}`,
+        ? `Complete round-trip · ราคาต่ำกว่า IPO ${f(result.ipoPrice)} · โซน Fib ของ Max ${f(result.fib50)} – ${f(result.fib618)}`
+        : `ย่อ ${(result.dd * 100).toFixed(1)}% จาก Max · โซน Fib ของ Max ${f(result.fib50)} – ${f(result.fib618)}`,
       SETUP  : `${result.c3 ? 'RSI ม้วนหัว ' : ''}${result.c4 ? 'MACD Divergence' : ''} · รอเงื่อนไขที่เหลือ`,
       TRIGGER: `Entry ~${f(result.price)} · Stop < ${result.lastPivotLow ? f(result.lastPivotLow) : '—'} · ความเสี่ยง ${result.lastPivotLow ? ((1 - result.lastPivotLow / result.price) * 100).toFixed(1) : '?'}%`
     };
