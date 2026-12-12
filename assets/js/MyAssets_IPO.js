@@ -652,6 +652,9 @@ async function scanTicker(ticker) {
   /* v9.7.65 — ระดับยึดตาม BE ถ้ามี · ค่าที่คำนวณในเบราว์เซอร์ใช้แสดงกราฟเท่านั้น */
   const finalLevel = (beEntry && beEntry.level) ? String(beEntry.level) : result.level;
   const prevLevel = (TK_STATE[ticker] || {}).level || 'NONE';
+  /* v9.7.65 — คำนวณ rank จากระดับสุดท้าย (BE) ไม่ใช่ผลในเบราว์เซอร์ */
+  const prevRank  = RANK[prevLevel] ?? 0;
+  const curRank   = RANK[finalLevel] ?? 0;
 
   TK_STATE[ticker] = { level: finalLevel, prevLevel, ts: Date.now(), dd: result.dd,
                        price: result.price, rsi: result.rNow, note: '' };
