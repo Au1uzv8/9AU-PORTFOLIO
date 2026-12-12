@@ -1,0 +1,42 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.61",
+  "date": "2026-12-12",
+  "status": "code-complete-not-deployed",
+  "title": "hsSummary filters rows whose Status is CLOSED",
+  "task": "O32",
+  "source": "MEMORY/BACKLOG.md O32",
+  "problem": "hsSummaryDecorated_ filled a verdict for every item but never filtered CLOSED rows, so the web page still showed QQQ as P2 while the planner had already skipped it",
+  "changes": [
+    "read fundMoatMap_ with includeClosed true so every ticker status is known",
+    "skip items whose status is CLOSED",
+    "attach a status field to each remaining item",
+    "count the skipped rows in closedSkipped",
+    "return the filtered array when the input is an array"
+  ],
+  "behaviour": {
+    "before": "the HolyShit page showed QQQ as P2 WATCH_BUY",
+    "after": "QQQ no longer appears, and closedSkipped reports how many rows were dropped"
+  },
+  "files_touched": [
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.61.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_V9.7.61_ReleaseNote.md",
+    "tools/test_v9761.js"
+  ],
+  "tests": {
+    "test_v9761": "13/13",
+    "test_v9760_against_9761": "25/25",
+    "test_v9756_against_9761": "42/42",
+    "test_v9757_against_9761": "29/29",
+    "test_v9758_against_9761": "31/31",
+    "test_hs_parity_against_9761": "27/27",
+    "test_n5_engine": "10/10",
+    "node_check": "passed",
+    "total": 177
+  },
+  "deploy": [
+    "paste PORTFOLIO_DB_Code_V9.7.61.gs over Code.gs and deploy a new version",
+    "action=hsSummary returns no QQQ and closedSkipped equals 1",
+    "run python tools deploy_gate ack"
+  ]
+}
