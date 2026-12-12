@@ -1,10 +1,16 @@
 {
   "schema": "9au.deploy_state.v1",
-  "deployed_version": "9.7.63",
-  "deployed_at": "2026-12-12 12:25",
+  "deployed_version": "9.7.64",
+  "deployed_at": "2026-12-12 13:25",
   "fund": "9.7.56",
   "signals": "9.7.56",
   "history": [
+    {
+      "version": "9.7.64",
+      "fund": "9.7.56",
+      "signals": "9.7.56",
+      "at": "2026-12-12 13:25"
+    },
     {
       "version": "9.7.63",
       "fund": "9.7.56",

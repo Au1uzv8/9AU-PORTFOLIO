@@ -236,9 +236,29 @@ async function api(params) {
   return r.json();
 }
 
+async function loadIpoRule() {
+  /* v9.7.64 — ดึงกติกาจริงจาก BE (ชีต CONFIG) แทนการใช้ค่าคงที่ในไฟล์ */
+  try {
+    const j = await api('action=ipoRule');
+    if (!j || !j.ok) return;
+    const r = j.data || j;
+    if (r.fibMin > 0)   P.fibMin  = r.fibMin  > 1 ? r.fibMin / 100  : r.fibMin;
+    if (r.fibDeep > 0)  P.fibDeep = r.fibDeep > 1 ? r.fibDeep / 100 : r.fibDeep;
+    if (r.peakWin > 0)  P.peakWin = r.peakWin;
+    if (r.rsiP > 0)     P.rsiP    = r.rsiP;
+    if (r.rsiOS > 0)    P.rsiOS   = r.rsiOS;
+    if (r.rsiCF > 0)    P.rsiCF   = r.rsiCF;
+    if (r.rsiLB > 0)    P.rsiLB   = r.rsiLB;
+    if (r.pivot > 0)    P.piv     = r.pivot;
+    const el = document.getElementById('rule-note');
+    if (el) el.textContent = `Fib ${P.fibMin * 100}% / ${P.fibDeep * 100}% · peak ${P.peakWin}`;
+  } catch (e) { /* ใช้ค่าเริ่มต้นในไฟล์ต่อ */ }
+}
+
 async function loadIPOList() {
   setStatus('กำลังโหลด IPO Watchlist…');
   try {
+    await loadIpoRule();
     const j = await api('action=getIPOList');
     if (!j.ok) throw new Error(j.error || 'API error');
     IPO_LIST = j.items || [];

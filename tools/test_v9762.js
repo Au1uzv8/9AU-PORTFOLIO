@@ -37,15 +37,19 @@ check('มีระดับ SETUP/TRIGGER', src.indexOf("level = 'SETUP'") > -1
 
 /* ── 2) โหลดฟังก์ชันมาทดสอบ ─────────────────────────────── */
 const ruleSrc = (src.match(/const IPO_RULE_ = \{[\s\S]*?\};/) || [''])[0];
-const bundle = new Function('r2_',
+const bundle = new Function('r2_', 'getSettings_',
   ruleSrc + '\n' +
+  bodyOf('ipoRule_') + '\n' +
   bodyOf('ipoRsiSeries_') + '\n' +
   bodyOf('ipoEmaSeries_') + '\n' +
   bodyOf('ipoMacdLine_') + '\n' +
   bodyOf('ipoPivotLows_') + '\n' +
   bodyOf('ipoServerLevel_') + '\n' +
   'return { ipoServerLevel_, ipoRsiSeries_, ipoPivotLows_ };');
-const { ipoServerLevel_, ipoRsiSeries_, ipoPivotLows_ } = bundle(function(v) { return Math.round((Number(v) + Number.EPSILON) * 100) / 100; });
+const { ipoServerLevel_, ipoRsiSeries_, ipoPivotLows_ } = bundle(
+  function(v) { return Math.round((Number(v) + Number.EPSILON) * 100) / 100; },
+  function() { return {}; }
+);
 
 function mkBars(n, f) {
   const out = [];

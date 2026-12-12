@@ -1,0 +1,53 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.64",
+  "date": "2026-12-12",
+  "status": "code-complete-not-deployed",
+  "title": "IPO rule configurable from the CONFIG sheet, plus BE field preservation",
+  "answers_user_question": "yes, 50 and 61.8 were hardcoded in two places, BE IPO_RULE_ and the FE P object",
+  "new_config_keys": [
+    { "key": "ipoFibMin", "default": 50, "unit": "percent" },
+    { "key": "ipoFibDeep", "default": 61.8, "unit": "percent" },
+    { "key": "ipoPeakWin", "default": 40, "unit": "bars" },
+    { "key": "ipoRsiP", "default": 9 },
+    { "key": "ipoRsiOS", "default": 30 },
+    { "key": "ipoRsiCF", "default": 35 },
+    { "key": "ipoRsiLB", "default": 10 },
+    { "key": "ipoPivot", "default": 3 }
+  ],
+  "value_forms": "50 and 0.5 are both accepted, an invalid value falls back to the default",
+  "changes": [
+    "ipoRule_ reads the rule from CONFIG section SETTINGS",
+    "ipoRuleInfo_ returns display friendly percentages",
+    "new action ipoRule so the page uses the real rule instead of its own constants",
+    "ipoState_ carries the rule",
+    "ipoSaveState_ now carries initMax, fib50, fib618, c1 to c5, pivotLow, divInfo and anchor over from the previous BE entry"
+  ],
+  "how_to_change": [
+    "action=setConfig with payload key ipoFibMin value 40",
+    "or edit the CONFIG sheet row in section SETTINGS",
+    "then run action=ipoScanNow to recompute"
+  ],
+  "tests": {
+    "test_v9764": "31/31",
+    "test_v9763": "13/13",
+    "test_v9762": "36/36",
+    "test_v9761": "13/13",
+    "test_v9760": "25/25",
+    "test_hs_parity": "27/27",
+    "test_v9756": "42/42",
+    "test_v9757": "29/29",
+    "test_v9758": "31/31",
+    "test_n5_engine": "10/10",
+    "node_check": "BE and FE passed",
+    "total": 257
+  },
+  "recommendation": "start at 50 as the model intends, if the result is too quiet try 40, do not go below 40 because the entry gets too close to the peak",
+  "deploy": [
+    "BE: paste PORTFOLIO_DB_Code_V9.7.64.gs over Code.gs and deploy a new version",
+    "BE: action=ipoRule returns the eight settings",
+    "BE: optionally setConfig ipoFibMin 40 and run ipoScanNow",
+    "FE: commit and push assets/js/MyAssets_IPO.js",
+    "run python tools deploy_gate ack"
+  ]
+}
