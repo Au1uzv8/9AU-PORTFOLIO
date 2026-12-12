@@ -4,6 +4,11 @@
 
 | เวลา | ไม้ | จาก → ไป | version | งานถัดไป | คำถามค้าง |
 |---|---|---|---|---|---|
+| 2026-12-12 09:13 | T01-012 | code_05 → code_05 | 9.7.58 | P1 decide the O26 direction for US commission | 2 |
+| 2026-12-12 08:51 | T01-011 | code_05 → code_05 | 9.7.58 | P1 deploy PORTFOLIO_DB_Code_V9.7.58.gs over Code.gs | 2 |
+| 2026-12-12 08:44 | T01-010 | code_05 → code_05 | 9.7.57 | P1 deploy PORTFOLIO_DB_Code_V9.7.57.gs over Code.gs | 2 |
+| 2026-12-12 08:40 | T01-009 | code_05 → code_05 | 9.7.57 | P1 deploy PORTFOLIO_DB_Code_V9.7.57.gs over Code.gs | 1 |
+| 2026-12-12 07:05 | T01-008 | code_04 → code_04 | 9.7.55 | N1 48b planner reads MOAT from FUNDAMENTALS instead of HOLYS | 2 |
 | 2026-12-11 03:26 | T01-007 | code_04 → code_04 | 9.7.36 | N6 verify the 2026-12-11 08:45 Thai round | 1 |
 | 2026-12-10 23:49 | T01-006 | code_03 → code_03 | 9.7.34 | N5 verify 2026-12-10 20:15 Telegram round | 0 |
 | 2026-12-10 08:05 | T01-005 | CODE-01 → CODE-01 | 9.7.31 | N1 advisory (0/3) · N2 · N5 | 0 |

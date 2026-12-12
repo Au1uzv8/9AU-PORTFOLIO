@@ -1,0 +1,111 @@
+{
+  "schema": "9au.moat_fibo_decisions.v1",
+  "at": "2026-12-12T07:30:00+07:00",
+  "session": "CODE-05",
+  "baton": "T01-008",
+  "status": "approved",
+  "approved_by": "user",
+  "closes_open_questions": [1, 2],
+  "decisions": [
+    {
+      "id": "D1",
+      "topic": "MOAT for eight Thai names",
+      "decision": "approve proposed values and store them as manual override inside FUNDAMENTALS",
+      "precedence": "manual override wins over computed score",
+      "values": {
+        "BKK:ADVANC": 5,
+        "BKK:AOT": 5,
+        "BKK:CPALL": 4,
+        "BKK:KBANK": 4,
+        "BKK:PTT": 4,
+        "BKK:GPSC": 4,
+        "BKK:CPN": 4,
+        "BKK:WHA": 3
+      },
+      "evidence": [
+        "the eight values already live in WATCHLIST with ACTIVE true",
+        "Thai Beta is blank so the formula caps at 4 and cannot produce 5",
+        "four Thai rows conflict between WATCHLIST and FUNDAMENTALS"
+      ]
+    },
+    {
+      "id": "D2",
+      "topic": "Fibo reference point for RR",
+      "decision": "use the latest forty bar swing high and low",
+      "rejected": "IPO range",
+      "reason": "six of seven US holdings are not in the IPO list so IPO range is unusable",
+      "precedent": "IPO ZONE already uses a forty bar peak for Fib50"
+    },
+    {
+      "id": "D3",
+      "topic": "closed positions such as QQQ",
+      "decision": "keep the row but flag it CLOSED so the planner ignores it",
+      "rejected": "delete the row or backfill fundamentals for a closed position",
+      "evidence": [
+        "QQQ bought 2026-02-24 and fully sold 2026-09-04, net shares zero",
+        "getHoldingsList_ returns SOLD rows so closed tickers were recalculated daily"
+      ]
+    },
+    {
+      "id": "D4",
+      "topic": "SPCX MOAT value",
+      "decision": "use 2, SPCX is a HolyShit reference case not a buy target",
+      "reason": "entry opened then trend down, used to practise Fib 50-68 with MACD and momentum",
+      "evidence": [
+        "HOLYSHIT MOAT 2 and WATCHLIST MOAT 2",
+        "actual holding 3.83032 shares while the HOLYSHIT row still says 5.8303"
+      ]
+    },
+    {
+      "id": "D5",
+      "topic": "US MOAT values after the source switch",
+      "decision": "seed manual overrides from MOAT DRAFT for BRK.B 5, SPGP 4, QQQI 3 and TSLA 4",
+      "reason": "the formula cannot see qualitative moat such as brand and network, and the HS P1/P2 gate needs MOAT 4 or more",
+      "observed_before": [
+        "BRK.B formula 3 versus draft 5",
+        "SPGP formula 3 versus draft 4",
+        "QQQI formula 1 versus draft 3",
+        "TSLA formula 1 versus draft 4"
+      ]
+    }
+  ],
+  "conflict_resolution": {
+    "source_of_truth": "MEMORY/2026-12-09_MOAT_DRAFT.md",
+    "rows": [
+      { "ticker": "BKK:BDMS", "watchlist": 4, "fundamentals_formula": 3, "draft": 4, "resolved": 4 },
+      { "ticker": "BKK:TISCO", "watchlist": 3, "fundamentals_formula": 4, "draft": 3, "resolved": 3 },
+      { "ticker": "BKK:SVT", "watchlist": 2, "fundamentals_formula": 4, "draft": 2, "resolved": 2 },
+      { "ticker": "BKK:RCL", "watchlist": 2, "fundamentals_formula": 4, "draft": 2, "resolved": 2 }
+    ]
+  },
+  "blockers": [
+    "FUNDAMENTALS has thirty fixed columns and no override column",
+    "writeFundamentalsSheet_ calls sheet.clear so manual rows are wiped on every sync",
+    "row universe comes from TRADES and THAI_TRADES only, nineteen tickers",
+    "the eight Thai names never traded so they never appear in the universe"
+  ],
+  "n1_extra_scope": [
+    "add MOAT Source and MOAT Override columns",
+    "extend row universe to active WATCHLIST names",
+    "make override win and survive sync",
+    "planner reads MOAT from FUNDAMENTALS",
+    "bump Code.gs version, archive copy, node check"
+  ],
+  "resolved_inconsistencies": [
+    { "ticker": "QQQ", "resolution": "closed position, flag CLOSED, do not backfill", "moat": 0 },
+    { "ticker": "SPCX", "resolution": "HolyShit reference case, align FUNDAMENTALS to 2", "moat": 2 }
+  ],
+  "not_in_sync": [
+    { "ticker": "SPCX", "issue": "HOLYSHIT row still records 5.8303 shares while the holding is 3.83032" }
+  ],
+  "implemented_in": "9.7.56",
+  "release_note": "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_V9.7.56_ReleaseNote.md",
+  "measured": {
+    "fundamentals_rows": 19,
+    "watchlist_rows": 18,
+    "holding_us": 7,
+    "holding_th": 5,
+    "ipo_names": 24,
+    "holdings_in_ipo_list": 1
+  }
+}

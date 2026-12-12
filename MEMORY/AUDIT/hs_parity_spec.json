@@ -1,0 +1,54 @@
+{
+  "schema": "9au.hs_parity_spec.v1",
+  "date": "2026-12-12",
+  "status": "spec-only-not-implemented",
+  "task": "N3",
+  "goal": "FE and BE produce the same HolyShit P1 set",
+  "current": {
+    "fe": {
+      "file": "assets/js/MyAssets_HolyShit.js",
+      "function": "evaluateItem",
+      "setup": "price < ema50 and rsi <= 35 and macd < macdSignal",
+      "p1_confirmed": "moat == 5 and setup and dd <= -10",
+      "p1_pending": "moat >= 4 and setup",
+      "rsi_rising_required": false
+    },
+    "be": {
+      "file": "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.58.gs",
+      "function": "runHsScan_",
+      "p1": "moat >= minMoat and 0 < rsi <= rsiMax and price < ema50 and macd < signal and rsi > rsiPrev and dd <= ddMax",
+      "p2": "moat >= minMoat and 0 < rsi <= rsiMax and price < ema50",
+      "rsi_rising_required": true
+    }
+  },
+  "divergences": [
+    { "id": 1, "criterion": "P1 MOAT", "fe": "5 for confirmed and 4 for pending", "be": "4 and above with a single level" },
+    { "id": 2, "criterion": "RSI ceiling", "fe": 35, "be": "rsiMax 45" },
+    { "id": 3, "criterion": "RSI must rise", "fe": false, "be": true },
+    { "id": 4, "criterion": "drawdown gate", "fe": "confirmed -10, pending none", "be": "ddMax" },
+    { "id": 5, "criterion": "P1 labels", "fe": "two labels", "be": "one label" }
+  ],
+  "options": [
+    { "id": "A", "summary": "BE computes the verdict, FE displays it", "pros": ["one place to change", "drift impossible"], "cons": ["FE depends on the payload", "needs a fallback"] },
+    { "id": "B", "summary": "keep both formulas but share the constants and guard them with a test", "pros": ["FE works offline"], "cons": ["drift still possible"] },
+    { "id": "C", "summary": "BE exposes the rule through an action and FE fetches it", "pros": ["one true value"], "cons": ["extra API round trip"] }
+  ],
+  "recommendation": "A with a B-style fallback: BE adds verdict, signal, reason and ruleId to every hsSummary item, FE prefers that verdict and only computes with the same constants when it is missing",
+  "work": [
+    "PORTFOLIO_DB_Code_V9.7.59.gs: hsBuildSummary_ adds verdict, signal, reason, ruleId per item; add hsRuleInfo_ returning the constants",
+    "assets/js/MyAssets_HolyShit.js: evaluateItem uses the payload verdict first, falls back to the shared constants",
+    "tools/test_hs_parity.js: compare the six constants between FE and BE and fail on mismatch",
+    "release note pair md and json"
+  ],
+  "acceptance": [
+    "parity test passes for every constant",
+    "FE and BE produce an identical P1 set on the same data",
+    "every hsSummary item carries a verdict",
+    "FE still computes when the verdict is absent"
+  ],
+  "risks": [
+    "P1 count changes immediately, BE stays the source of truth because BE creates the real plans",
+    "FE may serve a cached js, bump the query string",
+    "hsSummary grows by three short fields per item"
+  ]
+}

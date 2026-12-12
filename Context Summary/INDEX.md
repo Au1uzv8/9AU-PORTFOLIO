@@ -38,5 +38,9 @@
 | 2026-12-09 | `2026-12-09_Session_Handover.md` | Handover | active |
 | 2026-12-09 | `2026-12-09_Context_Summary_VerdictSizing_S2-S4.md` | Verdict Sizing S2–S4 | active |
 | 2026-12-10 | `2026-12-10_Context_Summary_Obsidian_KB.md` | Obsidian KB (7 สาขา · 84 note) | active |
+| 2026-12-11 | `2026-12-11_Context_Summary_Weekly_OBS.md` | Weekly OBS Automation | active |
 | 2026-12-10 | `2026-12-10_Context_Summary_HolidayGate_SlipRules.md` | Holiday gate + slip rules | active |
 | 2026-12-11 | `2026-12-11_Context_Summary_AlertQueue_Watchlist_Rebalance.md` | Alert queue + Watchlist master + Rebalance 2 ทาง | active |
+| 2026-12-11 | `2026-12-11_Context_Summary_DSH_Gate_Hooks.md` | DSH Gate core + Claude Code hooks | active |
+| 2026-12-12 | `2026-12-12_Context_Summary_Engine_Merge_Audit.md` | Engine merge + trading logic audit | active |
+| 2026-12-12 | `2026-12-12_Context_Summary_MOAT_SingleSource_RRFibo.md` | MOAT แหล่งเดียว + RR Fibo + ปิด N5 | active |
