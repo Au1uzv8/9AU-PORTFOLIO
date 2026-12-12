@@ -1,0 +1,39 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.63",
+  "date": "2026-12-12",
+  "status": "code-complete-not-deployed",
+  "title": "IPO merge lets a fresh BE scan win",
+  "approved_by": "user on 2026-12-12 12:21, the goal was for all 24 IPO rows to come from BE",
+  "why_not_a_plain_reset": "ipoSaveState_ always merges with the previous state so an empty payload cannot clear it, and a hard reset would also drop rows that the scan cannot fetch",
+  "changes": [
+    "the fresh BE scan result now always replaces the previous entry",
+    "the old rule that kept a higher previous level is removed",
+    "adv20 is still carried over when the fresh entry has none"
+  ],
+  "before_after": {
+    "before": "a FE level higher than the new BE level was kept, leaving nine rows without fibonacci data",
+    "after": "one scan refreshes every row that BE can evaluate"
+  },
+  "affected_rows": ["SKHY", "FOIL", "ACCV", "LYNX", "ADRX", "ATTO", "ETRA", "BKK:TIPAK", "BKK:FLE"],
+  "expectation": "those nine rows gain fib50 and C1 to C5, their level may drop because F3 is stricter",
+  "tests": {
+    "test_v9763": "13/13",
+    "test_v9762_against_9763": "36/36",
+    "test_v9761_against_9763": "13/13",
+    "test_v9760_against_9763": "25/25",
+    "test_v9756_against_9763": "42/42",
+    "test_v9757_against_9763": "29/29",
+    "test_v9758_against_9763": "31/31",
+    "test_hs_parity_against_9763": "27/27",
+    "test_n5_engine": "10/10",
+    "node_check": "passed",
+    "total": 226
+  },
+  "deploy": [
+    "paste PORTFOLIO_DB_Code_V9.7.63.gs over Code.gs and deploy a new version",
+    "action=ipoScanNow refreshes the state",
+    "action=ipoState shows fib50 on all rows that BE can evaluate",
+    "run python tools deploy_gate ack"
+  ]
+}
