@@ -1,0 +1,47 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.60",
+  "date": "2026-12-12",
+  "status": "code-complete-not-deployed",
+  "title": "fee audit with slip as truth, and RR fibo on the latest bounce leg",
+  "decisions": "MEMORY/2026-12-12_DECISIONS_P1_P2.md",
+  "fe_files": [],
+  "be_files": ["CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.60.gs"],
+  "P1": {
+    "new": ["feeAudit_", "feeTolerance_", "route feeAudit"],
+    "flags": { "OK": "within tolerance", "OVER": "beyond tolerance and reported only", "MISSING": "no recorded value so the engine may fill it" },
+    "tolerance": { "feeTolUSD": 0.02, "feeTolTHB": 0.10 },
+    "principle": "recorded slip values are never overwritten and Dime promotions are never modelled"
+  },
+  "P2": {
+    "changed": [
+      "rrFiboCore_ finds the latest low first, then the highest high after it",
+      "default zone is 50 to 68",
+      "when fibo says skip the plan falls back to the sheet price with a note"
+    ],
+    "expected": { "SPCX": { "sheetRebuy": 120.15, "fiboRebuy": 126.83 } },
+    "still_disabled": "rrFiboEnabled defaults to false and is turned on only after the deploy is verified"
+  },
+  "tests": {
+    "test_v9760": "25/25",
+    "test_v9756_against_9760": "42/42",
+    "test_v9757_against_9757_to_9760": "29/29 on every version",
+    "test_v9758_against_9760": "31/31",
+    "test_hs_parity_against_9760": "27/27",
+    "test_n5_engine": "10/10",
+    "node_check": "passed",
+    "total": 164
+  },
+  "deploy": [
+    "paste PORTFOLIO_DB_Code_V9.7.60.gs over Code.gs and deploy a new version",
+    "action=feeAudit returns 63 rows with a US and TH summary",
+    "enable fibo with action=setConfig payload key rrFiboEnabled value true, only after step 1",
+    "action=rebalance market US dry run shows SPCX with rebuy near 126.8 and the word Fibo in the note",
+    "run python tools deploy_gate ack"
+  ],
+  "ordering_warning": "do not set rrFiboEnabled before 9.7.60 is live, because 9.7.59 would read the flag and apply the old leg logic",
+  "out_of_scope": [
+    "rebuild the IPO page to the original model with F3 and C1 to C5",
+    "O32 filter CLOSED out of hsSummary"
+  ]
+}

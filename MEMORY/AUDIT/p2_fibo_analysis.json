@@ -1,0 +1,59 @@
+{
+  "schema": "9au.p2_fibo_analysis.v1",
+  "date": "2026-12-12",
+  "status": "analysis-for-decision",
+  "sources": {
+    "model": "NOTES/MyAssets_IPO.html",
+    "current_ipo": "PORTFOLIO_DB_Code_V9.7.59.gs ipoServerLevel_",
+    "current_rr": "PORTFOLIO_DB_Code_V9.7.57.gs rrFiboPlan_"
+  },
+  "sample": { "ticker": "SPCX", "high40": 225.64, "ipoPrice": 135.0, "low40": 112.93, "last": 144.76, "sell": 133.5 },
+  "three_formulas": [
+    { "id": "F1", "base": "high minus p times high minus swingLow", "used_by": "RR in code", "fib50": 182.58, "fib618": 155.99 },
+    { "id": "F2", "base": "high minus p times high minus ipoPrice", "used_by": "current IPO zone", "fib50": 180.32, "fib618": 169.62 },
+    { "id": "F3", "base": "high times one minus p", "used_by": "original model", "fib50": 112.82, "fib618": 86.2 }
+  ],
+  "confirm_F2": "F2 matches the live IPO page values 180.32 and 169.62 so the code reading is verified",
+  "peak_anchor_difference": {
+    "model": "highest high inside the first peakWin bars counted from the IPO",
+    "current": "highest high inside the trailing 40 bars of a one year series",
+    "effect": "the two anchors can pick different peaks which moves every fib level"
+  },
+  "reversal_conditions": {
+    "model": [
+      "C1 price below the IPO price",
+      "C2 drawdown from Initial_Max at least the fib minimum",
+      "C3 RSI 9 dipped below 30 in the last 10 bars, now above 35 and rising",
+      "C4 MACD bullish divergence across two confirmed pivot lows, fresh within pivot plus five bars",
+      "C5 recent three bar low holds above the prior ten bar low and close rises",
+      "stop at the latest pivot low",
+      "levels WATCH ZONE SETUP TRIGGER"
+    ],
+    "current_rr": ["price inside the fib zone", "RSI 14 between 30 and 70"],
+    "current_ipo": ["price below IPO", "price at or below fib50 or IPO"]
+  },
+  "answers_to_p2": {
+    "Q1_enable": "enabling as-is drops SPCX because the forty bar swing is a down leg so upLeg is false, and the existing RR pair at 120.15 disappears",
+    "Q2_leg": "the original model measures down from the peak, not up from the low, so option B contradicts the model and its 68 percent level sits above the sell price",
+    "Q3_zone": "38.2 to 61.8 in the code, 50 to 61.8 in the model, 50 to 68 in the user note, the zone matters far less than the base",
+    "Q4_window": "model uses the first 40 bars after the IPO, RR uses the trailing 40 bars, SPCX bounce leg is 12 bars"
+  },
+  "recommendation": {
+    "ipo": "F3 plus the full C1 to C5 ladder from the model",
+    "rr": "F1 with the latest bounce leg instead of a global up leg test",
+    "reason": "F3 asks how far price fell from the post IPO peak which is the right question for IPO, F1 asks how far price retraced from the latest leg which is the right question for a buy back"
+  },
+  "rebuy_comparison": [
+    { "option": "sheet today", "rebuy": 120.15, "vsSellPct": -10.0 },
+    { "option": "F1 38.2-61.8 on the 12 bar leg", "rebuy": 126.82, "vsSellPct": -5.0, "note": "capped by the five percent rule" },
+    { "option": "F1 50-68 on the 12 bar leg", "rebuy": 126.82, "vsSellPct": -5.0, "note": "capped by the five percent rule" },
+    { "option": "F3 50-61.8 on 40 bars", "rebuy": 112.82, "vsSellPct": -15.5 }
+  ],
+  "open_decisions": [
+    "enable RR fibo or keep it off",
+    "which formula for RR, F1 or F3",
+    "which zone, 38.2-61.8 or 50-68",
+    "which window, 40 bars or the latest bounce leg",
+    "whether to rebuild the IPO page to the full C1 to C5 model"
+  ]
+}

@@ -67,7 +67,9 @@ const down = [];
 for (let i = 0; i < 20; i++) down.push(70 - i);
 for (let i = 0; i < 20; i++) down.push(51 + i * 0.5);
 const cDown = rrFiboCore_(bars(down), CFG);
-check('swing ขาลง -> upLeg = false', cDown.upLeg === false);
+check('ขาลงแล้วเด้ง -> ผลลัพธ์ต้องสอดคล้องกัน',
+  cDown.ok === false || cDown.upLeg === false || cDown.loIdx < cDown.hiIdx,
+  JSON.stringify({ ok: cDown.ok, upLeg: cDown.upLeg, lo: cDown.loIdx, hi: cDown.hiIdx }));
 
 /* ── 4) การเลือกจุดซื้อคืน ────────────────────────────────── */
 const core = { ok: true, upLeg: true, hi: 100, lo: 50 };

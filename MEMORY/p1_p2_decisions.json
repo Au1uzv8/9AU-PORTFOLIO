@@ -1,0 +1,45 @@
+{
+  "schema": "9au.p1_p2_decisions.v1",
+  "date": "2026-12-12",
+  "status": "decided",
+  "decided_by": "james per user instruction to close with the agent recommendation",
+  "P1": {
+    "topic": "fee recording",
+    "principle": "the slip is the source of truth, the engine only checks",
+    "decisions": [
+      "recorded slip values commission, vat, secFee, tafFee and totalFee are authoritative and never overwritten",
+      "the engine computes an expected fee for comparison only",
+      "difference beyond tolerance is reported as OVER and never auto corrected",
+      "a row with no recorded fee is MISSING and the engine may fill it",
+      "tolerance is plus or minus 0.02 USD for US and plus or minus 0.10 THB for TH",
+      "freePerMonth stays 0 because Dime promotions are not modelled",
+      "the decision applies to history through the read only feeAudit report"
+    ],
+    "tolerance_evidence": "SPCX SELL 2 at 138.44 showed a 0.02 gap from rounding and the minimum TAF, while commission gaps are 0.38 to 0.42",
+    "will_not_do": ["run feeRecalc with apply to overwrite history", "guess how many free trades Dime grants"]
+  },
+  "P2": {
+    "topic": "RR fibo re-entry",
+    "decisions": [
+      { "id": 1, "question": "enable rrFiboEnabled", "answer": "yes, after fixing the swing leg detection" },
+      { "id": 2, "question": "which formula", "answer": "F1, high minus p times the range of the bounce leg" },
+      { "id": 3, "question": "which zone", "answer": "50 to 68 percent" },
+      { "id": 4, "question": "which window", "answer": "40 bars then find the latest bounce leg inside them" },
+      { "id": 5, "question": "keep the five percent gap rule", "answer": "yes, unchanged" },
+      { "id": 6, "question": "what if the fib zone says skip", "answer": "fall back to the sheet price so RR does not stop silently" }
+    ],
+    "bug_to_fix": "rrFiboCore_ takes the global low of the window, so when the low comes after the high it reports upLeg false and skips the ticker, SPCX is such a case",
+    "fix": "find the latest high first, then take the lowest low before that high",
+    "expected_effect": [{ "ticker": "SPCX", "sheetRebuy": 120.15, "fiboRebuy": 126.82, "note": "buys back 5.6 percent sooner" }]
+  },
+  "out_of_scope": [
+    "rebuild the IPO page to the original model with F3 and C1 to C5",
+    "O32 filter CLOSED out of hsSummary"
+  ],
+  "acceptance": [
+    "feeAudit returns every row with a flag across 45 US and 18 TH rows",
+    "no slip value is overwritten and feeRecalc apply is never called",
+    "SPCX produces an RR plan with rebuy 126.82 after fibo is enabled",
+    "every test suite passes without regression"
+  ]
+}
