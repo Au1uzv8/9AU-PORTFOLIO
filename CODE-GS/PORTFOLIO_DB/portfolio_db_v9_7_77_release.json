@@ -1,0 +1,25 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.77",
+  "date": "2026-12-13",
+  "file": "PORTFOLIO_DB_Code_V9.7.77.gs",
+  "previous": "9.7.76",
+  "phase": "D11.1 force bypasses holiday",
+  "changes": [
+    {
+      "id": "D11.1",
+      "area": "heartbeatCheck_",
+      "before": "holiday check ran before force",
+      "after": "force true bypasses the holiday check so a real test alert can be sent"
+    }
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": {
+      "passed": 92,
+      "failed": 0
+    },
+    "node_check": "pass"
+  },
+  "deploy": "required",
+  "deployed": false
+}
