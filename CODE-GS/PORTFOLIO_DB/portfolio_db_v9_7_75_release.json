@@ -1,0 +1,21 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.75",
+  "date": "2026-12-13",
+  "file": "PORTFOLIO_DB_Code_V9.7.75.gs",
+  "previous": "9.7.74",
+  "phase": "D10.1 fraction support for allocation cells",
+  "problem": "the sheet stores 0.15/0.25/0.60 and formats them as percentages, so the reader normalized a correct 100 percent allocation and raised a false warning",
+  "changes": [
+    { "id": "D10.1", "area": "allocConfig_", "after": "when the three values sum to 1.5 or less they are treated as fractions and multiplied by 100" },
+    { "id": "D10.2", "area": "tolerance", "after": "a tolerance above 0 and at most 1 is multiplied by 100" },
+    { "id": "D10.3", "area": "result", "after": "adds scaled flag and keeps warning empty for unit conversion only" }
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 77, "failed": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 },
+    "node_check": "pass"
+  },
+  "deploy": "required",
+  "deployed": false
+}

@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.74';
+const codeVer = process.argv[2] || 'V9.7.75';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -282,6 +282,16 @@ check('D10: planner ใช้ allocConfig_', src.indexOf('const alc       = allo
 check('D10: digest ใช้เป้าจากค่า', src.indexOf("'% (เป้า ' + alcD.cash") > -1);
 check('D10: หน้ามีแถบสัดส่วน', fePage.indexOf('loadAlloc') > -1);
 check('D10: หน้าเรียก allocInfo', fePage.indexOf('action=allocInfo') > -1);
+
+/* ── 18) D10.1 รองรับเศษส่วน (0.15/0.25/0.60) ─────────────── */
+al = sa.allocConfig_({ allocRaw: { cash: 0.15, th: 0.25, us: 0.60, tol: 0.05 } });
+check('D10.1: เศษส่วน → 15/25/60', al.cash === 15 && al.th === 25 && al.us === 60, JSON.stringify(al));
+check('D10.1: เศษส่วนไม่ถูกปรับ', al.adjusted === false && al.scaled === true, JSON.stringify(al));
+check('D10.1: tol 0.05 → 5', al.tol === 5, String(al.tol));
+check('D10.1: ไม่มี warning', al.warning === '', al.warning);
+
+al = sa.allocConfig_({ allocRaw: { cash: 0.15, th: 0.25, us: 0.63, tol: 5 } });
+check('D10.1: เศษส่วนรวม 103% → normalize', al.adjusted === true && Math.abs(al.sum - 100) < 0.05, JSON.stringify(al));
 
 /* ── 11) Header Version ต้องตรงกับ APP_VERSION ─────────────── */
 const headVer = (src.match(/Code\.gs\s*—\s*Full Version\s*([0-9.]+)/) || [])[1];
