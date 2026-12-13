@@ -246,6 +246,13 @@ const fePage = fs.existsSync(fePath) ? fs.readFileSync(fePath, 'utf8') : '';
 check('D9: หน้าเว็บเรียก dayTradeUpdate', fePage.indexOf('action=dayTradeUpdate') > -1);
 check('D9: หน้าเว็บมี dropdown 3 ค่า', fePage.indexOf('value="PARTIAL"') > -1 && fePage.indexOf('value="IGNORE"') > -1);
 
+/* ── 16) ปุ่ม Day Trade บนหน้า Cashflow (D10) ─────────────── */
+const cfPath = path.join(root, 'MyAssets_Cashflow.html');
+const cf = fs.existsSync(cfPath) ? fs.readFileSync(cfPath, 'utf8') : '';
+check('D10: มีปุ่ม Day Trade', cf.indexOf('openDayTradeDialog()') > -1);
+check('D10: มี dialog iframe', cf.indexOf('id="frDayTrade"') > -1);
+check('D10: iframe ชี้หน้า DayTrade', cf.indexOf("'MyAssets_DayTrade.html'") > -1);
+
 /* ── 11) Header Version ต้องตรงกับ APP_VERSION ─────────────── */
 const headVer = (src.match(/Code\.gs\s*—\s*Full Version\s*([0-9.]+)/) || [])[1];
 const appVer  = (src.match(/^const APP_VERSION\s*=\s*'([^']+)'/m) || [])[1];

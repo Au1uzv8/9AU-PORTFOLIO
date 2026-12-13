@@ -66,6 +66,7 @@
         <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Group-1: สภาพคล่อง (THB)
       </h2>
       <div class="flex items-center gap-3">
+        <button onclick="openDayTradeDialog()" class="no-print px-3 py-1 rounded-lg bg-sky-600/20 border border-sky-500/40 text-sky-300 hover:bg-sky-600 hover:text-white text-[11px] font-bold transition">Day Trade</button>
         <button onclick="openAccountModal()" class="no-print px-3 py-1 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600 hover:text-white text-[11px] font-bold transition">จัดการบัญชี Group-1</button>
         <span class="text-xs fn text-gray-400">รวม: <strong class="text-emerald-300" id="valG1Total">0.00 ฿</strong></span>
       </div>
@@ -365,6 +366,32 @@
 </div>
 
 <!-- ── SCRIPT ────────────────────────────────________________ -->
+<!-- ── DIALOG: Day Trade (iframe) ───────────────────────────── -->
+<div id="dlgDayTrade" style="display:none;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.78);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:8px;">
+  <div style="width:100%;max-width:1040px;height:92vh;max-height:920px;display:flex;flex-direction:column;background:#0b0f17;border:1px solid #243244;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55);">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #243244;background:#111a26;">
+      <span style="font-size:13.5px;font-weight:700;color:#e8eef5;">Day Trade · ตั้งสถานะแผน</span>
+      <button onclick="closeDayTradeDialog()" aria-label="ปิด" style="background:transparent;border:0;color:#8fa3b8;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
+    </div>
+    <iframe id="frDayTrade" title="Day Trade" style="flex:1;width:100%;border:0;background:#0b0f17;"></iframe>
+  </div>
+</div>
+
+<script>
+  function openDayTradeDialog() {
+    var d = document.getElementById('dlgDayTrade');
+    var f = document.getElementById('frDayTrade');
+    if (f && !f.getAttribute('src')) f.setAttribute('src', 'MyAssets_DayTrade.html');
+    if (d) { d.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+  }
+  function closeDayTradeDialog() {
+    var d = document.getElementById('dlgDayTrade');
+    if (d) d.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDayTradeDialog(); });
+  document.addEventListener('click', function (e) { if (e.target && e.target.id === 'dlgDayTrade') closeDayTradeDialog(); });
+</script>
 <script src="assets/js/MyAssets_Cashflow.js"></script>
 <script src="assets/js/MyAssets_Cashflow-2.js"></script>
 </body>
