@@ -1,0 +1,40 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.74",
+  "date": "2026-12-13",
+  "file": "PORTFOLIO_DB_Code_V9.7.74.gs",
+  "previous": "9.7.73",
+  "phase": "D10 allocation targets from REALTIME",
+  "source_of_truth": {
+    "range": "REALTIME!H6:I9",
+    "rows": { "H6:I6": "cash percent", "H7:I7": "thai percent", "H8:I8": "us percent", "H9:I9": "tolerance points" }
+  },
+  "rules": {
+    "sum_100": "used as is",
+    "sum_not_100": "normalized proportionally to 100, rounded to one decimal, remainder added to the us sleeve, adjusted = true",
+    "sum_zero_or_invalid": "fallback 12/25/63 with source default and a warning",
+    "tol_empty": 5,
+    "tol_max": 20
+  },
+  "changes": [
+    { "id": "D10.1", "area": "RT.ALLOC_RANGE + readRealtime_", "after": "parses H6:I9 into allocRaw" },
+    { "id": "D10.2", "area": "allocConfig_", "after": "validates, normalizes and clamps, returns cash th us tol sum adjusted source warning" },
+    { "id": "D10.3", "area": "rebalancePlan_", "after": "uses allocConfig_ instead of RB_CFG_ ratios" },
+    { "id": "D10.4", "area": "runAlertAgent_ underweight guard", "after": "uses the same allocation" },
+    { "id": "D10.5", "area": "R-ALLOC", "after": "targets come from the sheet" },
+    { "id": "D10.6", "area": "dtDigest_", "after": "shows the live targets and a warning when adjusted" },
+    { "id": "D10.7", "area": "action allocInfo", "after": "exposes the resolved allocation" },
+    { "id": "D10.8", "area": "MyAssets_DayTrade.html", "after": "shows an allocation strip with tolerance and warning" }
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 72, "failed": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 },
+    "syntax": "Code.gs and page script pass"
+  },
+  "behavior_change": {
+    "cash_target": "12 to 15 percent, cashFree drops by 3 percent of net worth",
+    "us_target": "63 to 60 percent, buying starts below 55 percent instead of 58"
+  },
+  "deploy": "required",
+  "deployed": false
+}

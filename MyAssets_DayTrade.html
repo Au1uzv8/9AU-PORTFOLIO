@@ -44,6 +44,9 @@
   select{flex:1;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;
          padding:9px 10px;font-size:13px;font-family:inherit}
   select:disabled{opacity:.45}
+  .alloc{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:10px;font-size:12.5px;color:var(--muted)}
+  .alloc b{color:var(--text);font-weight:700}
+  .alloc .warn{color:var(--amber);flex-basis:100%;font-size:11.5px}
   .empty{text-align:center;color:var(--muted);padding:48px 16px;font-size:14px}
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#1d2a3a;border:1px solid var(--line);
          color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;
@@ -61,6 +64,7 @@
 </header>
 
 <div class="wrap">
+  <div class="alloc" id="alloc">กำลังโหลดสัดส่วน…</div>
   <div class="toolbar">
     <button class="chip on" id="f-open">แผนเปิด</button>
     <button class="chip" id="f-all">ทั้งหมด</button>
@@ -174,8 +178,21 @@ async function save(id, patch, card) {
   }
 }
 
+async function loadAlloc() {
+  try {
+    const a = await api('action=allocInfo');
+    $('alloc').innerHTML = '<span>เป้าสัดส่วน</span>'
+      + '<span>เงินสด <b>' + a.cash + '%</b></span>'
+      + '<span>ไทย <b>' + a.th + '%</b></span>'
+      + '<span>สหรัฐ <b>' + a.us + '%</b></span>'
+      + '<span>tol <b>' + a.tol + '</b></span>'
+      + (a.warning ? '<span class="warn">' + esc('⚠ ' + a.warning) + '</span>' : '');
+  } catch (e) { $('alloc').textContent = 'อ่านสัดส่วนไม่สำเร็จ'; }
+}
+
 async function load() {
   $('sub').textContent = 'กำลังโหลด…';
+  loadAlloc();
   try {
     ROWS = await api('action=listDayTrade');
     render();

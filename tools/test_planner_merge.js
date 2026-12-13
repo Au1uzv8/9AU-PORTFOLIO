@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.73';
+const codeVer = process.argv[2] || 'V9.7.74';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -252,6 +252,36 @@ const cf = fs.existsSync(cfPath) ? fs.readFileSync(cfPath, 'utf8') : '';
 check('D10: มีปุ่ม Day Trade', cf.indexOf('openDayTradeDialog()') > -1);
 check('D10: มี dialog iframe', cf.indexOf('id="frDayTrade"') > -1);
 check('D10: iframe ชี้หน้า DayTrade', cf.indexOf("'MyAssets_DayTrade.html'") > -1);
+
+/* ── 17) Phase A: สัดส่วนจาก REALTIME (D10) ───────────────── */
+const sa = makeSandbox();
+let al = sa.allocConfig_({ allocRaw: { cash: 15, th: 25, us: 60, tol: 5 } });
+check('D10: อ่าน 15/25/60 ตรง', al.cash === 15 && al.th === 25 && al.us === 60, JSON.stringify(al));
+check('D10: sum = 100', al.sum === 100, String(al.sum));
+check('D10: ไม่ปรับเมื่อครบ', al.adjusted === false && al.source === 'sheet');
+
+al = sa.allocConfig_({ allocRaw: { cash: 15, th: 25, us: 63, tol: 5 } });
+check('D10: ปรับให้รวม 100', al.adjusted === true && Math.abs(al.sum - 100) < 0.05, JSON.stringify(al));
+check('D10: ค่าที่ปรับสมเหตุผล', al.us > 60 && al.us < 63 && al.cash < 15, JSON.stringify(al));
+
+al = sa.allocConfig_({ allocRaw: { cash: 0, th: 0, us: 0, tol: 5 } });
+check('D10: รวม 0 ใช้ค่าเดิม', al.cash === 12 && al.th === 25 && al.us === 63 && al.source === 'default', JSON.stringify(al));
+
+al = sa.allocConfig_({ allocRaw: null });
+check('D10: ไม่มีข้อมูลใช้ค่าเดิม', al.source === 'default' && !!al.warning);
+
+al = sa.allocConfig_({ allocRaw: { cash: 15, th: 25, us: 60, tol: 30 } });
+check('D10: tol เกิน 20 ตัดที่ 20', al.tol === 20, String(al.tol));
+
+al = sa.allocConfig_({ allocRaw: { cash: 15, th: 25, us: 60, tol: null } });
+check('D10: tol ว่างใช้ 5', al.tol === 5, String(al.tol));
+
+check('D10: มี ALLOC_RANGE', src.indexOf("ALLOC_RANGE:     'H6:I9'") > -1);
+check('D10: route allocInfo', src.indexOf("case 'allocInfo'") > -1);
+check('D10: planner ใช้ allocConfig_', src.indexOf('const alc       = allocConfig_(o.realtime') > -1);
+check('D10: digest ใช้เป้าจากค่า', src.indexOf("'% (เป้า ' + alcD.cash") > -1);
+check('D10: หน้ามีแถบสัดส่วน', fePage.indexOf('loadAlloc') > -1);
+check('D10: หน้าเรียก allocInfo', fePage.indexOf('action=allocInfo') > -1);
 
 /* ── 11) Header Version ต้องตรงกับ APP_VERSION ─────────────── */
 const headVer = (src.match(/Code\.gs\s*—\s*Full Version\s*([0-9.]+)/) || [])[1];
