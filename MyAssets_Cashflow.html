@@ -367,30 +367,53 @@
 
 <!-- ── SCRIPT ────────────────────────────────________________ -->
 <!-- ── DIALOG: Day Trade (iframe) ───────────────────────────── -->
-<div id="dlgDayTrade" style="display:none;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.78);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:8px;">
+<div id="dlgDayTrade" style="display:none;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:8px;">
   <div style="width:100%;max-width:1040px;height:92vh;max-height:920px;display:flex;flex-direction:column;background:#0b0f17;border:1px solid #243244;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55);">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #243244;background:#111a26;">
       <span style="font-size:13.5px;font-weight:700;color:#e8eef5;">Day Trade · ตั้งสถานะแผน</span>
       <button onclick="closeDayTradeDialog()" aria-label="ปิด" style="background:transparent;border:0;color:#8fa3b8;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
     </div>
-    <iframe id="frDayTrade" title="Day Trade" style="flex:1;width:100%;border:0;background:#0b0f17;"></iframe>
+    <div id="dtHost" style="flex:1;display:flex;min-height:0;background:#0b0f17;"></div>
   </div>
 </div>
 
 <script>
+  /* v9.7.76 — สร้าง iframe ตอนเปิด และทำลายทิ้งตอนปิด
+     เดิม iframe ถูกซ่อนแต่ยังโหลดค้าง ทำให้เครื่องหน่วงหลังปิดหน้าต่าง */
   function openDayTradeDialog() {
     var d = document.getElementById('dlgDayTrade');
-    var f = document.getElementById('frDayTrade');
-    if (f && !f.getAttribute('src')) f.setAttribute('src', 'MyAssets_DayTrade.html');
-    if (d) { d.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+    var host = document.getElementById('dtHost');
+    if (!d || !host) return;
+    if (!document.getElementById('frDayTrade')) {
+      var f = document.createElement('iframe');
+      f.id = 'frDayTrade';
+      f.title = 'Day Trade';
+      f.setAttribute('loading', 'eager');
+      f.style.cssText = 'flex:1;width:100%;height:100%;border:0;background:#0b0f17;';
+      f.src = 'MyAssets_DayTrade.html';
+      host.appendChild(f);
+    }
+    d.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
   }
   function closeDayTradeDialog() {
     var d = document.getElementById('dlgDayTrade');
+    var f = document.getElementById('frDayTrade');
     if (d) d.style.display = 'none';
+    if (f) {
+      try { f.src = 'about:blank'; } catch (e) {}
+      try { f.remove(); } catch (e) { if (f.parentNode) f.parentNode.removeChild(f); }
+    }
     document.body.style.overflow = '';
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDayTradeDialog(); });
-  document.addEventListener('click', function (e) { if (e.target && e.target.id === 'dlgDayTrade') closeDayTradeDialog(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var d = document.getElementById('dlgDayTrade');
+    if (d && d.style.display !== 'none') closeDayTradeDialog();
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'dlgDayTrade') closeDayTradeDialog();
+  });
 </script>
 <script src="assets/js/MyAssets_Cashflow.js"></script>
 <script src="assets/js/MyAssets_Cashflow-2.js"></script>

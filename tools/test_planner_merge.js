@@ -250,7 +250,7 @@ check('D9: หน้าเว็บมี dropdown 3 ค่า', fePage.indexOf(
 const cfPath = path.join(root, 'MyAssets_Cashflow.html');
 const cf = fs.existsSync(cfPath) ? fs.readFileSync(cfPath, 'utf8') : '';
 check('D10: มีปุ่ม Day Trade', cf.indexOf('openDayTradeDialog()') > -1);
-check('D10: มี dialog iframe', cf.indexOf('id="frDayTrade"') > -1);
+check('D10: มี dialog host', cf.indexOf('id="dtHost"') > -1);
 check('D10: iframe ชี้หน้า DayTrade', cf.indexOf("'MyAssets_DayTrade.html'") > -1);
 
 /* ── 17) Phase A: สัดส่วนจาก REALTIME (D10) ───────────────── */
@@ -282,6 +282,12 @@ check('D10: planner ใช้ allocConfig_', src.indexOf('const alc       = allo
 check('D10: digest ใช้เป้าจากค่า', src.indexOf("'% (เป้า ' + alcD.cash") > -1);
 check('D10: หน้ามีแถบสัดส่วน', fePage.indexOf('loadAlloc') > -1);
 check('D10: หน้าเรียก allocInfo', fePage.indexOf('action=allocInfo') > -1);
+
+/* ── 19) D10.2 ปิด Dialog แล้วต้องคืนทรัพยากร ─────────────── */
+check('D10.2: ปิดแล้วลบ iframe', cf.indexOf('f.remove()') > -1);
+check('D10.2: ตั้ง about:blank ก่อนลบ', cf.indexOf("f.src = 'about:blank'") > -1);
+check('D10.2: ไม่ใช้ backdrop-filter ใน dialog', cf.indexOf('backdrop-filter:blur(4px)') === -1);
+check('D10.2: สร้าง iframe ตอนเปิด', cf.indexOf("document.createElement('iframe')") > -1);
 
 /* ── 18) D10.1 รองรับเศษส่วน (0.15/0.25/0.60) ─────────────── */
 al = sa.allocConfig_({ allocRaw: { cash: 0.15, th: 0.25, us: 0.60, tol: 0.05 } });
