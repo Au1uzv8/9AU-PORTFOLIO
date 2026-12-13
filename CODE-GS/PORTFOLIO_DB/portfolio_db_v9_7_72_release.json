@@ -1,0 +1,29 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.72",
+  "date": "2026-12-13",
+  "file": "PORTFOLIO_DB_Code_V9.7.72.gs",
+  "previous": "9.7.71",
+  "phase": "D7 Phase 1b - queue skips tickers with a void plan",
+  "changes": [
+    { "id": "D8.1", "area": "voidTickerSet_", "after": "collects every ticker that has a PARTIAL or IGNORE row in DAY_TRADE" },
+    { "id": "D8.2", "area": "drainQueue_", "after": "marks matching queue rows EXPIRED and skips them" },
+    { "id": "D8.3", "area": "peekQueue_", "after": "skips matching rows without writing any status" }
+  ],
+  "queue_effect": {
+    "R-WATCH10 QQQI": "still delivered because QQQI has no flag",
+    "R-DTDL SPCX": "marked EXPIRED and not delivered because SPCX carries IGNORE"
+  },
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 47, "failed": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 },
+    "node_check": "pass"
+  },
+  "limits": [
+    "filtering is ticker level and ignores the action",
+    "price alerts are still queued and only dropped at delivery time",
+    "no wallet bookkeeping (model A)"
+  ],
+  "deploy": "required",
+  "deployed": false
+}

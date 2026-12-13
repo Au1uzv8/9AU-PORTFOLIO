@@ -1,122 +1,103 @@
 ﻿{
   "schema": "9au.handoff.v1",
-  "baton_id": "T01-013",
+  "baton_id": "T01-014",
   "scope": "code",
-  "from": "code_05",
-  "to": "code_05",
-  "at": "2026-12-12T14:50:00+07:00",
-  "system_version": "9.7.64",
+  "from": "code_06",
+  "to": "code_06",
+  "at": "2026-12-12T23:10:00+07:00",
+  "system_version": "9.7.69",
   "deployed": true,
-  "deployed_version": "9.7.64",
+  "deployed_version": "9.7.69",
   "headline": [
-    "MOAT single source in FUNDAMENTALS with the CLOSED flag and 17 overrides, RR fibo enabled for SPCX at 126.82",
-    "P1 and P2 closed: the slip is the truth with tolerance 0.02 USD and 0.10 THB, RR uses F1 on the latest bounce leg",
-    "IPO moved to the original model F3 plus C1 to C5, BE wins the merge, current levels ZONE 5 WATCH 9 NONE 10",
-    "IPO rule is configurable from the CONFIG sheet, ipoFibMin is 40, the page reads the real value",
-    "deploy gate is live: deploy_gate.py, AGENTS.md section 15 and the deploy guard inside gate-core",
-    "FE fixed three times: HolyShit hang, IPO scan hang, and a missing token that blocked reading BE"
+    "audit four engines again on 9.7.64 and fixed D1 to D6 through 9.7.69 with unit tests",
+    "telegram keeps four blocks in both markets: digest, auto plans, pending queue, agent",
+    "no buys when the market is at or above target, including IPO",
+    "queue alerts such as 52W high and breakout are no longer truncated and show correct timestamps",
+    "SOP flow diagram with six sections and the step playbook are ready as the master reference",
+    "gate-core deploy hook now steers once per version, needs a DSH restart"
   ],
   "next_tasks": [
     {
       "id": "P1",
-      "task": "confirm the IPO scan trigger runs daily",
-      "check": "action=engineTriggersList plus ipoState.at",
-      "gate": "updates by itself within 24 hours"
+      "task": "decide the ETF DCA path",
+      "check": "written decision",
+      "gate": "decision recorded"
     },
     {
       "id": "P2",
-      "task": "review ipoFibMin 40 after one week",
-      "check": "compare the ZONE that actually fired",
-      "gate": "a written result exists"
+      "task": "cancel the leftover FOIL buy plan if unused",
+      "check": "DAY_TRADE sheet",
+      "gate": "no stale PLANNED row"
     },
     {
       "id": "P3",
-      "task": "check the IPO detail panel shows Fib 61.8",
-      "check": "open the page and compare with ipoState",
-      "gate": "numbers match"
+      "task": "restart DSH so the hook uses one steer",
+      "check": "next deploy notice count",
+      "gate": "one notice per version"
     },
     {
       "id": "P4",
-      "task": "commit the pending DAYTRADE files from another session",
+      "task": "commit 9.7.65 to 9.7.69 and this session docs",
       "check": "git status",
       "gate": "no pending files"
+    },
+    {
+      "id": "P5",
+      "task": "review ipoFibMin 40 after one week",
+      "check": "compare the ZONE that fired",
+      "gate": "written result"
     }
   ],
   "open_questions": [
+    "should ETFs get their own DCA path or keep waiting for TARGET_BUY",
     "should ipoFibMin stay at 40 or follow the market regime"
   ],
   "measured": {
-    "api_version_deployed": "9.7.64",
-    "code_version_latest": "9.7.58",
+    "api_version_deployed": "9.7.69",
     "engine_fund_build": "9.7.56",
     "engine_signals_build": "9.7.56",
-    "fundamentals_rows": 27,
-    "fundamentals_active": 20,
-    "fundamentals_closed": 7,
-    "moat_manual_overrides": 17,
-    "signals_rows": 19,
-    "signals_refresh_sec": 10.5,
-    "fee_total_old": 174.64,
-    "fee_total_new": 183.48,
-    "fee_us_old": 11.36,
-    "fee_us_new": 20.2,
-    "fee_th_old": 163.28,
-    "fee_th_new": 163.28,
-    "trades_free": 3,
-    "git_head": "8236bd7",
-    "deployed": true,
     "deploy_gate": "NO DEPLOY NEEDED",
-    "ipo_fib_min": 40,
-    "ipo_zone": 5,
-    "ipo_watch": 9,
-    "ipo_none": 10,
-    "fee_over_rows": 12,
-    "rr_spcx_rebuy": 126.82,
-    "fe_commit": "8236bd7"
+    "test_planner_merge": "31 passed",
+    "test_v9764": "37 passed",
+    "wallets_total_thb": 46889.26,
+    "fx_rate": 33.9,
+    "th_pct": 15.9,
+    "us_pct": 63.8,
+    "queue_pending": 2,
+    "git_head": "3f7dcf6"
   },
   "decisions": [
-    "the slip is the source of truth for fees, tolerance is 0.02 USD and 0.10 THB, feeRecalc apply is never used",
-    "RR uses F1 on the latest bounce leg with zone 50-68 and falls back to the sheet price when skipped",
-    "IPO uses F3 with C1 to C5 and the peak comes from the first forty bars after the IPO date",
-    "BE is the only writer of IPO state, the page only reads it",
-    "the IPO rule lives in the CONFIG sheet so no deploy is needed to tune it",
-    "closed positions keep their row and carry the CLOSED flag"
+    "deploy dedupe key is TICKER plus ACTION so the RR pair survives",
+    "digest rereads listDayTrade_ after rebalance so new plans appear",
+    "both markets share one message layout without the Thai holding ages block",
+    "ipo buys only when the market is under target by more than the 5 point tolerance",
+    "queue block is reserved at 600 chars minimum and the agent block is trimmed first",
+    "queue timestamps are normalized because the sheet returns Date values",
+    "file header Full Version must equal APP_VERSION and a unit check enforces it"
   ],
   "traps": [
-    "ipoState and ipoRule require a token, without it they return ok false and the page looks broken",
-    "the page used to write levels back to BE, never re-enable pushIpoState",
-    "node check does not catch a removed variable that is still used, run tools/test_fe_scope.js",
-    "ipoSaveState merges every time so an empty payload cannot clear the state",
-    "FE and BE fibo differ unless the bars before the IPO date are removed",
-    "after changing a CONFIG value run ipoScanNow once",
-    "freePerMonth stays 0 and feeRecalc apply must not overwrite slips"
+    "changing the dedupe key back to ticker only will drop the RR buy again",
+    "ipoPick must stay behind dev <= -tol, not dev <= tol",
+    "previewRound_ must use peekQueue_, drainQueue_ consumes queue rows",
+    "queue must stay before the agent block or long digests cut it",
+    "fx comes from REALTIME MISC I1 and is pushed to Firebase, stale snapshots explain page differences"
   ],
   "files_touched": [
-    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.64.gs",
-    "CODE-GS/PORTFOLIO_DB/ENGINE_Fundamental.gs",
-    "CODE-GS/PORTFOLIO_DB/ENGINE_Signals_Code.gs",
-    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_V9.7.64_ReleaseNote.md",
-    "CODE-GS/PORTFOLIO_DB/portfolio_db_v9_7_64_release.json",
-    "assets/js/MyAssets_IPO.js",
-    "assets/js/MyAssets_HolyShit.js",
-    "MEMORY/2026-12-12_DECISIONS_P1_P2.md",
-    "MEMORY/AUDIT/2026-12-12_ANALYSIS_P2_Fibo.md",
-    "MEMORY/AUDIT/2026-12-12_SPEC_HS_Parity.md",
-    "Context Summary/2026-12-12_Context_Summary_IPO_Model_And_Fixes.md",
-    "Context Summary/2026-12-12_Session_Handover.md",
-    "tools/deploy_gate.py",
-    "tools/test_v9764.js",
-    "tools/test_v9763.js",
-    "tools/test_v9762.js",
-    "tools/test_fe_scope.js",
-    "tools/test_hs_parity.js"
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_Code_V9.7.69.gs",
+    "CODE-GS/PORTFOLIO_DB/PORTFOLIO_DB_V9.7.69_ReleaseNote.md",
+    "CODE-GS/PORTFOLIO_DB/portfolio_db_v9_7_69_release.json",
+    "MEMORY/AUDIT/2026-12-12_VERIFY_4ENGINES_V9.7.64.md",
+    "MEMORY/AUDIT/2026-12-12_PLAYBOOK_Filters_Steps.md",
+    "tools/test_planner_merge.js",
+    "tools/sim_planner_telegram.js",
+    "Context Summary/2026-12-12_Context_Summary_4Engine_Audit_SOP.md"
   ],
   "pickup_checks": [
-    "python tools deploy_gate check returns NO DEPLOY NEEDED",
-    "action=version is 9.7.64",
+    "python tools\\deploy_gate.py check returns NO DEPLOY NEEDED",
+    "action=version is 9.7.69",
     "action=engineInfo returns fund 9.7.56 and signals 9.7.56",
-    "action=ipoRule returns fibMin 40",
-    "action=ipoState returns five ZONE rows: FOIL ADRX ATTO ETRA MDRN",
-    "first next task is P1 confirm the IPO scan trigger"
+    "node tools\\test_planner_merge.js returns 31 passed",
+    "action=previewRound shows the pending queue with dd/MM HH:mm stamps",
+    "first next task is P1 the ETF DCA decision"
   ]
 }

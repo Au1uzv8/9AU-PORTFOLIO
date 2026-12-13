@@ -1,0 +1,26 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.68",
+  "date": "2026-12-12",
+  "file": "PORTFOLIO_DB_Code_V9.7.68.gs",
+  "previous": "9.7.67",
+  "includes_pending": ["9.7.66 D2/D3", "9.7.67 D4"],
+  "changes": [
+    { "id": "D5.1", "area": "previewRound_", "before": "preview omitted the pending queue because drainQueue_ mutates row status", "after": "new peekQueue_ reads the queue without writing status, and previewRound_ appends the same queue block" },
+    { "id": "D5.2", "area": "dayTradeCron budget", "before": "queue budget floor was 150 chars and the queue was appended last, so it was truncated first", "after": "queue budget floor is 600 chars, the queue block is reserved, and the agent digest is trimmed first" },
+    { "id": "D5.3", "area": "message order", "before": "digest, auto plans, agent, queue", "after": "digest, auto plans, queue, agent" }
+  ],
+  "message_sets": ["digest", "auto plans", "pending queue", "agent"],
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 27, "failed": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 },
+    "node_check": "pass"
+  },
+  "facts_fixed": [
+    "BRK.B is a stock, not an ETF",
+    "ETFs in the system are SCHD, SPGP, QQQI and JEPI",
+    "queue on 2026-12-12 22:40 held R-WATCH10 QQQI and R-DTDL SPCX, no 52W alert yet"
+  ],
+  "deploy": "required",
+  "deployed": false
+}

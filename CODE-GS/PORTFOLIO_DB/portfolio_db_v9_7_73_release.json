@@ -1,0 +1,25 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.73",
+  "date": "2026-12-13",
+  "file": "PORTFOLIO_DB_Code_V9.7.73.gs",
+  "previous": "9.7.72",
+  "phase": "D9 Phase 3 - web input for DONE and flags",
+  "changes": [
+    { "id": "D9.1", "area": "action dayTradeUpdate", "after": "updates DONE and PARTIAL/IGNORE for one plan id, token required" },
+    { "id": "D9.2", "area": "validation", "after": "flag accepts only blank, PARTIAL or IGNORE and PARTIAL requires DONE" },
+    { "id": "D9.3", "area": "DONE_DATE", "after": "set or cleared together with DONE" },
+    { "id": "D9.4", "area": "MyAssets_DayTrade.html", "after": "mobile page with cards, DONE checkbox and a three value dropdown" }
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 54, "failed": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 },
+    "node_check": "pass"
+  },
+  "deploy": {
+    "backend": "required",
+    "frontend": "push MyAssets_DayTrade.html to GitHub Pages",
+    "menu": "not linked yet, open by direct URL"
+  },
+  "deployed": false
+}

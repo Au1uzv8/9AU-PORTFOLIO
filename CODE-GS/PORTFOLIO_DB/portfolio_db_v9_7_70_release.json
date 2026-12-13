@@ -1,0 +1,28 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.70",
+  "date": "2026-12-13",
+  "file": "PORTFOLIO_DB_Code_V9.7.70.gs",
+  "previous": "9.7.69",
+  "phase": "D7 Phase 0 - column plumbing only",
+  "changes": [
+    { "id": "D7.1", "area": "DAYTRADE_COLS", "after": "PARTIAL/IGNORE inserted at position 5 right after DONE" },
+    { "id": "D7.2", "area": "ensureDayTradeSheet_", "after": "dropdown validation allows PARTIAL or IGNORE and stays empty by default" },
+    { "id": "D7.3", "area": "dayTradeRec_", "after": "new records carry an empty PARTIAL/IGNORE field" },
+    { "id": "D7.4", "area": "column widths", "after": "29 widths including 110px for the new column" },
+    { "id": "D7.5", "area": "onEdit", "after": "PARTIAL without DONE is cleared and gets an explanatory note" }
+  ],
+  "migration": "deploy first, then one API call lets ensureDayTradeSheet_ rewrite the header and shift data by name; do not insert the column by hand",
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 36, "failed": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 },
+    "node_check": "pass"
+  },
+  "not_in_scope": [
+    "planner and digest do not read the flag yet",
+    "wallet refund rule is undecided",
+    "FE input not implemented"
+  ],
+  "deploy": "required",
+  "deployed": false
+}

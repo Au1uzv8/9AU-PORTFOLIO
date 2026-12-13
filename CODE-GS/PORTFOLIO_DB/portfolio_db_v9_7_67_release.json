@@ -1,0 +1,25 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.67",
+  "date": "2026-12-12",
+  "file": "PORTFOLIO_DB_Code_V9.7.67.gs",
+  "previous": "9.7.66",
+  "includes_pending": ["9.7.66 D2", "9.7.66 D3"],
+  "changes": [
+    { "id": "D4.1", "area": "dtDigest_", "before": "AM contained an extra Thai holding-ages section", "after": "ages section removed, both rounds share one layout" },
+    { "id": "D4.2", "area": "dtDigest_", "before": "due-today list filtered to TH and shown only in AM", "after": "due-today list uses the round market and shows in both rounds" },
+    { "id": "D4.3", "area": "rebalancePlan_ ipo gate", "before": "ipo allowed when dev <= tolerance, so a market slightly above target could still buy", "after": "ipo requires dev <= -tolerance, meaning the market must be under target by more than 5 points" }
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 23, "failed": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 },
+    "node_check": "pass"
+  },
+  "effect_on_live_case": {
+    "US": "63.8 percent against a 63 target no longer produces a FOIL buy plan",
+    "TH": "15.9 percent against a 25 target produces no buy because no watchlist price reaches its target"
+  },
+  "etf_note": "ETFs exist in WATCHLIST and FUNDAMENTALS but are not proposed because the US market is at target, prices stay above TARGET_BUY, and QQQ lacks enough bars for HS",
+  "deploy": "required",
+  "deployed": false
+}

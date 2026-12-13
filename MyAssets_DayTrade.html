@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>9AU Portfolio — Day Trade</title>
+<meta name="theme-color" content="#0b0f17">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+  :root{
+    --bg:#0b0f17; --card:#121a26; --card2:#16202e; --line:#243244;
+    --text:#e8eef5; --muted:#8fa3b8; --accent:#4da3ff; --green:#34d399;
+    --red:#f87171; --amber:#fbbf24; --violet:#a78bfa;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Sarabun","Tahoma",system-ui,sans-serif;
+       padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  header{position:sticky;top:0;z-index:5;background:rgba(11,15,23,.94);backdrop-filter:blur(10px);
+         border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px}
+  header h1{font-size:17px;margin:0;font-weight:700;flex:1}
+  header .sub{font-size:11px;color:var(--muted);font-weight:400;display:block;margin-top:2px}
+  .icon-btn{border:1px solid var(--line);background:var(--card);color:var(--text);width:38px;height:38px;
+            border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .wrap{padding:12px 12px 40px;max-width:820px;margin:0 auto}
+  .toolbar{display:flex;gap:8px;margin-bottom:10px}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:7px 12px;border-radius:999px;
+        font-size:12.5px}
+  .chip.on{color:#08111c;background:var(--accent);border-color:var(--accent);font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .card.void{opacity:.62}
+  .row{display:flex;align-items:center;gap:8px}
+  .tk{font-size:18px;font-weight:800;letter-spacing:.2px}
+  .badge{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .badge.buy{color:var(--green);border-color:#1f6f52;background:#0f2a20}
+  .badge.sell{color:var(--red);border-color:#7a2e2e;background:#2a1414}
+  .badge.trim{color:var(--amber);border-color:#7a5b16;background:#2a2310}
+  .badge.ignore{color:#fca5a5;border-color:#7a2e2e;background:#2a1414}
+  .badge.partial{color:#fcd34d;border-color:#7a5b16;background:#2a2310}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+  .meta b{color:var(--text);font-weight:600}
+  .ctrl{display:flex;gap:10px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+  .done-box{display:flex;align-items:center;gap:8px;font-size:13px}
+  .done-box input{width:20px;height:20px;accent-color:var(--green)}
+  select{flex:1;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;
+         padding:9px 10px;font-size:13px;font-family:inherit}
+  select:disabled{opacity:.45}
+  .empty{text-align:center;color:var(--muted);padding:48px 16px;font-size:14px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#1d2a3a;border:1px solid var(--line);
+         color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;
+         transition:opacity .2s;max-width:88vw;text-align:center;z-index:20}
+  .toast.show{opacity:1}
+  .toast.err{border-color:#7a2e2e;background:#2a1414}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <a class="icon-btn" href="MyAssets.html" aria-label="กลับ"><i class="fa-solid fa-arrow-left"></i></a>
+  <h1>Day Trade · ตั้งสถานะแผน<span class="sub" id="sub">กำลังโหลด…</span></h1>
+  <button class="icon-btn" id="btn-refresh" aria-label="รีเฟรช"><i class="fa-solid fa-rotate"></i></button>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <button class="chip on" id="f-open">แผนเปิด</button>
+    <button class="chip" id="f-all">ทั้งหมด</button>
+  </div>
+  <div id="list"></div>
+  <div class="hint">
+    PARTIAL = ทำได้บางส่วนแล้วหยุด · ต้องติ๊ก DONE ก่อน<br>
+    IGNORE = ยกเลิกและเพิกเฉยทั้งรายการ · ไม่ต้องติ๊ก DONE
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw_P74pybIzkQ0SSa0RuO8lFgjbgDh5KSerIoL9NcNR1IVAOJ0Jyz3Vb4-khVlsEfNN/exec';
+let ROWS = [];
+let FILTER = 'open';
+
+const $ = (id) => document.getElementById(id);
+const token = () => { try { return localStorage.getItem('portfolio_token') || ''; } catch (e) { return ''; } };
+
+function toast(msg, err) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.className = 'toast'; }, 2600);
+}
+
+async function api(params) {
+  const tk = token();
+  if (!tk) throw new Error('ไม่พบ token — เข้าสู่ระบบที่หน้า MyAssets ก่อน');
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(WEB_APP_URL + '?' + params + '&token=' + encodeURIComponent(tk),
+                          { cache: 'no-store', signal: ctl.signal });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'คำสั่งไม่สำเร็จ');
+    return j.data;
+  } finally { clearTimeout(timer); }
+}
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = (v, d) => { const n = Number(v); return isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: d == null ? 2 : d }) : '—'; };
+const badgeCls = (a) => (a === 'BUY' ? 'buy' : a === 'SELL' ? 'sell' : a === 'EXIT' ? 'sell' : a === 'TRIM' ? 'trim' : '');
+
+function render() {
+  const list = $('list');
+  const rows = ROWS.filter((r) => {
+    const flag = String(r['PARTIAL/IGNORE'] || '').toUpperCase();
+    const open = String(r.STATUS || '').toUpperCase() === 'PLANNED' && !r.DONE && !flag;
+    return FILTER === 'all' ? true : open;
+  });
+  const ordered = rows.slice().sort((a, b) => String(b.DATE || '').localeCompare(String(a.DATE || '')));
+  if (!ordered.length) {
+    list.innerHTML = '<div class="empty">ไม่มีแผนในมุมมองนี้</div>';
+    $('sub').textContent = 'ทั้งหมด ' + ROWS.length + ' แผน';
+    return;
+  }
+  list.innerHTML = ordered.map((r) => {
+    const flag = String(r['PARTIAL/IGNORE'] || '').toUpperCase();
+    const done = !!r.DONE;
+    const voidCard = flag ? ' void' : '';
+    const flagBadge = flag === 'IGNORE' ? '<span class="badge ignore">IGNORE</span>'
+                    : flag === 'PARTIAL' ? '<span class="badge partial">PARTIAL</span>' : '';
+    return '<div class="card' + voidCard + '" data-id="' + esc(r.PLAN_ID) + '">'
+      + '<div class="row">'
+      +   '<span class="tk">' + esc(r.TICKER) + '</span>'
+      +   '<span class="badge ' + badgeCls(r.ACTION) + '">' + esc(r.ACTION) + '</span>'
+      +   flagBadge
+      +   '<span style="flex:1"></span>'
+      +   '<span class="badge">' + esc(r.STATUS || '') + '</span>'
+      + '</div>'
+      + '<div class="meta">'
+      +   '<span>หุ้น <b>' + num(r.SHARES, 4) + '</b></span>'
+      +   '<span>ราคา <b>' + num(r.PRICE_REF, 4) + '</b></span>'
+      +   '<span>วงเงิน <b>' + num(r.AMOUNT_THB, 0) + '</b> บาท</span>'
+      +   '<span>กำหนด <b>' + esc(String(r.EFFECTIVE_DEADLINE || r.DEADLINE || '').slice(0, 10)) + '</b></span>'
+      + '</div>'
+      + '<div class="ctrl">'
+      +   '<label class="done-box"><input type="checkbox" data-k="done"' + (done ? ' checked' : '') + '> DONE</label>'
+      +   '<select data-k="flag"' + (done ? '' : ' disabled') + '>'
+      +     '<option value=""' + (flag === '' ? ' selected' : '') + '>— ไม่ระบุ —</option>'
+      +     '<option value="PARTIAL"' + (flag === 'PARTIAL' ? ' selected' : '') + '>PARTIAL</option>'
+      +     '<option value="IGNORE"' + (flag === 'IGNORE' ? ' selected' : '') + '>IGNORE</option>'
+      +   '</select>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+  $('sub').textContent = 'แสดง ' + ordered.length + ' จาก ' + ROWS.length + ' แผน';
+}
+
+async function save(id, patch, card) {
+  const params = 'action=dayTradeUpdate&payload=' + encodeURIComponent(JSON.stringify(Object.assign({ id: id }, patch)));
+  try {
+    const d = await api(params);
+    const row = ROWS.find((x) => x.PLAN_ID === id);
+    if (row) {
+      row.DONE = d.done;
+      row['PARTIAL/IGNORE'] = d.flag;
+      row.IS_PARTIAL = d.flag === 'PARTIAL';
+      row.IS_IGNORE = d.flag === 'IGNORE';
+      row.IS_VOID = !!d.flag;
+    }
+    toast(d.flag ? ('บันทึก ' + d.flag + ' แล้ว') : (d.done ? 'บันทึก DONE แล้ว' : 'ล้างสถานะแล้ว'));
+    render();
+  } catch (e) {
+    toast(e.message || 'บันทึกไม่สำเร็จ', true);
+    render();
+  }
+}
+
+async function load() {
+  $('sub').textContent = 'กำลังโหลด…';
+  try {
+    ROWS = await api('action=listDayTrade');
+    render();
+  } catch (e) {
+    $('list').innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
+    $('sub').textContent = 'โหลดไม่สำเร็จ';
+  }
+}
+
+document.addEventListener('change', (ev) => {
+  const el = ev.target;
+  const card = el.closest('.card');
+  if (!card) return;
+  const id = card.getAttribute('data-id');
+  if (el.getAttribute('data-k') === 'done') {
+    const done = el.checked;
+    const patch = { done: done };
+    if (!done) patch.flag = '';
+    save(id, patch, card);
+  } else if (el.getAttribute('data-k') === 'flag') {
+    save(id, { flag: el.value }, card);
+  }
+});
+
+$('btn-refresh').onclick = load;
+$('f-open').onclick = () => { FILTER = 'open'; $('f-open').classList.add('on'); $('f-all').classList.remove('on'); render(); };
+$('f-all').onclick  = () => { FILTER = 'all';  $('f-all').classList.add('on'); $('f-open').classList.remove('on'); render(); };
+
+load();
+</script>
+</body>
+</html>

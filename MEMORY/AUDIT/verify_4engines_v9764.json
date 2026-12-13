@@ -1,0 +1,76 @@
+{
+  "schema": "9au.audit.verify_4engines.v1",
+  "at": "2026-12-12T19:50:00+07:00",
+  "session": "CODE-06",
+  "scope": "code",
+  "system": {
+    "version": "9.7.64",
+    "engine_fund": "9.7.56",
+    "engine_signals": "9.7.56",
+    "deploy_gate": "no pending",
+    "ipo_rule": { "fibMin": 40, "fibDeep": 61.8, "peakWin": 40, "rsiP": 9, "rsiOS": 30, "rsiCF": 35, "rsiLB": 10, "pivot": 3 },
+    "ipo_state": { "items": 24, "zone": 5, "watch": 9, "none": 10, "at": "2026-12-12 19:40:47" }
+  },
+  "engine_technical": {
+    "file": "ENGINE_Signals.gs",
+    "bars_required": 37,
+    "confluence": [
+      "close > EMA50 and EMA20 > EMA50 and (EMA50 > EMA200 if present)",
+      "RSI 14 >= 50 and < 70",
+      "MACD hist > 0 and hist > previous hist",
+      "close >= BB middle (20,2 population)",
+      "volume >= 1.0 x SMA20 volume"
+    ],
+    "order": ["SELL_SIGNAL (death cross)", "BUY_CONFIRMED (5/5)", "BUY_PENDING (4/5 + trend)", "SETUP_A_V2", "OVERBOUGHT_TRAIL (RSI>=70)", "OVERSOLD_WATCH (RSI<=35 above EMA200)", "OVERSOLD_DOWNTREND (RSI<=35 below EMA200)", "REVERSAL_WATCH", "MOMENTUM_FADING"],
+    "stops": { "sl": "price - 1.5 ATR", "tp": "price + 2R" },
+    "cooldown_days": 5,
+    "auto_write": "FE button calls BE action=refresh, BE computes and writes SIGNALS; FE reads gviz or action=summary",
+    "notes": ["BUY_PENDING priority is P1 in FE and BE", "vol ratio includes current bar", "EMA200 only checked from 200 bars", "RSI 70 boundary sits on both sides"]
+  },
+  "engine_fundamental": {
+    "file": "ENGINE_Fundamental.gs",
+    "build": "9.7.56",
+    "source_of_truth": "FUNDAMENTALS",
+    "stock_criteria": ["EPS > 0", "0 < P/E <= 25", "0 < Beta < 1.0", "0 < P/B <= 3", "DivYield >= 1%"],
+    "etf_criteria": ["1Y > 0", "1Y > Category", "3Y > 0", "3Y > Category", "3Y > 5%"],
+    "levels": { "wide": "4-5", "narrow": "3", "mixed": "2", "weak": "0-1" },
+    "manual_overrides": 17,
+    "closed_rows": 7,
+    "limits": ["ETF score is peer performance, not a moat", "TH Beta often missing, caps at 4/5"]
+  },
+  "engine_ipo": {
+    "file": "PORTFOLIO_DB_Code_V9.7.64.gs",
+    "model": "F3 plus C1-C5",
+    "c1": "price < ipo price",
+    "c2": "drawdown from first-40-bar peak >= fibMin",
+    "c3": "RSI(9) below rsiOS within rsiLB bars and now above rsiCF and rising",
+    "c4": "two pivot lows, lower low with higher MACD line, fresh within pivot+5 bars",
+    "c5": "lowest low of last 3 bars >= lowest low of prior 10 bars and close above previous close",
+    "levels": { "watch": "C1", "zone": "C1+C2", "setup": "C1+C2+(C3 or C4)", "trigger": "C1-C5" },
+    "writers": "BE only",
+    "config_keys": ["ipoFibMin", "ipoFibDeep", "ipoPeakWin", "ipoRsiP", "ipoRsiOS", "ipoRsiCF", "ipoRsiLB", "ipoPivot"]
+  },
+  "engine_hs": {
+    "file": "PORTFOLIO_DB_Code_V9.7.64.gs",
+    "evaluator": "hsEvalItem_",
+    "p1": "MOAT >= 4, RSI > 0 and <= 45, price < EMA50, MACD < Signal, RSI rising, dd <= -5%",
+    "p2": "MOAT >= 4, RSI <= 45, price < EMA50",
+    "p3": "RSI >= 70 or (price <= EMA200 and RSI <= 35)",
+    "dd_basis": "price versus average cost",
+    "rr": { "fibo": true, "zone": "50-68% of latest bounce leg", "min_gap": "rebuy <= sell * 0.95", "fallback": "sheet rebuy price" }
+  },
+  "integration": {
+    "planner_order": ["RR (US)", "IPO picker", "Rebalance BUY from WATCHLIST", "TRIM"],
+    "ipo_filters": ["market match", "price > 0", "not halted", "max 1 per week", "max 2 concurrent", "RSI <= 70", "ADV20 present", "order <= 5% ADV20"],
+    "rebalance_filters": ["price <= TARGET_BUY", "status not CLOSED", "technical not SELL"],
+    "sort": ["MOAT desc", "technical rank asc", "priority asc", "gap desc"],
+    "caps": { "plans_per_round": 3, "exit_per_day": 2, "dedupe_days": 7 },
+    "gaps": ["IPO path ignores MOAT and technical", "HS P1 enters via agentPlan_ outside the rebalance order", "no combined integration test"]
+  },
+  "open_decisions": [
+    "Q1: add Fib -50% from peak to HS, or keep dd versus cost",
+    "Q2: should the technical scan write only rows that pass all five checks",
+    "Q3: use this document instead of the 9.7.47 audit as the master reference"
+  ],
+  "pending": ["operator step-by-step document", "flow diagram with decision points", "combined integration test"]
+}

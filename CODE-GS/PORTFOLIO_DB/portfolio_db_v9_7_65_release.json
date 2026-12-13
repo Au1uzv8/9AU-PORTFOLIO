@@ -1,0 +1,35 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.65",
+  "date": "2026-12-12",
+  "file": "PORTFOLIO_DB_Code_V9.7.65.gs",
+  "previous": "9.7.64",
+  "changes": [
+    {
+      "id": "D1",
+      "area": "agentPlan_",
+      "before": "dedupe key = TICKER only, so the RR buy plan was dropped after the exit plan",
+      "after": "dedupe key = TICKER|ACTION, so the RR pair is created while duplicate BUY plans stay blocked"
+    }
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 15, "failed": 0, "known_defects": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 },
+    "node_check": "pass"
+  },
+  "verified_cases": [
+    "RR produces EXIT and BUY together",
+    "IPO candidate wins over rebalance buy",
+    "technical SELL blocks the buy",
+    "CLOSED rows are excluded",
+    "cap of 3 plans per round (RR 2 + IPO 1)",
+    "same-day duplicate blocked"
+  ],
+  "side_effects": [
+    "EXIT and BUY for the same ticker may both be planned on the same day by design",
+    "HS keeps the 7 day dedupe",
+    "planner dedupe remains same-day only"
+  ],
+  "deploy": "required",
+  "deployed": false
+}

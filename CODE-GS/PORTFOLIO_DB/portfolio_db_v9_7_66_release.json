@@ -1,0 +1,38 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.66",
+  "date": "2026-12-12",
+  "file": "PORTFOLIO_DB_Code_V9.7.66.gs",
+  "previous": "9.7.65",
+  "changes": [
+    {
+      "id": "D2",
+      "area": "dayTradeCron / dtDigest_",
+      "before": "digest received the plan list read before rebalancePlan_, so plans created in that round never appeared under the pending plans section",
+      "after": "when rebalance creates plans, the cron re-reads listDayTrade_ and passes the fresh list to dtDigest_"
+    },
+    {
+      "id": "D3",
+      "area": "dayTradeCron message",
+      "before": "blocked reasons were appended without a heading when automatic plan lines existed",
+      "after": "blocked reasons always render under the heading - ไม่ทำ -"
+    }
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 19, "failed": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 },
+    "tools/sim_planner_telegram.js": "renders both markets",
+    "node_check": "pass"
+  },
+  "simulated_markets": {
+    "TH": { "created": ["BKK:CPALL BUY"], "pending_before": 1, "pending_after": 2 },
+    "US": { "created": ["SPCX EXIT", "SPCX BUY", "FOIL BUY"], "pending_before": 1, "pending_after": 4 }
+  },
+  "limits": [
+    "pending plan bullets are capped at 6",
+    "automatic plan lines are capped at 4",
+    "no extra sheet read when no plan was created"
+  ],
+  "deploy": "required",
+  "deployed": false
+}
