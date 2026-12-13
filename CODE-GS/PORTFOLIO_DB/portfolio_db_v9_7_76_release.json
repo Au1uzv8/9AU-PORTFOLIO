@@ -1,0 +1,32 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.76",
+  "date": "2026-12-13",
+  "file": "PORTFOLIO_DB_Code_V9.7.76.gs",
+  "previous": "9.7.75",
+  "phase": "D11 heartbeat",
+  "purpose": "detect a silent system: if no ROUND_SENT exists for the round by the check time, send a Telegram alert",
+  "checks": [
+    { "round": "AM", "market": "TH", "at": "09:15", "evidence": "AUDIT ROUND_SENT with round AM and market TH for today" },
+    { "round": "PM", "market": "US", "at": "20:45", "evidence": "AUDIT ROUND_SENT with round PM for today" }
+  ],
+  "changes": [
+    { "id": "D11.1", "area": "lastRoundSent_", "after": "scans the last 400 AUDIT rows for a matching ROUND_SENT" },
+    { "id": "D11.2", "area": "heartbeatCheck_", "after": "skips holidays, alerts once per round per day using HEARTBEAT_AM_DATE and HEARTBEAT_PM_DATE" },
+    { "id": "D11.3", "area": "heartbeatStatus_", "after": "reports today evidence, last cron state and last alert dates" },
+    { "id": "D11.4", "area": "installHeartbeatTriggers_", "after": "creates 09:15 and 20:45 daily triggers" },
+    { "id": "D11.5", "area": "routes", "after": "heartbeatCheck, heartbeatStatus, installHeartbeatTriggers" }
+  ],
+  "test_plan": [
+    "install triggers",
+    "run heartbeatCheck with round AM and force true to send a real alert",
+    "confirm heartbeatStatus still shows an empty lastAlertAM"
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 92, "failed": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 },
+    "node_check": "pass"
+  },
+  "deploy": "required",
+  "deployed": false
+}

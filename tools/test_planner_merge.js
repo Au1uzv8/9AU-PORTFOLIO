@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.75';
+const codeVer = process.argv[2] || 'V9.7.76';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -288,6 +288,24 @@ check('D10.2: ปิดแล้วลบ iframe', cf.indexOf('f.remove()') > -1
 check('D10.2: ตั้ง about:blank ก่อนลบ', cf.indexOf("f.src = 'about:blank'") > -1);
 check('D10.2: ไม่ใช้ backdrop-filter ใน dialog', cf.indexOf('backdrop-filter:blur(4px)') === -1);
 check('D10.2: สร้าง iframe ตอนเปิด', cf.indexOf("document.createElement('iframe')") > -1);
+
+/* ── 20) D11 สัญญาณชีพ (heartbeat) ────────────────────────── */
+check('D11: มี heartbeatCheck_', src.indexOf('function heartbeatCheck_(') > -1);
+check('D11: มี heartbeatStatus_', src.indexOf('function heartbeatStatus_(') > -1);
+check('D11: มี installHeartbeatTriggers_', src.indexOf('function installHeartbeatTriggers_(') > -1);
+check('D11: route heartbeatCheck', src.indexOf("case 'heartbeatCheck'") > -1);
+check('D11: route installHeartbeatTriggers', src.indexOf("case 'installHeartbeatTriggers'") > -1);
+check('D11: กันแจ้งซ้ำต่อรอบต่อวัน', src.indexOf("'HEARTBEAT_' + round + '_DATE'") > -1);
+check('D11: ข้อความมีคำว่าสัญญาณชีพ', src.indexOf('สัญญาณชีพ') > -1);
+check('D11: trigger 09:15 และ 20:45', src.indexOf("atHour(9).nearMinute(15)") > -1 && src.indexOf("atHour(20).nearMinute(45)") > -1);
+
+const sh1 = makeSandbox();
+sh1.auditList_ = () => ([
+  { ACTION: 'ROUND_SENT', AT: '2026-12-13 08:45:10', DETAIL: '{"round":"AM","market":"TH"}' },
+]);
+check('D11: พบรอบเช้าของวัน', sh1.lastRoundSent_('AM', 'TH', '2026-12-13').found === true);
+check('D11: ไม่พบรอบค่ำ', sh1.lastRoundSent_('PM', 'US', '2026-12-13').found === false);
+check('D11: วันอื่นไม่นับ', sh1.lastRoundSent_('AM', 'TH', '2026-12-12').found === false);
 
 /* ── 18) D10.1 รองรับเศษส่วน (0.15/0.25/0.60) ─────────────── */
 al = sa.allocConfig_({ allocRaw: { cash: 0.15, th: 0.25, us: 0.60, tol: 0.05 } });
