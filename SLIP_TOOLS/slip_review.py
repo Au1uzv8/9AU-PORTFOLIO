@@ -121,11 +121,21 @@ def approve(p, cf, do_write):
     if kind == "trade":
         call("updateTrade", {"id": rid, "reviewStatus": "OK"})
     else:
-        call("updateThaiTrade", {
+        up = {
             "id": rid, "ticker": r.get("ticker"), "side": r.get("side"),
             "shares": r.get("shares"), "price": r.get("price"),
             "date": str(r.get("date"))[:10], "reviewStatus": "OK",
-        })
+        }
+        # v9.7.85 — สลิปคือความจริง: ถ้าแถวนี้ใช้ค่าธรรมเนียมจากสลิป ให้ส่ง feeOverride กลับไปด้วย
+        # (ไม่ส่ง = updateThaiTrade จะคำนวณค่าธรรมเนียมใหม่ทับค่าสลิป)
+        if str(r.get("feeRule", "")).startswith("slip"):
+            up["feeOverride"] = {
+                "commission": r.get("commission"), "clearingFee": r.get("clearingFee"),
+                "setFee": r.get("setFee"), "tsdFee": r.get("tsdFee"), "regFee": r.get("regulatoryFee"),
+                "vat": r.get("vat"), "totalFee": r.get("totalFee"), "netTHB": r.get("netTHB"),
+                "isFreeTrade": r.get("isFreeTrade"), "feeRule": r.get("feeRule"),
+            }
+        call("updateThaiTrade", up)
     audit({"at": datetime.now().isoformat(timespec="seconds"), "action": "approve_trade",
            "kind": kind, "id": rid, "ticker": r.get("ticker"), "side": r.get("side"),
            "amount": amt, "rotation_created": made})
@@ -136,7 +146,26 @@ def main():
     tr, th, cf = load()
     pt, pth, pc = show(tr, th, cf)
     jobs = [("trade", r) for r in pt] + [("thai", r) for r in pth] + [("cash", c) for c in pc]
+
+    # SLIP_VALID: ย้ายเฉพาะเมื่อไม่มีรายการรออนุมัติเหลืออยู่เลย
+    def finalize_files():
+        try:
+            import slip_flow
+            res = slip_flow.finalize(pending_total=len(jobs))
+            if res.get("skipped"):
+                print("\nไม่ย้ายไฟล์: %s" % res["skipped"])
+                return
+            for name, ok, info in res.get("moved", []):
+                print(("  ย้ายเข้า SLIP_VALID: %-34s -> %s" % (name, info)) if ok
+                      else ("  ย้ายไม่สำเร็จ: %-34s %s" % (name, info)))
+            if res.get("moved"):
+                print("รวมย้าย %d ไฟล์" % len(res["moved"]))
+        except Exception as e:
+            print("WARN finalize: %s" % str(e)[:100])
+
     if not jobs:
+        if "--finalize" in args:
+            finalize_files()
         return
 
     if "--approve-all" in args:
@@ -144,11 +173,17 @@ def main():
         for j in jobs:
             print("  %-24s %s" % (j[1].get("id"), approve(j, cf, True)))
             time.sleep(0.3)
+        jobs = []
+        finalize_files()
     elif "--approve" in args:
         rid = args[args.index("--approve") + 1]
         for j in jobs:
             if str(j[1].get("id")) == rid:
-                print("ยืนยัน %s: %s" % (rid, approve(j, cf, True))); return
+                print("ยืนยัน %s: %s" % (rid, approve(j, cf, True)))
+                remaining = [x for x in jobs if str(x[1].get("id")) != rid]
+                if not remaining:
+                    finalize_files()
+                return
         print("ไม่พบ id นี้ในรายการค้าง")
     elif "--reject" in args:
         rid = args[args.index("--reject") + 1]

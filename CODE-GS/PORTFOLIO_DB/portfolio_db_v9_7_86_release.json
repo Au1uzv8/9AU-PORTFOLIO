@@ -1,0 +1,20 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.86",
+  "date": "2026-12-22",
+  "file": "PORTFOLIO_DB_Code_V9.7.86.gs",
+  "previous": "9.7.85",
+  "change": "updateThaiTrade_ keeps slip-based fees when feeRule starts with slip and no feeOverride is supplied",
+  "tests": {
+    "tools/test_planner_merge.js": {
+      "passed": 111,
+      "failed": 0
+    },
+    "tools/test_v9764.js": {
+      "passed": 37,
+      "failed": 0
+    }
+  },
+  "deploy": "required",
+  "deployed": false
+}
