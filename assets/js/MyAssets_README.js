@@ -1,5 +1,8 @@
 /* MyAssets_README.js — extracted from MyAssets_README.html */
 'use strict';
+/* v9.7.82 — เวอร์ชัน FE สำหรับ badge ในหน้า README · bump ทุกครั้งที่ deploy FE */
+const FE_VERSION = '9.7.82';
+const FE_DATE = '2026-12-22';
 const currentToken=localStorage.getItem('portfolio_token')||'';
 if(!currentToken){location.replace('MyAssets.html');}
 
@@ -347,6 +350,20 @@ function parseGvizData(json) {
   if (contentBadgeEl) contentBadgeEl.textContent = `FE v${maxFeVer} | BE v${maxBeVer}`;
   if (updateDateEl) updateDateEl.textContent = `อัปเดตล่าสุด: ${fmtD(maxFeDate)}`;
   if (contentDateEl) contentDateEl.textContent = `อัปเดตล่าสุด: ${fmtD(maxFeDate)}`;
+
+  /* v9.7.82 — badge ต้องตรงกับของจริง: BE อ่านจาก API version · FE อ่านจาก FE_VERSION
+     (เดิมอ่านจาก TASK ทำให้ค้างที่เวอร์ชันสุดท้ายที่มีแถวงาน) */
+  apiCall('version', {}, v => {
+    if (!v || !v.ok || !v.data || !v.data.version) return;
+    const beVer = String(v.data.version);
+    const beDate = String(v.data.time || '').slice(0, 10);
+    const feVer = FE_VERSION;
+    const feDate = FE_DATE || beDate;
+    if (badgeEl) badgeEl.textContent = `FE v${feVer} · ${fmtD(feDate)} | BE v${beVer} · ${fmtD(beDate)}`;
+    if (contentBadgeEl) contentBadgeEl.textContent = `FE v${feVer} | BE v${beVer}`;
+    if (updateDateEl) updateDateEl.textContent = `อัปเดตล่าสุด: ${fmtD(beDate)}`;
+    if (contentDateEl) contentDateEl.textContent = `อัปเดตล่าสุด: ${fmtD(beDate)}`;
+  });
 
   allTaskRows.sort((a, b) => {
     const parseVer = (v) => {
