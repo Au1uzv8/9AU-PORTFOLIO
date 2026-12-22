@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.83';
+const codeVer = process.argv[2] || 'V9.7.84';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -374,6 +374,7 @@ const sp16 = makeSandbox();
 check('D16: voidFlagOf_ POSTPONE', sp16.voidFlagOf_({ 'PARTIAL/IGNORE': 'postpone' }) === 'POSTPONE');
 check('D16: isVoidRow_ POSTPONE', sp16.isVoidRow_({ 'PARTIAL/IGNORE': 'POSTPONE' }) === true);
 check('D16: FE มีตัวเลือก POSTPONE', fePage.indexOf('value="POSTPONE"') > -1);
+check('D16: IS_VOID รวม POSTPONE', src.indexOf("r.IS_VOID    = voidFlagOf_(r) !== ''") > -1);
 
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
