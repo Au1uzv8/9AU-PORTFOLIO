@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.77';
+const codeVer = process.argv[2] || 'V9.7.78';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -306,6 +306,24 @@ sh1.auditList_ = () => ([
 check('D11: พบรอบเช้าของวัน', sh1.lastRoundSent_('AM', 'TH', '2026-12-13').found === true);
 check('D11: ไม่พบรอบค่ำ', sh1.lastRoundSent_('PM', 'US', '2026-12-13').found === false);
 check('D11: วันอื่นไม่นับ', sh1.lastRoundSent_('AM', 'TH', '2026-12-12').found === false);
+
+/* ── 21) D12 ด่านราคาเก่า ─────────────────────────────────── */
+check('D12: ค่าคงที่ 15 นาที', src.indexOf('const PRICE_MAX_AGE_MIN_ = 15;') > -1);
+check('D12: pushToFirebase_ บันทึก PRICE_SYNC_MS', src.indexOf("p.setProperty('PRICE_SYNC_MS', String(Date.now()))") > -1);
+check('D12: cron หยุดเมื่อราคาเก่า', src.indexOf("halted: 'stale_price'") > -1);
+check('D12: route priceGateStatus', src.indexOf("case 'priceGateStatus'") > -1);
+
+const sp = makeSandbox();
+let fakeMs = Date.now() - 5 * 60000;
+sp.prop_ = () => ({ getProperty: (k) => (k === 'PRICE_SYNC_MS' ? String(fakeMs) : (k === 'PRICE_SYNC_AT' ? '2026-12-22 10:00:00' : null)) });
+let pfr = sp.priceFreshness_(Date.now());
+check('D12: ราคา 5 นาที = สด', pfr.fresh === true && pfr.ageMin <= 5.1, JSON.stringify(pfr));
+fakeMs = Date.now() - 20 * 60000;
+pfr = sp.priceFreshness_(Date.now());
+check('D12: ราคา 20 นาที = เก่า', pfr.fresh === false && pfr.ageMin >= 19.9, JSON.stringify(pfr));
+sp.prop_ = () => ({ getProperty: () => null });
+pfr = sp.priceFreshness_(Date.now());
+check('D12: ไม่มีเวลา sync = ไม่ผ่าน', pfr.fresh === false && pfr.ageMin === null, JSON.stringify(pfr));
 
 /* ── 18) D10.1 รองรับเศษส่วน (0.15/0.25/0.60) ─────────────── */
 al = sa.allocConfig_({ allocRaw: { cash: 0.15, th: 0.25, us: 0.60, tol: 0.05 } });
