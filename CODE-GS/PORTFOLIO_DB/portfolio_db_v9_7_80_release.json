@@ -1,0 +1,46 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.80",
+  "date": "2026-12-22",
+  "file": "PORTFOLIO_DB_Code_V9.7.80.gs",
+  "previous": "9.7.79",
+  "phase": "D14 lean telegram digest option B",
+  "layout": [
+    "flag and round and dd/mm",
+    "allocation line with targets",
+    "plans today or none",
+    "warnings only when needed: done without slip, allocation deviation beyond tol, alloc warning",
+    "one line agent summary"
+  ],
+  "removed": [
+    "no-action block",
+    "cash breakdown line",
+    "separate due-today block",
+    "other market pending",
+    "phase lines",
+    "agent diagnostics lines",
+    "P/L and risk budget lines",
+    "long R-ALLOC queue row collapsed into a warning line"
+  ],
+  "kept": [
+    "plans of this round from DAY_TRADE",
+    "new plans created in the round",
+    "DONE without slip for this round market only",
+    "deviation at or above tolerance",
+    "other queued alerts",
+    "allocConfig warnings"
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": {
+      "passed": 106,
+      "failed": 0
+    },
+    "tools/test_v9764.js": {
+      "passed": 37,
+      "failed": 0
+    },
+    "node_check": "pass"
+  },
+  "deploy": "required",
+  "deployed": false
+}

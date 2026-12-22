@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.79';
+const codeVer = process.argv[2] || 'V9.7.80';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -177,11 +177,14 @@ check('รวม: ไม่มี RB หลังเต็มคิว', r.creat
 check('D2: มี plansForDigest', src.indexOf('plansForDigest') > -1);
 check('D2: อ่านใหม่หลัง rebalance', /rb\.created\.length\) \{\s*\n\s*try \{ plansForDigest = listDayTrade_\(\)/.test(src), 'no re-read');
 check('D2: digest ใช้ plansForDigest', src.indexOf('plans: plansForDigest') > -1);
-check('D2: หัวข้อ ไม่ทำ แยกชัด', src.indexOf("'\\n\\n— ไม่ทำ —\\n'") > -1);
+check('D2: ไม่มีหัวข้อ ไม่ทำ แล้ว (9.7.80)', src.indexOf("'\\n\\n— ไม่ทำ —\\n'") === -1);
 
 /* ── 9) รูปแบบข้อความเดียวกัน 2 ตลาด (D4) ─────────────────── */
 check('D4: ตัดท่อนอายุถือหุ้นไทย', src.indexOf("lines.push('อายุถือหุ้นไทย") === -1);
-check('D4: ครบกำหนดใช้ตลาดของรอบ', src.indexOf("mktOf(p) === market && String(p.EFFECTIVE_DEADLINE") > -1);
+check('D4: ครบกำหนดใช้ตลาดของรอบ', src.indexOf("const mine = open.filter(function(p) { return mktOf(p) === market; })") > -1);
+check('D14: digest แบบ lean มี markers', src.indexOf('💰 เงินสด ') > -1 && src.indexOf('📋 แผนวันนี้ ') > -1 && src.indexOf('ℹ️ Agent ') > -1);
+check('D14: cron ไม่ต่อ agent digest', src.indexOf('const full = msg + rbText;') > -1);
+check('D14: preview ใช้รูปแบบเดียวกัน', src.indexOf('const full = head + msg + rbText + qText;') > -1);
 check('D4: IPO gate ใช้ -tol', src.indexOf('if (dev <= -cfg.tol) {') > -1);
 
 /* ── 10) คิวแจ้งเตือนไม่ถูกตัดหาย (D5) ────────────────────── */
