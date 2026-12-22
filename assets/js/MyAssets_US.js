@@ -94,6 +94,13 @@ function renderUSView(){
   const pEl=document.getElementById('usPnlEl');
   pEl.textContent=(pnl>=0?'+':'')+'$'+fmtN(pnl)+' ('+(pct>=0?'+':'')+fmtN(pct)+'%)';
   pEl.className='text-lg font-bold fn mt-1 '+(pnl>=0?'text-emerald-400':'text-rose-400');
+  /* v9.7.87 — แสดงกำไร/ขาดทุนเป็นบาทด้วย (ตามที่พี่อูสั่ง) */
+  const pThaiEl=document.getElementById('usPnlTHBEl');
+  if(pThaiEl){
+    pThaiEl.textContent=(pnl>=0?'+':'')+fmtN(pnl*fx);
+    const pWrap=pThaiEl.parentElement;
+    if(pWrap) pWrap.className='text-xs font-semibold fn mt-1 '+(pnl>=0?'text-emerald-400':'text-rose-400');
+  }
   document.getElementById('usWLCount').textContent=wl.length;
 
   const tbody=document.getElementById('usHoldingsBody');
