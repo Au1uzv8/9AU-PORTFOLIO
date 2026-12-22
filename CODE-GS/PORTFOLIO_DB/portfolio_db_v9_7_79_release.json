@@ -1,0 +1,44 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.79",
+  "date": "2026-12-22",
+  "file": "PORTFOLIO_DB_Code_V9.7.79.gs",
+  "previous": "9.7.78",
+  "phase": "D13 duplicate guard key ticker action date",
+  "changes": [
+    {
+      "id": "D13.1",
+      "area": "planKeyOf_",
+      "after": "single key TICKER|ACTION|DATE"
+    },
+    {
+      "id": "D13.2",
+      "area": "addDayTrade_",
+      "after": "refuses a PLANNED or RECORDED row with the same key from any path"
+    },
+    {
+      "id": "D13.3",
+      "area": "agentPlan_",
+      "after": "reads row from the addDayTrade_ result object correctly"
+    }
+  ],
+  "rules": [
+    "same ticker, same action, same date means one plan",
+    "EXIT and BUY of the same ticker on the same day remain separate keys",
+    "HS keeps the 7 day window via dedupeDays",
+    "flagged rows still block ticker and action for 7 days"
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": {
+      "passed": 103,
+      "failed": 0
+    },
+    "tools/test_v9764.js": {
+      "passed": 37,
+      "failed": 0
+    },
+    "node_check": "pass"
+  },
+  "deploy": "required",
+  "deployed": false
+}

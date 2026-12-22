@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.78';
+const codeVer = process.argv[2] || 'V9.7.79';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -324,6 +324,29 @@ check('D12: ราคา 20 นาที = เก่า', pfr.fresh === false &&
 sp.prop_ = () => ({ getProperty: () => null });
 pfr = sp.priceFreshness_(Date.now());
 check('D12: ไม่มีเวลา sync = ไม่ผ่าน', pfr.fresh === false && pfr.ageMin === null, JSON.stringify(pfr));
+
+/* ── 22) D13 กันแผนซ้ำด้วย หุ้น|การกระทำ|วันที่ ───────────── */
+const sk = makeSandbox();
+check('D13: planKeyOf_', sk.planKeyOf_({ TICKER: 'msft', ACTION: 'buy', DATE: '2026-12-22' }) === 'MSFT|BUY|2026-12-22', sk.planKeyOf_({ TICKER: 'msft', ACTION: 'buy', DATE: '2026-12-22' }));
+check('D13: วันที่ต่างกันคีย์ต่าง', sk.planKeyOf_({ TICKER: 'MSFT', ACTION: 'BUY', DATE: '2026-12-21' }) !== sk.planKeyOf_({ TICKER: 'MSFT', ACTION: 'BUY', DATE: '2026-12-22' }));
+check('D13: addDayTrade_ มีด่านกันซ้ำ', src.indexOf('duplicate: true, row: rec, existing: dupRow') > -1);
+
+let plans3 = [];
+let totalCreated3 = 0;
+for (let i3 = 0; i3 < 3; i3++) {
+  const r3 = run({
+    market: 'US', summary: baseSummary(40, 30), priceMap: { MSFT: 100 }, positions: [],
+    ipo: { items: [], fresh: true },
+    watchlist: [{ TICKER: 'MSFT', MARKET: 'US', TARGET_BUY: 110, ACTIVE: 'TRUE' }],
+    moat: { MSFT: { moat: 5, status: 'ACTIVE', source: 'AUTO' } }, tech: {},
+    plans: plans3,
+  });
+  totalCreated3 += r3.created.length;
+  r3.created.forEach(function(c) {
+    plans3.push({ TICKER: c.ticker, ACTION: c.action, DATE: TODAY, STATUS: 'PLANNED' });
+  });
+}
+check('D13: รัน 3 รอบได้แผนเดียว', totalCreated3 === 1, 'created=' + totalCreated3);
 
 /* ── 18) D10.1 รองรับเศษส่วน (0.15/0.25/0.60) ─────────────── */
 al = sa.allocConfig_({ allocRaw: { cash: 0.15, th: 0.25, us: 0.60, tol: 0.05 } });
