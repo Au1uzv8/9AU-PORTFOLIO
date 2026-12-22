@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.80';
+const codeVer = process.argv[2] || 'V9.7.81';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -182,7 +182,7 @@ check('D2: ไม่มีหัวข้อ ไม่ทำ แล้ว (9.7.8
 /* ── 9) รูปแบบข้อความเดียวกัน 2 ตลาด (D4) ─────────────────── */
 check('D4: ตัดท่อนอายุถือหุ้นไทย', src.indexOf("lines.push('อายุถือหุ้นไทย") === -1);
 check('D4: ครบกำหนดใช้ตลาดของรอบ', src.indexOf("const mine = open.filter(function(p) { return mktOf(p) === market; })") > -1);
-check('D14: digest แบบ lean มี markers', src.indexOf('💰 เงินสด ') > -1 && src.indexOf('📋 แผนวันนี้ ') > -1 && src.indexOf('ℹ️ Agent ') > -1);
+check('D14: digest แบบ lean มี markers', src.indexOf('💰 เงินสด ') > -1 && src.indexOf('📋 แผนค้าง ') > -1 && src.indexOf('ℹ️ Agent ') > -1);
 check('D14: cron ไม่ต่อ agent digest', src.indexOf('const full = msg + rbText;') > -1);
 check('D14: preview ใช้รูปแบบเดียวกัน', src.indexOf('const full = head + msg + rbText + qText;') > -1);
 check('D4: IPO gate ใช้ -tol', src.indexOf('if (dev <= -cfg.tol) {') > -1);
