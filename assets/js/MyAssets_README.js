@@ -43,7 +43,7 @@ function loadSystemHealth() {
         <div class="rounded-xl bg-[#161b22] p-3"><div class="text-[10px] text-gray-500">EXIT วันนี้ / เพดาน</div>
           <div class="text-sm font-bold ${halted ? 'text-rose-400' : 'text-gray-200'}">${exits} / ${cap}${halted ? ' · หยุด' : ''}</div></div>
       </div>`;
-    apiCall('systemLog', { limit: 12 }, lg => {
+    apiCall('systemLog', { limit: 4 }, lg => {   /* v9.7.82 — แสดง 4 บรรทัดล่าสุดเท่านั้น */
       const rows = (lg.ok && Array.isArray(lg.data)) ? lg.data : [];
       const list = rows.length
         ? rows.map(r => `<div class="flex gap-2 py-1 border-b border-[#21262d]">
