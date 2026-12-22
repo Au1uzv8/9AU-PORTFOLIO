@@ -365,6 +365,10 @@ check('D10.1: เศษส่วนรวม 103% → normalize', al.adjusted ==
 const headVer = (src.match(/Code\.gs\s*—\s*Full Version\s*([0-9.]+)/) || [])[1];
 const appVer  = (src.match(/^const APP_VERSION\s*=\s*'([^']+)'/m) || [])[1];
 check('Header Version = APP_VERSION (' + appVer + ')', headVer === appVer, 'header=' + headVer + ' app=' + appVer);
+/* ── 23) D15 Dashboard P/L ไม่รวมเงินในกระเป๋า ─────────────── */
+const feMain = fs.readFileSync(path.join(root, 'assets', 'js', 'MyAssets.js'), 'utf8');
+check('D15: nwPnl หัก walletsTHB', feMain.indexOf('const nwPnl = nw - walletsTHB - totalCostNw;') > -1);
+
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
 process.exit(fail ? 1 : 0);

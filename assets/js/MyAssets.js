@@ -401,7 +401,9 @@ function renderDashboard() {
     ? Number(sum.netWorthTHB)
     : ((sum.totalGroup1THB||0) + thaiMarket + usMarketTHB + fxEqUSD*fx + walletsTHB);
   const totalCostNw = (sum.totalGroup1THB||0) + thaiCost   + usCostTHB  + (fxBalUSD*fx);
-  const nwPnl = nw - totalCostNw;
+  /* v9.7.82 — เงินในกระเป๋า (เงินที่ได้จากการขาย/ปันผล) ไม่ใช่กำไร:
+     P/L สุทธิ = netWorth − กระเป๋า − ต้นทุน ของสินทรัพย์ที่ยังถือ */
+  const nwPnl = nw - walletsTHB - totalCostNw;
   const nwPct = totalCostNw > 0 ? (nwPnl / totalCostNw * 100) : 0;
 
   setText('valNetWorthTHB', fmtN(nw)+' ฿');
