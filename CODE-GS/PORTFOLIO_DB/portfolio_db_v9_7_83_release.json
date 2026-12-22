@@ -1,0 +1,47 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.83",
+  "date": "2026-12-22",
+  "file": "PORTFOLIO_DB_Code_V9.7.83.gs",
+  "previous": "9.7.81",
+  "phase": "D16 POSTPONE flag",
+  "meaning": {
+    "POSTPONE": "acknowledged and skipped, not counted as a pending task"
+  },
+  "changes": [
+    {
+      "id": "D16.1",
+      "area": "voidFlagOf_",
+      "after": "accepts POSTPONE as a closing flag like IGNORE"
+    },
+    {
+      "id": "D16.2",
+      "area": "sheet dropdown",
+      "after": "blank, PARTIAL, IGNORE, POSTPONE"
+    },
+    {
+      "id": "D16.3",
+      "area": "dayTradeUpdate_",
+      "after": "accepts POSTPONE"
+    },
+    {
+      "id": "D16.4",
+      "area": "MyAssets_DayTrade.html",
+      "after": "adds the POSTPONE option and badge"
+    }
+  ],
+  "effect": "POSTPONE rows are hidden from pending plans, do not consume quota, and block the same ticker and action for 7 days",
+  "tests": {
+    "tools/test_planner_merge.js": {
+      "passed": 110,
+      "failed": 0
+    },
+    "tools/test_v9764.js": {
+      "passed": 37,
+      "failed": 0
+    },
+    "node_check": "pass"
+  },
+  "deploy": "required",
+  "deployed": false
+}

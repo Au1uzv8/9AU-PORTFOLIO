@@ -72,7 +72,8 @@
   <div id="list"></div>
   <div class="hint">
     PARTIAL = ทำได้บางส่วนแล้วหยุด · ต้องติ๊ก DONE ก่อน<br>
-    IGNORE = ยกเลิกและเพิกเฉยทั้งรายการ · ไม่ต้องติ๊ก DONE
+    IGNORE = ยกเลิกและเพิกเฉยทั้งรายการ · ไม่ต้องติ๊ก DONE<br>
+    POSTPONE = รับทราบและข้ามรายการนี้ · ไม่ถือเป็นงานค้าง · ไม่ต้องติ๊ก DONE
   </div>
 </div>
 
@@ -130,7 +131,8 @@ function render() {
     const done = !!r.DONE;
     const voidCard = flag ? ' void' : '';
     const flagBadge = flag === 'IGNORE' ? '<span class="badge ignore">IGNORE</span>'
-                    : flag === 'PARTIAL' ? '<span class="badge partial">PARTIAL</span>' : '';
+                    : flag === 'PARTIAL' ? '<span class="badge partial">PARTIAL</span>'
+                    : flag === 'POSTPONE' ? '<span class="badge">POSTPONE</span>' : '';
     return '<div class="card' + voidCard + '" data-id="' + esc(r.PLAN_ID) + '">'
       + '<div class="row">'
       +   '<span class="tk">' + esc(r.TICKER) + '</span>'
@@ -147,10 +149,11 @@ function render() {
       + '</div>'
       + '<div class="ctrl">'
       +   '<label class="done-box"><input type="checkbox" data-k="done"' + (done ? ' checked' : '') + '> DONE</label>'
-      +   '<select data-k="flag"' + (done ? '' : ' disabled') + '>'
+      +   '<select data-k="flag">'
       +     '<option value=""' + (flag === '' ? ' selected' : '') + '>— ไม่ระบุ —</option>'
       +     '<option value="PARTIAL"' + (flag === 'PARTIAL' ? ' selected' : '') + '>PARTIAL</option>'
       +     '<option value="IGNORE"' + (flag === 'IGNORE' ? ' selected' : '') + '>IGNORE</option>'
+      +     '<option value="POSTPONE"' + (flag === 'POSTPONE' ? ' selected' : '') + '>POSTPONE</option>'
       +   '</select>'
       + '</div>'
       + '</div>';
@@ -213,6 +216,12 @@ document.addEventListener('change', (ev) => {
     if (!done) patch.flag = '';
     save(id, patch, card);
   } else if (el.getAttribute('data-k') === 'flag') {
+    const row0 = ROWS.find((x) => x.PLAN_ID === id);
+    if (el.value === 'PARTIAL' && !(row0 && row0.DONE)) {
+      toast('PARTIAL ต้องติ๊ก DONE ก่อน', true);
+      render();
+      return;
+    }
     save(id, { flag: el.value }, card);
   }
 });

@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.81';
+const codeVer = process.argv[2] || 'V9.7.83';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -202,7 +202,7 @@ check('D6: peekQueue_ ใช้ queueTimeStr_', src.indexOf('time: queueTimeStr_
 const cols = (src.match(/const DAYTRADE_COLS = \[([^\]]+)\]/) || [])[1] || '';
 check('D7: คอลัมน์อยู่หลัง DONE', /'DONE',\s*'PARTIAL\/IGNORE'/.test(cols), cols.slice(0, 80));
 check('D7: dayTradeRec_ มีฟิลด์', src.indexOf("'PARTIAL/IGNORE': ''") > -1);
-check('D7: dropdown มีค่าสองตัว', src.indexOf("requireValueInList(['PARTIAL', 'IGNORE'], true)") > -1);
+check('D7: dropdown มี 3 ค่า รวม POSTPONE', src.indexOf("requireValueInList(['PARTIAL', 'IGNORE', 'POSTPONE'], true)") > -1);
 check('D7: onEdit บังคับ DONE', src.indexOf('PARTIAL ต้องติ๊ก DONE ก่อน') > -1);
 const wMatch = src.match(/const widths = \[(110,[^\]]+)\]/);
 check('D7: widths ครบ 29 ช่อง', !!wMatch && wMatch[1].split(',').length === 29, wMatch ? String(wMatch[1].split(',').length) : 'not found');
@@ -242,7 +242,7 @@ check('D8: peekQueue_ ข้ามแบบอ่านอย่างเดี�
 check('D9: route dayTradeUpdate', src.indexOf("case 'dayTradeUpdate'") > -1);
 check('D9: มี dayTradeUpdate_', src.indexOf('function dayTradeUpdate_(') > -1);
 check('D9: PARTIAL ต้อง DONE', src.indexOf('PARTIAL ต้องติ๊ก DONE ก่อน') > -1);
-check('D9: ตรวจค่าธง', src.indexOf("if (f !== '' && f !== 'PARTIAL' && f !== 'IGNORE')") > -1);
+check('D9: ตรวจค่าธง', src.indexOf("if (f !== '' && f !== 'PARTIAL' && f !== 'IGNORE' && f !== 'POSTPONE')") > -1);
 const fePath = path.join(root, 'MyAssets_DayTrade.html');
 check('D9: มีหน้า MyAssets_DayTrade.html', fs.existsSync(fePath));
 const fePage = fs.existsSync(fePath) ? fs.readFileSync(fePath, 'utf8') : '';
@@ -368,6 +368,12 @@ check('Header Version = APP_VERSION (' + appVer + ')', headVer === appVer, 'head
 /* ── 23) D15 Dashboard P/L ไม่รวมเงินในกระเป๋า ─────────────── */
 const feMain = fs.readFileSync(path.join(root, 'assets', 'js', 'MyAssets.js'), 'utf8');
 check('D15: nwPnl หัก walletsTHB', feMain.indexOf('const nwPnl = nw - walletsTHB - totalCostNw;') > -1);
+
+/* D16 POSTPONE */
+const sp16 = makeSandbox();
+check('D16: voidFlagOf_ POSTPONE', sp16.voidFlagOf_({ 'PARTIAL/IGNORE': 'postpone' }) === 'POSTPONE');
+check('D16: isVoidRow_ POSTPONE', sp16.isVoidRow_({ 'PARTIAL/IGNORE': 'POSTPONE' }) === true);
+check('D16: FE มีตัวเลือก POSTPONE', fePage.indexOf('value="POSTPONE"') > -1);
 
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
