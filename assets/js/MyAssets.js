@@ -2,6 +2,10 @@
 'use strict';
 
 const BACKEND = 'https://script.google.com/macros/s/AKfycbw_P74pybIzkQ0SSa0RuO8lFgjbgDh5KSerIoL9NcNR1IVAOJ0Jyz3Vb4-khVlsEfNN/exec';
+
+/* v9.7.88 — เวอร์ชัน FE สำหรับ badge (bump ทุกครั้งที่ deploy FE) */
+const FE_VERSION = '9.7.88';
+const FE_DATE = '2026-12-22';
 const FB_CFG  = {
   apiKey:            "***************************************",
   authDomain:        "au-portfolio-7d687.firebaseapp.com",
@@ -112,6 +116,15 @@ function loadDynamicVersion() {
         return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : d;
       };
 
+      /* v9.7.88 — badge ต้องตรงของจริง: BE สดจาก API · FE จาก FE_VERSION */
+      apiCall('version', {}, function(v) {
+        try {
+          if (!v || !v.ok || !v.data || !v.data.version) return;
+          const b = document.getElementById('versionBadge'); if (!b) return;
+          const bd = String(v.data.time || '').slice(0, 10);
+          b.textContent = 'FE v' + FE_VERSION + ' · ' + fmtD(FE_DATE) + ' | BE v' + v.data.version + ' · ' + fmtD(bd);
+        } catch (e) {}
+      });
       const badge = document.getElementById('versionBadge');
       if (badge) {
         badge.textContent = `FE v${maxFeVer} · ${fmtD(maxFeDate)} | BE v${maxBeVer} · ${fmtD(maxBeDate)}`;
