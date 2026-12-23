@@ -339,6 +339,12 @@ function addUSWatchlist() {
   apiCall('watchlistAdd', { ticker: t, market: 'US' }, res => {
     if (btn) { btn.textContent = '+ เพิ่ม'; btn.disabled = false; }
     if (res.ok) {
+      /* v9.7.88 — ticker มีอยู่แล้ว: ไม่เขียนทับ แจ้งให้แก้เป้าที่แถวแทน */
+      if (res.data && res.data.existed) {
+        if (input) input.value = '';
+        showToast(t + ' มีอยู่แล้ว — แก้ราคาเป้าโดยดับเบิลคลิกแถว', 'ok');
+        return;
+      }
       if (input) input.value = '';
       invalidateCache();
       loadBootstrap();

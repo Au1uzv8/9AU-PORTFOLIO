@@ -1,0 +1,19 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.88",
+  "date": "2026-12-23",
+  "file": "PORTFOLIO_DB_Code_V9.7.88.gs",
+  "previous": "9.7.87",
+  "phase": "D19 watchlistAdd_ merge without wiping",
+  "change": "on an existing ticker watchlistAdd_ updates only supplied fields; the FE shows a hint instead of overwriting",
+  "data_sources": {
+    "TARGET_BUY_SELL": "target price modal (setTargetPrice) writes ALERTS and WATCHLIST; restored from ALERT_TARGETS or 52W seed",
+    "MOAT": "FUNDAMENTALS moatScore synced by syncWatchlist_",
+    "dialog": "only ticker and market"
+  },
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 116, "failed": 0 }
+  },
+  "deploy": "required",
+  "deployed": false
+}
