@@ -1,0 +1,22 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.87",
+  "date": "2026-12-23",
+  "file": "PORTFOLIO_DB_Code_V9.7.87.gs",
+  "previous": "9.7.86",
+  "bug": "WATCHLIST master TARGET_BUY/TARGET_SELL blank for all 19 tickers so rebalancePlan_ never had a buy candidate",
+  "fix": [
+    "watchlistRestoreTargets_ restores targets from ALERT_TARGETS or 52W",
+    "syncWatchlist_ never overwrites alert targets with zero",
+    "rebalancePlan_ reports missing TARGET_BUY and logs WATCHLIST_NO_TARGETS",
+    "digest warns when WATCHLIST has no buy targets"
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": {
+      "passed": 114,
+      "failed": 0
+    }
+  },
+  "deploy": "required",
+  "deployed": false
+}

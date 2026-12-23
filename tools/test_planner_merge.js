@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.86';
+const codeVer = process.argv[2] || 'V9.7.87';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -375,6 +375,9 @@ check('D16: voidFlagOf_ POSTPONE', sp16.voidFlagOf_({ 'PARTIAL/IGNORE': 'postpon
 check('D16: isVoidRow_ POSTPONE', sp16.isVoidRow_({ 'PARTIAL/IGNORE': 'POSTPONE' }) === true);
 check('D16: FE มีตัวเลือก POSTPONE', fePage.indexOf('value="POSTPONE"') > -1);
 check('D16: IS_VOID รวม POSTPONE', src.indexOf("r.IS_VOID    = voidFlagOf_(r) !== ''") > -1);
+check('D18: watchlistRestoreTargets_', src.indexOf('function watchlistRestoreTargets_(') > -1);
+check('D18: sync ไม่ทับเป้าด้วย 0', src.indexOf('buy: (Number(w.TARGET_BUY) > 0) ? Number(w.TARGET_BUY) : undefined') > -1);
+check('D18: เตือน WATCHLIST ไม่มีเป้าซื้อ', src.indexOf('WATCHLIST ไม่มีเป้าซื้อ') > -1);
 
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
