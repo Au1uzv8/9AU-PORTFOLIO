@@ -199,7 +199,11 @@ def parse(lines, known=None):
             j += 1
 
         amt, ccy = find_amount(block)
-        rec = {"kind": kind, "ticker": resolve_ticker(tk, known or set()), "date": find_date(block),
+        # v9.7.89 — สลิปที่ตัดส่วนล่างหาย: วันที่อาจอยู่ในหัวข้อ "สถานะ (ณ 24 ธ.ค. 69 ...)" เหนือรายการ
+        rdate = find_date(block)
+        if not rdate:
+            rdate = find_date([lines[k]["text"] for k in range(max(0, i - 12), i)])
+        rec = {"kind": kind, "ticker": resolve_ticker(tk, known or set()), "date": rdate,
                "shares": find_shares(block), "price": find_price(block),
                "amount": amt, "ccy": ccy, "status": status,
                "conf": round(min([lines[k]["conf"] for k in range(i, min(j, n))] or [0]), 2)}
@@ -233,7 +237,10 @@ def main():
     new_files = []
     for f in files:
         h = hashlib.sha256(io.open(os.path.join(INBOX, f), "rb").read()).hexdigest()
-        if RECHECK or h not in state["files"]:
+        known = state["files"].get(h)
+        if known and str(known.get("status")) in ("MOVED", "APPROVED"):
+            continue          # ปิดงานแล้ว — ห้าม OCR ซ้ำ
+        if RECHECK or known is None:
             new_files.append((f, h))
 
     print("SLIP_INBOX: %d ไฟล์ · ใหม่ %d ไฟล์" % (len(files), len(new_files)))
@@ -413,6 +420,8 @@ def main():
         except Exception as e:
             print("WARN อ่าน DAY_TRADE ไม่ได้: %s" % str(e)[:100])
         for rep in report:
+            rep["written"] = 0
+            rep["trade_ids"] = []
             for r in rep["rows"]:
                 if r["state"] != "new":
                     continue
@@ -446,11 +455,15 @@ def main():
                             "note": note,
                             "reviewStatus": "PENDING", "syncWallet": False,
                         }
-                        if tk in thai_tickers:
+                        # v9.7.89 — หุ้นไทยตัวใหม่ที่ไม่อยู่ใน THAI_TRADES เดิม: สลิปเป็นเงินบาท → ต้องลง THAI_TRADES
+                        if tk in thai_tickers or str(r.get("ccy") or "").upper() == "THB":
                             payload["ticker"] = "BKK:" + tk
-                            call("addThaiTrade", payload); written["thai"] += 1
+                            res = call("addThaiTrade", payload); written["thai"] += 1
                         else:
-                            call("addTrade", payload); written["trade"] += 1
+                            res = call("addTrade", payload); written["trade"] += 1
+                            if isinstance(res, dict) and res.get("id"):
+                                rep["trade_ids"].append(res["id"])
+                        rep["written"] = rep.get("written", 0) + 1
                     elif r["kind"] == "DIVIDEND":
                         call("addCashflow", {
                             "date": r["date"], "type": "in", "wallet": "div_usd",
@@ -468,10 +481,28 @@ def main():
             written["trade"], written["thai"], written["cash"], written["skipped"], written["flagged"], written["error"]))
 
     # ---------- บันทึก state ----------
+    # O23 (2026-12-08): dry-run ต้องไม่กินไฟล์ที่มีรายการใหม่
+    #   เดิมบันทึก hash ทุกครั้ง ทำให้รัน --apply ต่อทันทีแล้วเจอ "ไม่มีไฟล์ใหม่"
+    # SLIP_VALID (2026-12-08): เพิ่ม status/trade_ids ให้ monitor รู้ว่าปิดงานหรือยัง
     for rep in report:
+        if not APPLY and rep["counts"]["new"] > 0:
+            continue
+        prev = state["files"].get(rep["hash"], {})
+        if APPLY:
+            if rep.get("written", 0) > 0:
+                status = "APPLIED"
+            elif rep["counts"]["dup"] > 0:
+                status = "APPLIED_DUP"
+            elif (rep["counts"]["rejected"] + rep["counts"]["unknown"]) > 0:
+                status = "REJECTED"
+            else:
+                status = "SEEN"
+        else:
+            status = prev.get("status") or "SEEN"
         state["files"][rep["hash"]] = {
             "file": rep["file"], "at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "rows": len(rep["rows"]), "counts": rep["counts"], "apply": APPLY,
+            "status": status, "trade_ids": rep.get("trade_ids") or prev.get("trade_ids") or [],
         }
     state["runs"] = state.get("runs", 0) + 1
     io.open(STATE, "w", encoding="utf-8").write(json.dumps(state, ensure_ascii=False, indent=2))
