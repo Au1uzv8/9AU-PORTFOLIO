@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.88';
+const codeVer = process.argv[2] || 'V9.7.89';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -183,7 +183,7 @@ check('D2: ไม่มีหัวข้อ ไม่ทำ แล้ว (9.7.8
 check('D4: ตัดท่อนอายุถือหุ้นไทย', src.indexOf("lines.push('อายุถือหุ้นไทย") === -1);
 check('D4: ครบกำหนดใช้ตลาดของรอบ', src.indexOf("const mine = open.filter(function(p) { return mktOf(p) === market; })") > -1);
 check('D14: digest แบบ lean มี markers', src.indexOf('💰 เงินสด ') > -1 && src.indexOf('📋 แผนค้าง ') > -1 && src.indexOf('ℹ️ Agent ') > -1);
-check('D14: cron ไม่ต่อ agent digest', src.indexOf('const full = msg + rbText;') > -1);
+check('D14: cron ไม่ต่อ agent digest', src.indexOf('const full = msg + rbText + gateText;') > -1);
 check('D14: preview ใช้รูปแบบเดียวกัน', src.indexOf('const full = head + msg + rbText + qText;') > -1);
 check('D4: IPO gate ใช้ -tol', src.indexOf('if (dev <= -cfg.tol) {') > -1);
 
@@ -381,6 +381,19 @@ check('D18: เตือน WATCHLIST ไม่มีเป้าซื้อ', 
 check('D19: watchlistAdd_ อัปเดตเฉพาะฟิลด์ที่ส่ง', src.indexOf('if (has(p.buy))      upd.TARGET_BUY') > -1);
 check('D19: FE แจ้ง exists toast', fs.readFileSync(path.join(root, 'assets', 'js', 'MyAssets_Thai.js'), 'utf8').indexOf('มีอยู่แล้ว — แก้ราคาเป้าโดยดับเบิลคลิกแถว') > -1);
 
+
+/* ── 24) D20 Gatekeeper shadow ─────────────────────────────── */
+const sg20 = makeSandbox();
+const gEnvBase = { priceFresh:true, moat:{QQQI:{moat:3}}, tech:{QQQI:{signal:'HOLD'}}, targets:{QQQI:{buy:50,sell:54.95}}, stats52:{QQQI:{low52:45.31,high52:57.84}}, priceMap:{QQQI:50.27}, openPlans:[] };
+const gEx = sg20.gateKeeper_({PLAN_ID:'P1',TICKER:'QQQI',ACTION:'EXIT',PRICE_REF:50.27,DATE:'2026-12-24',STATUS:'PLANNED',DONE:false,VERDICT:'RR'}, gEnvBase);
+check('D20: EXIT below target sell = WARN', gEx.verdict === 'WARN' && gEx.fails.some(function(x){return x.indexOf('G4')===0;}), JSON.stringify(gEx));
+const gBuy = sg20.gateKeeper_({PLAN_ID:'P2',TICKER:'QQQI',ACTION:'BUY',PRICE_REF:43.83,DATE:'2026-12-24',STATUS:'PLANNED',DONE:false,VERDICT:'RR'}, gEnvBase);
+check('D20: BUY below 52W low = BLOCK', gBuy.verdict === 'BLOCK' && gBuy.fails.some(function(x){return x.indexOf('G5')===0;}), JSON.stringify(gBuy));
+const gPass = sg20.gateKeeper_({PLAN_ID:'P3',TICKER:'QQQI',ACTION:'BUY',PRICE_REF:50,DATE:'2026-12-24',STATUS:'PLANNED',DONE:false,VERDICT:'RR'}, gEnvBase);
+check('D20: BUY passes all = PASS', gPass.verdict === 'PASS' && gPass.pass===gPass.total, JSON.stringify(gPass));
+const gConflict = sg20.gateKeeper_({PLAN_ID:'P4',TICKER:'QQQI',ACTION:'EXIT',PRICE_REF:50.27,DATE:'2026-12-24',STATUS:'PLANNED',DONE:false,VERDICT:'RR'}, Object.assign({},gEnvBase,{openPlans:[{PLAN_ID:'OLD',TICKER:'QQQI',ACTION:'BUY',DATE:'2026-12-23',STATUS:'PLANNED',DONE:false}]}));
+check('D20: older pending plan = conflict', gConflict.verdict === 'BLOCK' && gConflict.fails.some(function(x){return x.indexOf('G6')===0;}), JSON.stringify(gConflict));
+check('D20: AUDIT GATEKEEPER', src.indexOf("sysLog_('GATEKEEPER'") > -1);
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
 process.exit(fail ? 1 : 0);

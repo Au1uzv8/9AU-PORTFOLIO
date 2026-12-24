@@ -1,0 +1,29 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.89",
+  "date": "2026-12-24",
+  "file": "PORTFOLIO_DB_Code_V9.7.89.gs",
+  "previous": "9.7.88",
+  "phase": "D20 Gatekeeper shadow",
+  "why": "after repeated RR EXIT SPCX at 144.76 while price kept rising, user wants a quality gate to raise confidence",
+  "mode": "shadow (stamp only, no blocking)",
+  "scope": ["RR EXIT", "RR BUY", "R-WEIGHT TRIM"],
+  "gates": [
+    { "id": "G1", "check": "price freshness", "pass": "priceFreshness_ fresh" },
+    { "id": "G2", "check": "MOAT", "pass": "moat >= 3" },
+    { "id": "G3", "check": "tech trend", "pass": "EXIT not BUY signal; BUY not SELL signal; TRIM n/a" },
+    { "id": "G4", "check": "price vs target", "pass": "BUY price<=TARGET_BUY; EXIT price>=TARGET_SELL" },
+    { "id": "G5", "check": "52W range", "pass": "BUY price>=low52; EXIT price<=high52" },
+    { "id": "G6", "check": "conflicting pending plans", "pass": "no other open same ticker from another date" }
+  ],
+  "verdicts": { "PASS": "all pass", "WARN": "non critical fail", "BLOCK": "G5 or G6 fail" },
+  "stop_loss_exempt": true,
+  "audit_action": "GATEKEEPER",
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 121, "failed": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 },
+    "node_check": "pass"
+  },
+  "deploy": "required",
+  "deployed": false
+}
