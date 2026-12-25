@@ -228,6 +228,33 @@ function openTransferModal() {
   openModal('modalTransfer');
 }
 
+/* v9.7.90 — แลกตามส่วนขาด: กระเป๋าติดลบ → เติมจำนวนที่ต้องแลกให้อัตโนมัติ */
+function openTransferShortfall() {
+  const w = (appData && appData.summary && appData.summary.wallets) || {};
+  const fx = rtData?.fxRate || appData?.summary?.fxRate || 33.14;
+  const usd = (Number(w.sellUSD) || 0) + (Number(w.divUSD) || 0);
+  const thb = (Number(w.sellTHB) || 0) + (Number(w.divTHB) || 0);
+  let from = '', to = '', amt = 0;
+  if (thb < -0.005 && usd > 0.005) {
+    from = 'usd'; to = 'thb';
+    amt = Math.ceil((Math.abs(thb) / fx) * 100) / 100;
+  } else if (usd < -0.005 && thb > 0.005) {
+    from = 'thb'; to = 'usd';
+    amt = Math.ceil((Math.abs(usd) * fx) * 100) / 100;
+  } else {
+    alert('กระเป๋าไม่ติดลบ — ไม่มีส่วนขาดให้แลก');
+    return;
+  }
+  openTransferModal();
+  document.getElementById('trFromWallet').value = from;
+  document.getElementById('trToWallet').value = to;
+  updateTransferLabels();
+  document.getElementById('trFromAmt').value = amt;
+  onTransferAmtInput('from');
+  document.getElementById('trNote').value = 'แลกตามส่วนขาดจากการซื้อ (auto)';
+  document.getElementById('trFxDisplay').textContent = fmtN(fx, 2);
+}
+
 function updateTransferLabels() {
   const from = document.getElementById('trFromWallet').value;
   const to   = document.getElementById('trToWallet').value;

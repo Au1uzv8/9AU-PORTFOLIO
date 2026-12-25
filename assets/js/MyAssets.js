@@ -4,8 +4,8 @@
 const BACKEND = 'https://script.google.com/macros/s/AKfycbw_P74pybIzkQ0SSa0RuO8lFgjbgDh5KSerIoL9NcNR1IVAOJ0Jyz3Vb4-khVlsEfNN/exec';
 
 /* v9.7.88 — เวอร์ชัน FE สำหรับ badge (bump ทุกครั้งที่ deploy FE) */
-const FE_VERSION = '9.7.88';
-const FE_DATE = '2026-12-22';
+const FE_VERSION = '9.7.90';
+const FE_DATE = '2026-12-25';
 const FB_CFG  = {
   apiKey:            "***************************************",
   authDomain:        "au-portfolio-7d687.firebaseapp.com",

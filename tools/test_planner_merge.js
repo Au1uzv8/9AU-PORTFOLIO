@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.89';
+const codeVer = process.argv[2] || 'V9.7.90';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -183,7 +183,7 @@ check('D2: ไม่มีหัวข้อ ไม่ทำ แล้ว (9.7.8
 check('D4: ตัดท่อนอายุถือหุ้นไทย', src.indexOf("lines.push('อายุถือหุ้นไทย") === -1);
 check('D4: ครบกำหนดใช้ตลาดของรอบ', src.indexOf("const mine = open.filter(function(p) { return mktOf(p) === market; })") > -1);
 check('D14: digest แบบ lean มี markers', src.indexOf('💰 เงินสด ') > -1 && src.indexOf('📋 แผนค้าง ') > -1 && src.indexOf('ℹ️ Agent ') > -1);
-check('D14: cron ไม่ต่อ agent digest', src.indexOf('const full = msg + rbText + gateText;') > -1);
+check('D14: cron ไม่ต่อ agent digest', src.indexOf('const full = msg + rbText + gateText + fundText;') > -1);
 check('D14: preview ใช้รูปแบบเดียวกัน', src.indexOf('const full = head + msg + rbText + qText;') > -1);
 check('D4: IPO gate ใช้ -tol', src.indexOf('if (dev <= -cfg.tol) {') > -1);
 
@@ -394,6 +394,18 @@ check('D20: BUY passes all = PASS', gPass.verdict === 'PASS' && gPass.pass===gPa
 const gConflict = sg20.gateKeeper_({PLAN_ID:'P4',TICKER:'QQQI',ACTION:'EXIT',PRICE_REF:50.27,DATE:'2026-12-24',STATUS:'PLANNED',DONE:false,VERDICT:'RR'}, Object.assign({},gEnvBase,{openPlans:[{PLAN_ID:'OLD',TICKER:'QQQI',ACTION:'BUY',DATE:'2026-12-23',STATUS:'PLANNED',DONE:false}]}));
 check('D20: older pending plan = conflict', gConflict.verdict === 'BLOCK' && gConflict.fails.some(function(x){return x.indexOf('G6')===0;}), JSON.stringify(gConflict));
 check('D20: AUDIT GATEKEEPER', src.indexOf("sysLog_('GATEKEEPER'") > -1);
+
+/* ── 25) D21 wallet funds check + negative guard ─────────── */
+const sw21 = makeSandbox();
+const w21 = { sellTHB:5444.18, divTHB:0, sellUSD:888.65, divUSD:35.98 };
+const f21 = sw21.walletFundsWarnings_([{TICKER:'BKK:ONSENS',ACTION:'BUY',STATUS:'PLANNED',DONE:false,SHARES:17200,PRICE_REF:0.63}], w21, 33.91);
+check('D21: THB short warning', f21.length===1 && f21[0].indexOf('ขาด ฿5,392')>-1 && f21[0].indexOf('')>-1, JSON.stringify(f21));
+const f21b = sw21.walletFundsWarnings_([{TICKER:'MSFT',ACTION:'BUY',STATUS:'PLANNED',DONE:false,SHARES:10,PRICE_REF:100}], w21, 33.91);
+check('D21: USD short warning', f21b.length===1 && f21b[0].indexOf('เงิน $ ไม่พอ')>-1, JSON.stringify(f21b));
+const f21c = sw21.walletFundsWarnings_([{TICKER:'BKK:ADVANC',ACTION:'BUY',STATUS:'PLANNED',DONE:false,SHARES:100,PRICE_REF:50}], w21, 33.91);
+check('D21: no warning when enough', f21c.length===0, JSON.stringify(f21c));
+check('D21: walletNegGuard_ in cashflow', src.indexOf('walletNegGuard_()') > -1);
+check('D21: FE shortfall button', fs.readFileSync(path.join(root,'MyAssets_Cashflow.html'),'utf8').indexOf('openTransferShortfall()') > -1);
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
 process.exit(fail ? 1 : 0);

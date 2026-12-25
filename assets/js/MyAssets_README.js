@@ -1,8 +1,8 @@
 /* MyAssets_README.js — extracted from MyAssets_README.html */
 'use strict';
 /* v9.7.82 — เวอร์ชัน FE สำหรับ badge ในหน้า README · bump ทุกครั้งที่ deploy FE */
-const FE_VERSION = '9.7.88';
-const FE_DATE = '2026-12-22';
+const FE_VERSION = '9.7.90';
+const FE_DATE = '2026-12-25';
 const currentToken=localStorage.getItem('portfolio_token')||'';
 if(!currentToken){location.replace('MyAssets.html');}
 

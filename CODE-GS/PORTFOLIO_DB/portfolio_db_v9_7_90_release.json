@@ -1,0 +1,27 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.90",
+  "date": "2026-12-25",
+  "file": "PORTFOLIO_DB_Code_V9.7.90.gs",
+  "previous": "9.7.89",
+  "phase": "D21 wallet funds guard + negative wallet alert + FE shortfall exchange prefill",
+  "data_fix": {
+    "exchange_recorded": "350.00 USD -> 11,868.50 THB @33.91 on 2026-12-24",
+    "out_row": "C-261225075501-898 sell_usd 350 USD",
+    "in_row": "C-261225075504-370 sell_thb 11868.50 THB",
+    "order_id": "FX202612240824575498914"
+  },
+  "changes": [
+    { "id": "D21.1", "area": "walletBalances_", "after": "wallet balances from CASHFLOW in/out" },
+    { "id": "D21.2", "area": "walletFundsWarnings_ + dayTradeCron digest", "after": "new BUY plan warns when its currency wallet is short and suggests the cross-currency exchange amount" },
+    { "id": "D21.3", "area": "walletNegGuard_", "after": "called after addCashflow_/addTrade_/addThaiTrade_; sends Telegram once per day when a wallet is negative and logs AUDIT WALLET_NEGATIVE" },
+    { "id": "D21.4", "area": "MyAssets_Cashflow.html + MyAssets_Cashflow.js", "after": "button แลกตามส่วนขาด opens the exchange modal prefilled with the shortfall" }
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 126, "failed": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 },
+    "node_check": "pass"
+  },
+  "deploy": "required",
+  "deployed": false
+}
