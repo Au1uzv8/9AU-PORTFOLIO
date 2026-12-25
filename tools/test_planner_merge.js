@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.90';
+const codeVer = process.argv[2] || 'V9.7.91';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -406,6 +406,21 @@ const f21c = sw21.walletFundsWarnings_([{TICKER:'BKK:ADVANC',ACTION:'BUY',STATUS
 check('D21: no warning when enough', f21c.length===0, JSON.stringify(f21c));
 check('D21: walletNegGuard_ in cashflow', src.indexOf('walletNegGuard_()') > -1);
 check('D21: FE shortfall button', fs.readFileSync(path.join(root,'MyAssets_Cashflow.html'),'utf8').indexOf('openTransferShortfall()') > -1);
+
+/* ── 26) D22 US Weighted Average from 2027-01-01 ─────────── */
+const sw22 = makeSandbox();
+const baseTr22 = [
+ {date:'2026-12-30', side:'BUY', ticker:'TESTW', shares:100, price:10},
+ {date:'2026-12-30', side:'BUY', ticker:'TESTW', shares:50, price:12},
+ {date:'2026-12-30', side:'BUY', ticker:'TESTW', shares:30, price:15}
+];
+let r22 = sw22.fifoPositions_(baseTr22.concat([{date:'2026-12-31', side:'SELL', ticker:'TESTW', shares:120, price:15}]));
+check('D22: FIFO before 2027 avg 13.50', Math.abs(r22.TESTW.costUSD-810)<0.02 && Math.abs(r22.TESTW.shares-60)<1e-6, JSON.stringify(r22.TESTW));
+let r23 = sw22.fifoPositions_(baseTr22.concat([{date:'2027-01-02', side:'SELL', ticker:'TESTW', shares:120, price:15}]));
+check('D22: WA after 2027 cost 683.33 avg 11.39', Math.abs(r23.TESTW.costUSD-683.33)<0.02 && Math.abs(r23.TESTW.shares-60)<1e-6, JSON.stringify(r23.TESTW));
+let r24 = sw22.fifoPositions_(baseTr22.concat([{date:'2027-01-02', side:'SELL', ticker:'TESTW', shares:120, price:15},{date:'2027-01-03', side:'BUY', ticker:'TESTW', shares:20, price:20},{date:'2027-01-04', side:'SELL', ticker:'TESTW', shares:40, price:18}]));
+check('D22: WA buy+sell keeps avg 13.54', Math.abs(r24.TESTW.shares-40)<1e-6 && Math.abs(r24.TESTW.costUSD-541.66)<0.05, JSON.stringify(r24.TESTW));
+check('D22: US_WA_FROM_ constant', src.indexOf("const US_WA_FROM_ = '2027-01-01';") > -1);
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
 process.exit(fail ? 1 : 0);

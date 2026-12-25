@@ -1,0 +1,22 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.91",
+  "date": "2026-12-25",
+  "file": "PORTFOLIO_DB_Code_V9.7.91.gs",
+  "previous": "9.7.90",
+  "phase": "D22 US weighted average cost from 2027-01-01",
+  "reason": "Dime article 2026-12-23: US cost method changes from Compressed FIFO to Weighted Average for transactions from 1 Jan 2027, no retroactive change",
+  "changes": [
+    { "id": "D22.1", "area": "US_WA_FROM_", "after": "'2027-01-01'" },
+    { "id": "D22.2", "area": "fifoPositions_", "after": "before cutoff lot FIFO unchanged; from cutoff BUY adds cost and shares, SELL removes at average cost" },
+    { "id": "D22.3", "area": "docs", "after": "D7 added to MEMORY/2026-12-06_CASHFLOW_DESIGN.md and cashflow_design.json" }
+  ],
+  "rules": ["US only", "gross excludes fees", "no retroactive change", "Thai FIFO netTHB unchanged"],
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 130, "failed": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 },
+    "node_check": "pass"
+  },
+  "deploy": "required",
+  "deployed": false
+}

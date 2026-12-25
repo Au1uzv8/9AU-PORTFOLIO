@@ -188,5 +188,15 @@
       "status": "done",
       "needs": "คำสั่งจากเจ้าของ"
     }
-  ]
+  ],
+  "cost_method_update_2027": {
+    "decided": "2026-12-25",
+    "version": "9.7.91",
+    "scope": "US stocks only",
+    "method_before_2027": "lot FIFO gross",
+    "method_from_2027": "Weighted Average (gross, no fees)",
+    "cutover": "2027-01-01",
+    "retroactive": false,
+    "source": "Dime article 2026-12-23 https://dime.co.th/th/articles/weighted-average"
+  }
 }
