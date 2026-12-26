@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.93';
+const codeVer = process.argv[2] || 'V9.7.94';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -378,7 +378,7 @@ check('D16: IS_VOID รวม POSTPONE', src.indexOf("r.IS_VOID    = voidFlagOf_
 check('D18: watchlistRestoreTargets_', src.indexOf('function watchlistRestoreTargets_(') > -1);
 check('D18: sync ไม่ทับเป้าด้วย 0', src.indexOf('buy: (Number(w.TARGET_BUY) > 0) ? Number(w.TARGET_BUY) : undefined') > -1);
 check('D18: เตือน WATCHLIST ไม่มีเป้าซื้อ', src.indexOf('WATCHLIST ไม่มีเป้าซื้อ') > -1);
-check('D19: watchlistAdd_ อัปเดตเฉพาะฟิลด์ที่ส่ง', src.indexOf('if (has(p.buy))      patch.TARGET_BUY') > -1);
+check('D19: watchlistAdd_ อัปเดตเฉพาะฟิลด์ที่ส่ง', src.indexOf('if (has(p.buy))      upd.TARGET_BUY') > -1);
 check('D19: FE แจ้ง exists toast', fs.readFileSync(path.join(root, 'assets', 'js', 'MyAssets_Thai.js'), 'utf8').indexOf('มีอยู่แล้ว — แก้ราคาเป้าโดยดับเบิลคลิกแถว') > -1);
 
 
@@ -422,11 +422,5 @@ let r24 = sw22.fifoPositions_(baseTr22.concat([{date:'2027-01-02', side:'SELL', 
 check('D22: WA buy+sell keeps avg 13.54', Math.abs(r24.TESTW.shares-40)<1e-6 && Math.abs(r24.TESTW.costUSD-541.66)<0.05, JSON.stringify(r24.TESTW));
 check('D22: US_WA_FROM_ constant', src.indexOf("const US_WA_FROM_ = '2027-01-01';") > -1);
 
-/* D23 Watchlist -> REALTIME */
-check('D23: rtWatchlistRaw_', src.indexOf('function rtWatchlistRaw_(') > -1);
-check('D23: listWatchlist_ reads REALTIME', src.indexOf('return rtWatchlistRaw_().filter(') > -1);
-check('D23: rtWatchlistWrite_', src.indexOf('function rtWatchlistWrite_(') > -1);
-check('D23: rtWatchlistMigrate_ route', src.indexOf("case 'rtWatchlistMigrate'") > -1);
-check('D23: no listWatchlist readTable WATCHLIST', src.indexOf("return readTable_('WATCHLIST') || []") === -1);
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
 process.exit(fail ? 1 : 0);

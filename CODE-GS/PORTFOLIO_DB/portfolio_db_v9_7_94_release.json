@@ -1,0 +1,30 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.94",
+  "date": "2026-12-26",
+  "file": "PORTFOLIO_DB_Code_V9.7.94.gs",
+  "previous": "9.7.93",
+  "type": "rollback",
+  "rollback_of": [
+    "9.7.92",
+    "9.7.93"
+  ],
+  "reason": "user: merging watchlist into REALTIME caused confusion; not worth it",
+  "reverts_to": "9.7.91 behaviour (WATCHLIST master)",
+  "after_deploy_actions": [
+    "rtWatchlistRollback -> clear AB1:AH20 and AJ1:AP20",
+    "realtimeEnsure BKK:SAT + refreshPrices (restore cleared leftover row)"
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": {
+      "passed": 130,
+      "failed": 0
+    },
+    "tools/test_v9764.js": {
+      "passed": 37,
+      "failed": 0
+    }
+  },
+  "deploy": "required",
+  "deployed": false
+}
