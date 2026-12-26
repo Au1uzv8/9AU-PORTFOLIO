@@ -1,0 +1,25 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.93",
+  "date": "2026-12-26",
+  "file": "PORTFOLIO_DB_Code_V9.7.93.gs",
+  "previous": "9.7.92",
+  "fix": "watchlist block moved to truly free columns because W:AA holds IPO data",
+  "layout": {
+    "US": "AB1:AH20",
+    "TH": "AJ1:AP20"
+  },
+  "not_applied": "9.7.92 migration never applied; WATCHLIST still intact",
+  "tests": {
+    "tools/test_planner_merge.js": {
+      "passed": 135,
+      "failed": 0
+    },
+    "tools/test_v9764.js": {
+      "passed": 37,
+      "failed": 0
+    }
+  },
+  "deploy": "required",
+  "deployed": false
+}
