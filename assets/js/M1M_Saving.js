@@ -97,6 +97,12 @@
     if(!m) return iso;
     return Number(m[3]) + "/" + Number(m[2]) + "/" + m[1];
   }
+  function dateToTimestamp(dmy){
+    var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(dmy || "").trim());
+    if(!m) return -Infinity;
+    var y = Number(m[3]), mo = Number(m[2]) - 1, d = Number(m[1]);
+    return new Date(y, mo, d).getTime();
+  }
   function parseCSV(str){
     var rows=[],row=[],val="",q=false,i,c;
     str=str.replace(/\r\n/g,"\n").replace(/\r/g,"\n");
@@ -170,8 +176,7 @@
       }
       yr = yr || "ไม่ระบุปี";
       var isFuture = (dep === null && inv === null && oth === null && rem === null && noteRaw === "");
-      
-      // ค้นหาลิงก์ตรงจากหลักคอลัมน์ถัดๆ ไป (คอลัมน์ I, J...)
+
       var directLink = "";
       for (var colIdx = 8; colIdx < r.length; colIdx++) {
         var cellVal = String(r[colIdx] || "").trim();
@@ -183,6 +188,7 @@
 
       var item = {
         no: c0 ? (c0.length < 2 ? "0" + c0 : c0) : String(list.length + 1),
+        rawOrder: i,
         date: c1,
         deposit: dep,
         invest: inv,
@@ -333,7 +339,12 @@
       if(idx > -1){
         list[idx] = Object.assign({}, list[idx], sim, { isFuture: false, isSim: true });
       }else{
-        list.push(Object.assign({}, sim, { no: String(list.length + 1), isFuture: false, isSim: true }));
+        list.push(Object.assign({}, sim, {
+          no: String(list.length + 1),
+          rawOrder: list.length + 100000,
+          isFuture: false,
+          isSim: true
+        }));
       }
     });
     return list;
@@ -380,6 +391,12 @@
       var hay = (x.no + " " + x.date + " " + (x.deposit||"") + " " + (x.invest||"") + " " + (x.other||"") + " " + x.note + " " + x.year).toLowerCase();
       return hay.indexOf(q) > -1;
     });
+    filtered.sort(function(a, b){
+      var tb = dateToTimestamp(b.date);
+      var ta = dateToTimestamp(a.date);
+      if(tb !== ta) return tb - ta;
+      return (b.rawOrder || 0) - (a.rawOrder || 0);
+    });
     renderTable(filtered, merged.filter(function(x){ return !x.isFuture; }).length, merged.length);
   }
   function renderTable(list, activeCount, totalCount){
@@ -397,9 +414,21 @@
       if(!bucket[x.year]){ bucket[x.year] = []; order.push(x.year); }
       bucket[x.year].push(x);
     });
+    order.sort(function(a, b){
+      if(a === "ไม่ระบุปี") return 1;
+      if(b === "ไม่ระบุปี") return -1;
+      var na = Number(a), nb = Number(b);
+      if(!isNaN(na) && !isNaN(nb)) return nb - na;
+      return String(b).localeCompare(String(a));
+    });
     out.innerHTML = order.map(function(yr){
       var cc = pick(CAT_COLORS, yr);
-      var rowsInYear = bucket[yr];
+      var rowsInYear = bucket[yr].slice().sort(function(a, b){
+        var tb = dateToTimestamp(b.date);
+        var ta = dateToTimestamp(a.date);
+        if(tb !== ta) return tb - ta;
+        return (b.rawOrder || 0) - (a.rawOrder || 0);
+      });
       var yDep = 0, yInv = 0, yOth = 0;
       rowsInYear.forEach(function(x){
         yDep += (x.deposit || 0);
@@ -481,13 +510,12 @@
   /* ===================== EXPORT CSV FUNCTION ===================== */
   function exportToCSV() {
     var merged = getMergedData();
-    // Headers matching the grid display
-    var csvContent = "\ufeff"; // UTF-8 BOM for Excel compatibility in Thai language
+    var csvContent = "\ufeff";
     csvContent += "ลำดับ,วันที่,รวมฝาก,ลงทุน,อื่นๆ,คงเหลือ,หมายเหตุ,ปี ค.ศ.\n";
-    
+
     merged.forEach(function(x) {
-      if (x.isFuture && !SHOW_FUTURE) return; // Follow user's show/hide settings
-      
+      if (x.isFuture && !SHOW_FUTURE) return;
+
       var no = x.no || "";
       var date = x.date || "";
       var deposit = x.deposit != null ? x.deposit : "";
@@ -495,17 +523,16 @@
       var other = x.other != null ? x.other : "";
       var remain = x.remain != null ? x.remain : "";
       var year = x.year || "";
-      
-      // Escape notes with quotes if containing commas
+
       var note = x.note || "";
       if (note.includes(",") || note.includes("\n") || note.includes('"')) {
         note = '"' + note.replace(/"/g, '""') + '"';
       }
-      
+
       var row = [no, date, deposit, invest, other, remain, note, year].join(",");
       csvContent += row + "\n";
     });
-    
+
     var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     var url = URL.createObjectURL(blob);
     var link = document.createElement("a");
