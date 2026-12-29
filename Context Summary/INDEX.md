@@ -45,3 +45,7 @@
 | 2026-12-12 | `2026-12-12_Context_Summary_Engine_Merge_Audit.md` | Engine merge + trading logic audit | active |
 | 2026-12-12 | `2026-12-12_Context_Summary_MOAT_SingleSource_RRFibo.md` | MOAT แหล่งเดียว + RR Fibo + ปิด N5 | active |
 | 2026-12-12 | `2026-12-12_Context_Summary_IPO_Model_And_Fixes.md` | IPO โมเดลต้นทาง + ค่าธรรมเนียม + FE fixes | active |
+| 2026-12-13 | `2026-12-13_Context_Summary_Re-engineering.md` | Re-engineering — ออกแบบระบบใหม่แยกสาย | superseded 2026-12-21 |
+| 2026-12-13 | `2026-12-13_Context_Summary_9AU_SOP_Audit_RKLB.md` | 9AU — RKLB + SOP audit + Telegram | active |
+| 2026-12-21 | `Edge_Finder/Context Summary/2026-12-21_Context_Summary_Swing_FullManual.md` | Edge_Finder — Swing Trading + Full Manual (Frame v2) | active · ย้ายสายไป Edge_Finder |
+| 2026-12-29 | 2026-12-29_Context_Summary_Alert_System_Lessons.md | บทเรียนระบบ Alert · Gatekeeper · IPO BUY · R-WEIGHT · outcome tracking (9.7.76–9.8.0) | active |

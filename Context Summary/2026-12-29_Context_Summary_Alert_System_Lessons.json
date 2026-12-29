@@ -1,0 +1,41 @@
+{
+  "type": "context_summary_lessons",
+  "date": "2026-12-29",
+  "title": "Alert system lessons and confidence recovery",
+  "scope": [
+    "telegram digest",
+    "gatekeeper",
+    "IPO BUY",
+    "R-WEIGHT",
+    "stop-loss",
+    "outcome tracking"
+  ],
+  "versions": "9.7.76-9.8.0",
+  "latest": "9.8.0",
+  "summary": [
+    "noise reduced via auto-supersede, compact queue, today-only digest, one-line gate",
+    "SL wording clarified (not a buy signal)",
+    "G7 fundamentals RISK gate added; gate covers all today plans incl Alert Agent",
+    "IPO auto buy disabled (IPO_AUTO_BUY_ENABLED_=false); gate enforced for IPO",
+    "R-WEIGHT skips BUY/RE-ENTRY signals and trims only excess above cap",
+    "SL12 once per day per ticker",
+    "outcome tracking: planHitRate snapshot + planOutcomeUpdate horizon 5/10 persisted to PLAN_OUTCOME"
+  ],
+  "decisions": [
+    "WATCHLIST stays master (rollback D23)",
+    "IPO auto buy disabled until quality gates are tightened",
+    "R-WEIGHT let winners run",
+    "keep partial/ignore/postpone semantics",
+    "slip is truth"
+  ],
+  "key_commits": [
+    "b1b281c",
+    "6651538",
+    "6954225",
+    "9ddf0ba",
+    "e4411e5",
+    "1611f8e",
+    "9a47539"
+  ],
+  "file": "2026-12-29_Context_Summary_Alert_System_Lessons.md"
+}
