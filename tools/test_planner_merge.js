@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.8.2';
+const codeVer = process.argv[2] || 'V9.8.3';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -495,5 +495,16 @@ const lg30 = sg30.lossGuardCheck_('QQQ', 100);
 check('D30: EMA/MACD loss guard blocks downtrend', lg30.blocked === true && lg30.reasons.length > 0, JSON.stringify(lg30));
 check('D30: lossGuardSweep route', src.indexOf("case 'lossGuardSweep'") > -1);
 check('D30: verdictOpt muted check', src.indexOf('ruleAutoMute_().filter') > -1);
+/* D30.1 EMA uses plan price */
+const sg31 = makeSandbox();
+sg31.fundMoatMap_ = () => ({});
+sg31.listFundamentals_ = () => ({ items: [] });
+sg31.listWatchlist_ = () => ([]);
+sg31.signalsTechMap_ = () => ({});
+sg31.getIPOChartData_ = function() { const b=[]; for (let i=0;i<80;i++) b.push({close:100,time:'d'+i}); return b; };
+const l31a = sg31.lossGuardCheck_('QQQ', 110);
+const l31b = sg31.lossGuardCheck_('QQQ', 90);
+check('D30.1: EMA above plan price passes EMA gate', !l31a.reasons.some(function(x){return x.indexOf('EMA50')>-1;}), JSON.stringify(l31a));
+check('D30.1: EMA below plan price blocks', l31b.blocked === true && l31b.reasons.some(function(x){return x.indexOf('EMA50')>-1;}), JSON.stringify(l31b));
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
 process.exit(fail ? 1 : 0);
