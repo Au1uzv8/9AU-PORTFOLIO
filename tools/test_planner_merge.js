@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.99';
+const codeVer = process.argv[2] || 'V9.8.0';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -454,5 +454,21 @@ const hr27 = sg27.planHitRate_();
 const gIPO = (hr27.groups || []).filter(function(x){return x.verdict==='IPO';})[0] || {};
 check('D27: planHitRate_ IPO hit', hr27.plansUsed===3 && gIPO.n===1 && gIPO.hit===1, JSON.stringify(hr27));
 check('D27: route planHitRate', src.indexOf("case 'planHitRate'") > -1);
+/* D28 outcome tracking persisted at horizon */
+const sg28 = makeSandbox();
+sg28.listDayTrade_ = () => [
+  { PLAN_ID:'A1', TICKER:'AAA', ACTION:'BUY', VERDICT:'RR', DATE:'2026-12-20', PRICE_REF:100 },
+  { PLAN_ID:'A2', TICKER:'AAA', ACTION:'EXIT', VERDICT:'RR', DATE:'2026-12-20', PRICE_REF:100 }
+];
+sg28.getIPOChartData_ = function() {
+  const bars = [];
+  for (let i = 0; i < 15; i++) bars.push({ time: '2026-12-' + String(20 + i).padStart(2,'0'), close: 100 + i });
+  return bars;
+};
+const o28 = sg28.planOutcomeUpdate_({});
+const r28 = (o28.groups || [])[0] || {};
+check('D28: outcome rows 2', o28.rows === 2, JSON.stringify(o28));
+check('D28: H5 hit & H10 hit (BUY ok EXIT miss)', r28.h5n === 2 && r28.h5hit === 1 && r28.h10n === 2 && r28.h10hit === 1, JSON.stringify(r28));
+check('D28: route planOutcomeUpdate', src.indexOf("case 'planOutcomeUpdate'") > -1);
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
 process.exit(fail ? 1 : 0);

@@ -1,0 +1,27 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.8.0",
+  "date": "2026-12-29",
+  "file": "PORTFOLIO_DB_Code_V9.8.0.gs",
+  "previous": "9.7.99",
+  "phase": "D28 outcome persistence horizon 5/10",
+  "adds": [
+    "planOutcomeUpdate_()",
+    "action planOutcomeUpdate",
+    "sheet PLAN_OUTCOME"
+  ],
+  "definition": "BASE=close at first bar date>=plan date; H5/H10=close at +5/+10 bars; HIT when direction matches action (BUY up, EXIT/TRIM down)",
+  "dry_run_default": true,
+  "tests": {
+    "tools/test_planner_merge.js": {
+      "passed": 147,
+      "failed": 0
+    },
+    "tools/test_v9764.js": {
+      "passed": 37,
+      "failed": 0
+    }
+  },
+  "deploy": "required",
+  "deployed": false
+}
