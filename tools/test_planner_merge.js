@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.98';
+const codeVer = process.argv[2] || 'V9.7.99';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -442,5 +442,17 @@ check('D26: IPO auto buy disabled', src.indexOf('const IPO_AUTO_BUY_ENABLED_ = f
 check('D26: gate enforced for IPO', src.indexOf('GATEKEEPER_BLOCK_IPO') > -1);
 check('D26: gate covers today plans', src.indexOf('gateRows') > -1);
 check('D26: R-WEIGHT trend skip', src.indexOf('WEIGHT_TREND_SKIP') > -1 && src.indexOf('R-WEIGHT: ปล่อยตัวที่เทรนด์ยังขึ้น') > -1);
+/* D27 outcome tracking */
+const sg27 = makeSandbox();
+sg27.readRealtime_ = () => ({ priceMap: { AAA: 110, BBB: 90, CCC: 100 } });
+sg27.listDayTrade_ = () => [
+  { PLAN_ID:'p1', TICKER:'AAA', ACTION:'BUY', PRICE_REF:100, VERDICT:'IPO' },
+  { PLAN_ID:'p2', TICKER:'BBB', ACTION:'EXIT', PRICE_REF:100, VERDICT:'RR' },
+  { PLAN_ID:'p3', TICKER:'CCC', ACTION:'BUY', PRICE_REF:100, VERDICT:'RB' }
+];
+const hr27 = sg27.planHitRate_();
+const gIPO = (hr27.groups || []).filter(function(x){return x.verdict==='IPO';})[0] || {};
+check('D27: planHitRate_ IPO hit', hr27.plansUsed===3 && gIPO.n===1 && gIPO.hit===1, JSON.stringify(hr27));
+check('D27: route planHitRate', src.indexOf("case 'planHitRate'") > -1);
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
 process.exit(fail ? 1 : 0);

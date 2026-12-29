@@ -1,0 +1,29 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.99",
+  "date": "2026-12-29",
+  "file": "PORTFOLIO_DB_Code_V9.7.99.gs",
+  "previous": "9.7.98",
+  "phase": "D27 outcome tracking",
+  "adds": [
+    "planHitRate_()",
+    "action planHitRate"
+  ],
+  "definition": "hit = current price moved in the direction of advice vs PRICE_REF (BUY up / EXIT-TRIM down)",
+  "limits": [
+    "snapshot only, no horizon evaluation",
+    "plans without PRICE_REF skipped"
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": {
+      "passed": 144,
+      "failed": 0
+    },
+    "tools/test_v9764.js": {
+      "passed": 37,
+      "failed": 0
+    }
+  },
+  "deploy": "required",
+  "deployed": false
+}
