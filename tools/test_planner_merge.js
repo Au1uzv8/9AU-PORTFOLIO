@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.8.0';
+const codeVer = process.argv[2] || 'V9.8.1';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -470,5 +470,15 @@ const r28 = (o28.groups || [])[0] || {};
 check('D28: outcome rows 2', o28.rows === 2, JSON.stringify(o28));
 check('D28: H5 hit & H10 hit (BUY ok EXIT miss)', r28.h5n === 2 && r28.h5hit === 1 && r28.h10n === 2 && r28.h10hit === 1, JSON.stringify(r28));
 check('D28: route planOutcomeUpdate', src.indexOf("case 'planOutcomeUpdate'") > -1);
+/* D29 Loss Guard */
+const sg29 = makeSandbox();
+sg29.fundMoatMap_ = () => ({ XYZ: { moat: 1 } });
+sg29.listFundamentals_ = () => ({ items: [{ ticker:'XYZ', signal:'RISK: Oversold in Downtrend' }] });
+sg29.listWatchlist_ = () => ([{ TICKER:'XYZ', TARGET_BUY: 0.45 }]);
+sg29.signalsTechMap_ = () => ({});
+const lg29 = sg29.lossGuardCheck_('XYZ', 0.63);
+check('D29: loss guard blocks risky BUY', lg29.blocked === true && lg29.reasons.length >= 3, JSON.stringify(lg29));
+check('D29: SL no auto EXIT plan', src.indexOf("'R-SL20': 'EXIT'") === -1);
+check('D29: ruleAutoMute route', src.indexOf("case 'ruleAutoMute'") > -1);
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
 process.exit(fail ? 1 : 0);

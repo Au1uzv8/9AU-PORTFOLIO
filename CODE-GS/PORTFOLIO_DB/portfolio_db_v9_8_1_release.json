@@ -1,0 +1,20 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.8.1",
+  "date": "2026-12-29",
+  "file": "PORTFOLIO_DB_Code_V9.8.1.gs",
+  "previous": "9.8.0",
+  "phase": "D29 Loss Guard",
+  "layers": [
+    "L1 lossGuardCheck_ hard block BUY: moat<3, fundamentals RISK, price>targetBuy, tech SELL, RSI<30 + bearish trend",
+    "L2 stop-loss alerts no longer auto-create EXIT plans",
+    "L3 ruleAutoMute_ read-only list from PLAN_OUTCOME (n>=10 and hit<50%)"
+  ],
+  "limits": ["auto-mute not enforced yet", "EMA50/MACD gate not added"],
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 150, "failed": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 }
+  },
+  "deploy": "required",
+  "deployed": false
+}
