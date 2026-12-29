@@ -4,8 +4,8 @@
 const BACKEND = 'https://script.google.com/macros/s/AKfycbw_P74pybIzkQ0SSa0RuO8lFgjbgDh5KSerIoL9NcNR1IVAOJ0Jyz3Vb4-khVlsEfNN/exec';
 
 /* v9.7.88 — เวอร์ชัน FE สำหรับ badge (bump ทุกครั้งที่ deploy FE) */
-const FE_VERSION = '9.7.90';
-const FE_DATE = '2026-12-25';
+const FE_VERSION = '9.8.4';
+const FE_DATE = '2026-12-29';
 const FB_CFG  = {
   apiKey:            "***************************************",
   authDomain:        "au-portfolio-7d687.firebaseapp.com",
@@ -466,6 +466,10 @@ function renderRiskMonitor(sum) {
     return;
   }
 
+  /* v9.8.4 (D31) — ticker ที่ POSTPONE/IGNORE แล้ว = รับทราบ → ซ่อนจาก Risk Monitor */
+  const ackSet = {};
+  ((appData && appData.dayTradeAck) || []).forEach(function(t) { ackSet[String(t).toUpperCase()] = 1; });
+
   const items = [];
   (sum.positions || []).forEach(function(p) {
     if ((p.shares || 0) <= 0) return;
@@ -481,6 +485,7 @@ function renderRiskMonitor(sum) {
   if (appData && appData.alerts) {
     appData.alerts.forEach(function(a) {
       if (!a.ticker || (!a.isBuyAlertActive && !a.isSellAlertActive)) return;
+      if (ackSet[String(a.ticker).toUpperCase()]) return;   /* v9.8.4 (D31) */
       const pos   = (sum.positions||[]).find(function(p){return p.ticker===a.ticker;}) ||
                     (sum.thaiPositions||[]).find(function(p){return p.ticker===a.ticker;});
       const curP  = pos ? (pos.currentPrice||0) : 0;
@@ -500,7 +505,7 @@ function renderRiskMonitor(sum) {
     });
   }
 
-  const risky = items.filter(function(p) { return p.diffPct <= -10 || p.diffPct >= 40; });
+  const risky = items.filter(function(p) { return !ackSet[String(p.ticker).toUpperCase()] && (p.diffPct <= -10 || p.diffPct >= 40); });
   if (!risky.length && !wlItems.length) { panel.classList.add('hidden'); return; }
   panel.classList.remove('hidden');
 

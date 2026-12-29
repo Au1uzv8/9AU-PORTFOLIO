@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.8.3';
+const codeVer = process.argv[2] || 'V9.8.4';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -506,5 +506,15 @@ const l31a = sg31.lossGuardCheck_('QQQ', 110);
 const l31b = sg31.lossGuardCheck_('QQQ', 90);
 check('D30.1: EMA above plan price passes EMA gate', !l31a.reasons.some(function(x){return x.indexOf('EMA50')>-1;}), JSON.stringify(l31a));
 check('D30.1: EMA below plan price blocks', l31b.blocked === true && l31b.reasons.some(function(x){return x.indexOf('EMA50')>-1;}), JSON.stringify(l31b));
+/* D31 POSTPONE/IGNORE ack */
+const sg32 = makeSandbox();
+sg32.readTable_ = (name) => name === 'DAY_TRADE' ? [
+  { TICKER:'BKK:RCL', DATE:'2026-12-29', 'PARTIAL/IGNORE':'POSTPONE' },
+  { TICKER:'BKK:ONSENS', DATE:'2026-12-29', 'PARTIAL/IGNORE':'' }
+] : [];
+const ac32 = sg32.ackTickers_();
+check('D31: POSTPONE ticker acked, blank not', ac32.indexOf('BKK:RCL') > -1 && ac32.indexOf('BKK:ONSENS') === -1, JSON.stringify(ac32));
+check('D31: bootstrap dayTradeAck', src.indexOf('dayTradeAck: ackTickers_()') > -1);
+check('D31: alertSend ack guard', src.indexOf('ALERT_ACK_SKIP') > -1);
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
 process.exit(fail ? 1 : 0);
