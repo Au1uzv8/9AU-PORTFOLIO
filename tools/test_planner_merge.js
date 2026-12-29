@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.94';
+const codeVer = process.argv[2] || 'V9.7.95';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -422,5 +422,12 @@ let r24 = sw22.fifoPositions_(baseTr22.concat([{date:'2027-01-02', side:'SELL', 
 check('D22: WA buy+sell keeps avg 13.54', Math.abs(r24.TESTW.shares-40)<1e-6 && Math.abs(r24.TESTW.costUSD-541.66)<0.05, JSON.stringify(r24.TESTW));
 check('D22: US_WA_FROM_ constant', src.indexOf("const US_WA_FROM_ = '2027-01-01';") > -1);
 
+/* D24 SL wording + G7 + SL12 daily guard */
+const sg24 = makeSandbox();
+const env24 = { priceFresh:true, moat:{QQQI:{moat:3}}, tech:{QQQI:{signal:'HOLD'}}, targets:{QQQI:{buy:50,sell:54.95}}, stats52:{QQQI:{low52:45.31,high52:57.84}}, priceMap:{QQQI:50.27}, openPlans:[], fund:{QQQI:{signal:'RISK: Oversold in Downtrend'}} };
+const g24 = sg24.gateKeeper_({PLAN_ID:'P24',TICKER:'QQQI',ACTION:'BUY',PRICE_REF:50,DATE:'2026-12-29',STATUS:'PLANNED',DONE:false,VERDICT:'IPO'}, env24);
+check('D24: G7 RISK fundamentals fails', g24.verdict === 'WARN' && g24.fails.some(function(x){return x.indexOf('G7')===0;}), JSON.stringify(g24));
+check('D24: SL wording not buy', src.indexOf('ไม่ใช่สัญญาณซื้อหรือซื้อเพิ่ม') > -1);
+check('D24: SL12 daily guard', src.indexOf('!sl12SentToday_(ticker)') > -1 && src.indexOf('markSl12Sent_(ticker);') > -1);
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
 process.exit(fail ? 1 : 0);
