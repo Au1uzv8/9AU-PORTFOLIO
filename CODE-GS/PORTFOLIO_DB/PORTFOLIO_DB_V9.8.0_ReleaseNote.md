@@ -2,7 +2,7 @@
 
 - วันที่: 2026-12-29 · ต่อจาก 9.7.99
 - เพิ่ม planOutcomeUpdate_(p) + action planOutcomeUpdate
-  - ดึงแท่งเทียนรายวัน Yahoo ผ่าน getIPOChartData_ (ไม่ต้องมีข้อมูลкраниаль كثير) · cache ต่อ ticker ในคำเรียก
+  - ดึงแท่งเทียนรายวัน Yahoo ผ่าน getIPOChartData_ (ใช้ Yahoo daily bars) · cache ต่อ ticker ในคำเรียก
   - BASE = close ของแท่งแรกที่ date >= PLAN.DATE
   - H5/H10 = close ที่ +5/+10 แท่งจาก base → RET% และ OUTCOME (HIT/MISS ตามทิศทางของ ACTION: BUY ขึ้น = HIT · EXIT/TRIM ลง = HIT)
   - เขียนชีต PLAN_OUTCOME (14 คอลัมน์) เมื่อ {apply:true} · ค่าเริ่มต้น dry-run
