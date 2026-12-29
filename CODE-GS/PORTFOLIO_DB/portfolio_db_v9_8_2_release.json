@@ -1,0 +1,19 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.8.2",
+  "date": "2026-12-29",
+  "file": "PORTFOLIO_DB_Code_V9.8.2.gs",
+  "previous": "9.8.1",
+  "phase": "D30 Loss Guard completion",
+  "changes": [
+    "add EMA50 and MACD(12,26)<0 gate to lossGuardCheck_ using daily bars",
+    "auto-mute enforced: muted verdicts (sample>=10, hit<50%) block BUY via verdictOpt",
+    "add lossGuardSweep_ action to mark failing pending BUY plans as BLOCKED"
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": { "passed": 153, "failed": 0 },
+    "tools/test_v9764.js": { "passed": 37, "failed": 0 }
+  },
+  "deploy": "required",
+  "deployed": false
+}

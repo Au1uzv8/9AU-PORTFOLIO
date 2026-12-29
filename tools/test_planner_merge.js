@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.8.1';
+const codeVer = process.argv[2] || 'V9.8.2';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -480,5 +480,20 @@ const lg29 = sg29.lossGuardCheck_('XYZ', 0.63);
 check('D29: loss guard blocks risky BUY', lg29.blocked === true && lg29.reasons.length >= 3, JSON.stringify(lg29));
 check('D29: SL no auto EXIT plan', src.indexOf("'R-SL20': 'EXIT'") === -1);
 check('D29: ruleAutoMute route', src.indexOf("case 'ruleAutoMute'") > -1);
+/* D30 EMA/MACD loss guard + sweep */
+const sg30 = makeSandbox();
+sg30.fundMoatMap_ = () => ({});
+sg30.listFundamentals_ = () => ({ items: [] });
+sg30.listWatchlist_ = () => ([]);
+sg30.signalsTechMap_ = () => ({});
+sg30.getIPOChartData_ = function() {
+  const bars = []; let p = 200;
+  for (let i = 0; i < 80; i++) { p = p * 0.99; bars.push({ close: p, time: 'd' + i }); }
+  return bars;
+};
+const lg30 = sg30.lossGuardCheck_('QQQ', 100);
+check('D30: EMA/MACD loss guard blocks downtrend', lg30.blocked === true && lg30.reasons.length > 0, JSON.stringify(lg30));
+check('D30: lossGuardSweep route', src.indexOf("case 'lossGuardSweep'") > -1);
+check('D30: verdictOpt muted check', src.indexOf('ruleAutoMute_().filter') > -1);
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
 process.exit(fail ? 1 : 0);
