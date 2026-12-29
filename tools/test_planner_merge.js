@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.97';
+const codeVer = process.argv[2] || 'V9.7.98';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -98,8 +98,8 @@ r = run({
   tech: {},
 });
 check('IPO: ได้แผนเดียว', r.created.length === 1, JSON.stringify(r.created));
-check('IPO: verdict = IPO', r.created[0] && r.created[0].rule === 'IPO', r.created[0] && r.created[0].rule);
-check('IPO: ไม่มี RB ในรอบเดียวกัน', r.created.every(x => x.rule !== 'RB'), JSON.stringify(r.created));
+check('IPO: ปิดอัตโนมัติ (ได้ RB แทน)', r.created[0] && r.created[0].rule === 'RB', r.created[0] && r.created[0].rule);
+check('IPO: ไม่มี IPO ในรอบนี้', r.created.every(x => x.rule !== 'IPO'), JSON.stringify(r.created));
 
 /* ── 2b) ตลาดถึงเป้าแล้ว (US 64%) → ห้ามซื้อ IPO เพิ่ม ─────── */
 r = run({
@@ -139,7 +139,7 @@ r = run({
 });
 check('เพดาน: ไม่เกิน 3 แผน', r.created.length <= 3, String(r.created.length));
 // v9.7.65: RR ได้ครบคู่ (2) + IPO 1 = 3
-check('เพดาน: RR 2 + IPO 1 = 3', r.created.length === 3, JSON.stringify(r.created));
+check('เพดาน: RR 2 (IPO ปิด) = 2', r.created.length === 2, JSON.stringify(r.created));
 
 /* ── 6) กันแผนซ้ำ: planner กันเฉพาะวันเดียวกัน (HS ถึงกัน 7 วัน) ── */
 r = run({
@@ -171,7 +171,7 @@ r = run({
   moat: { MSFT: { moat: 5, status: 'ACTIVE', source: 'AUTO' } }, tech: {},
 });
 check('รวม: เพดานยังไม่เกิน 3', r.created.length <= 3, JSON.stringify(r.created));
-check('รวม: ไม่มี RB หลังเต็มคิว', r.created.filter(x => x.rule === 'RB').length === 0, JSON.stringify(r.created));
+check('รวม: ไม่มี IPO หลังเต็มคิว', r.created.filter(x => x.rule === 'IPO').length === 0, JSON.stringify(r.created));
 
 /* ── 8) ข้อความ Telegram เห็นแผนที่เพิ่งสร้าง (D2) ─────────── */
 check('D2: มี plansForDigest', src.indexOf('plansForDigest') > -1);
@@ -437,5 +437,10 @@ check('D25: supersedeOldPlans_ exists', src.indexOf('function supersedeOldPlans_
 check('D25: SUPERSEDED status', src.indexOf("'SUPERSEDED'") > -1);
 check('D25: dayTradeExpireOld route', src.indexOf("case 'dayTradeExpireOld'") > -1);
 check('D25: digest uses แผนวันนี้', src.indexOf('📋 แผนวันนี้ ') > -1 && src.indexOf('ค้างก่อนหน้า ') > -1);
+/* D26 safeguards */
+check('D26: IPO auto buy disabled', src.indexOf('const IPO_AUTO_BUY_ENABLED_ = false;') > -1);
+check('D26: gate enforced for IPO', src.indexOf('GATEKEEPER_BLOCK_IPO') > -1);
+check('D26: gate covers today plans', src.indexOf('gateRows') > -1);
+check('D26: R-WEIGHT trend skip', src.indexOf('WEIGHT_TREND_SKIP') > -1 && src.indexOf('R-WEIGHT: ปล่อยตัวที่เทรนด์ยังขึ้น') > -1);
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
 process.exit(fail ? 1 : 0);
