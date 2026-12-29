@@ -1,0 +1,26 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.96",
+  "date": "2026-12-29",
+  "file": "PORTFOLIO_DB_Code_V9.7.96.gs",
+  "previous": "9.7.95",
+  "phase": "D25 noise reduction R1-R4",
+  "changes": [
+    "R1 supersedeOldPlans_/dayTradeExpireOld_ marks older pending same ticker+action as SUPERSEDED",
+    "R2 compactQueueLines_ compacts queued alerts to one short line",
+    "R3 digest shows only today plans plus a count of older pending; rbLines no longer appended in cron/preview",
+    "R4 gatekeeper rendered as one compact line with ✗ instead of ⛔ in shadow"
+  ],
+  "tests": {
+    "tools/test_planner_merge.js": {
+      "passed": 138,
+      "failed": 0
+    },
+    "tools/test_v9764.js": {
+      "passed": 37,
+      "failed": 0
+    }
+  },
+  "deploy": "required",
+  "deployed": false
+}

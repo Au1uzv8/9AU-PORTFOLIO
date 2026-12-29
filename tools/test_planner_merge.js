@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.95';
+const codeVer = process.argv[2] || 'V9.7.96';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -181,8 +181,8 @@ check('D2: ไม่มีหัวข้อ ไม่ทำ แล้ว (9.7.8
 
 /* ── 9) รูปแบบข้อความเดียวกัน 2 ตลาด (D4) ─────────────────── */
 check('D4: ตัดท่อนอายุถือหุ้นไทย', src.indexOf("lines.push('อายุถือหุ้นไทย") === -1);
-check('D4: ครบกำหนดใช้ตลาดของรอบ', src.indexOf("const mine = open.filter(function(p) { return mktOf(p) === market; })") > -1);
-check('D14: digest แบบ lean มี markers', src.indexOf('💰 เงินสด ') > -1 && src.indexOf('📋 แผนค้าง ') > -1 && src.indexOf('ℹ️ Agent ') > -1);
+check('D4: ครบกำหนดใช้ตลาดของรอบ', src.indexOf("const mineAll = open.filter(function(p) { return mktOf(p) === market; })") > -1);
+check('D14: digest แบบ lean มี markers', src.indexOf('💰 เงินสด ') > -1 && src.indexOf('📋 แผนวันนี้ ') > -1 && src.indexOf('ℹ️ Agent ') > -1);
 check('D14: cron ไม่ต่อ agent digest', src.indexOf('const full = msg + rbText + gateText + fundText;') > -1);
 check('D14: preview ใช้รูปแบบเดียวกัน', src.indexOf('const full = head + msg + rbText + qText;') > -1);
 check('D4: IPO gate ใช้ -tol', src.indexOf('if (dev <= -cfg.tol) {') > -1);
@@ -429,5 +429,13 @@ const g24 = sg24.gateKeeper_({PLAN_ID:'P24',TICKER:'QQQI',ACTION:'BUY',PRICE_REF
 check('D24: G7 RISK fundamentals fails', g24.verdict === 'WARN' && g24.fails.some(function(x){return x.indexOf('G7')===0;}), JSON.stringify(g24));
 check('D24: SL wording not buy', src.indexOf('ไม่ใช่สัญญาณซื้อหรือซื้อเพิ่ม') > -1);
 check('D24: SL12 daily guard', src.indexOf('!sl12SentToday_(ticker)') > -1 && src.indexOf('markSl12Sent_(ticker);') > -1);
+/* D25 noise reduction */
+const sg25 = makeSandbox();
+const cq25 = sg25.compactQueueLines_('• [28/12 21:34] R-H52 JEPI — 🟡 [JEPI] ใกล้ 52W High — เตรียม Partial TP · ราคา: .99 | 52W High: .90');
+check('D25: queue compact one line', cq25.indexOf('JEPI R-H52') > -1 && cq25.indexOf('ราคา:') === -1, cq25);
+check('D25: supersedeOldPlans_ exists', src.indexOf('function supersedeOldPlans_(') > -1);
+check('D25: SUPERSEDED status', src.indexOf("'SUPERSEDED'") > -1);
+check('D25: dayTradeExpireOld route', src.indexOf("case 'dayTradeExpireOld'") > -1);
+check('D25: digest uses แผนวันนี้', src.indexOf('📋 แผนวันนี้ ') > -1 && src.indexOf('ค้างก่อนหน้า ') > -1);
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + known + ' known defect(s)');
 process.exit(fail ? 1 : 0);
