@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.7.96';
+const codeVer = process.argv[2] || 'V9.7.97';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -432,7 +432,7 @@ check('D24: SL12 daily guard', src.indexOf('!sl12SentToday_(ticker)') > -1 && sr
 /* D25 noise reduction */
 const sg25 = makeSandbox();
 const cq25 = sg25.compactQueueLines_('• [28/12 21:34] R-H52 JEPI — 🟡 [JEPI] ใกล้ 52W High — เตรียม Partial TP · ราคา: .99 | 52W High: .90');
-check('D25: queue compact one line', cq25.indexOf('JEPI R-H52') > -1 && cq25.indexOf('ราคา:') === -1, cq25);
+check('D25: queue compact one line', cq25.indexOf('JEPI R-H52') > -1 && cq25.indexOf('JEPI]') === -1 && cq25.indexOf('ราคา:') === -1, cq25);
 check('D25: supersedeOldPlans_ exists', src.indexOf('function supersedeOldPlans_(') > -1);
 check('D25: SUPERSEDED status', src.indexOf("'SUPERSEDED'") > -1);
 check('D25: dayTradeExpireOld route', src.indexOf("case 'dayTradeExpireOld'") > -1);

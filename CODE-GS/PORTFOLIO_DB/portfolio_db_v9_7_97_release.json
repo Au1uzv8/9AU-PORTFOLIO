@@ -1,0 +1,20 @@
+{
+  "schema": "9au.release.v1",
+  "version": "9.7.97",
+  "date": "2026-12-29",
+  "file": "PORTFOLIO_DB_Code_V9.7.97.gs",
+  "previous": "9.7.96",
+  "fix": "compactQueueLines_ removes leftover ticker bracket residue (JEPI] -> empty)",
+  "tests": {
+    "tools/test_planner_merge.js": {
+      "passed": 138,
+      "failed": 0
+    },
+    "tools/test_v9764.js": {
+      "passed": 37,
+      "failed": 0
+    }
+  },
+  "deploy": "required",
+  "deployed": false
+}
