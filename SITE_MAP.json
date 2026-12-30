@@ -58,7 +58,7 @@
   "sheets": ["TASK", "TRADES", "THAI_TRADES", "CASHFLOW", "ACCOUNTS", "SNAPSHOT", "CONFIG",
              "ALERTS", "REALTIME", "SIGNALS", "FUNDAMENTALS", "HOLYSHIT", "FEE_CHECK", "Memory"],
   "firebase": {"path": "/realtime", "keys": ["priceMap", "stats52", "fxRate", "updatedAt", "terminals"]},
-  "excluded_pages": ["Future.html", "M1M_Saving.html", "CKD_Lab_Tracker.html", "9AU_*.html"],
+  "excluded_pages": ["Future.html", "M1M_Saving.html", "9AU_*.html"],
   "notes": [
     "MyAssets_Task.html ถูกยุบรวมกับ MyAssets_README.html — ใน README เป็นข้อความ ไม่ใช่ hyperlink",
     "หน้าในกลุ่ม MyAssets ใช้ nav 7 ปุ่มร่วมกัน จึงเชื่อมกันแบบ fully-connected",

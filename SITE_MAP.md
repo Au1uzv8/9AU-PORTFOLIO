@@ -134,8 +134,10 @@ ALERTS · REALTIME · SIGNALS · FUNDAMENTALS · HOLYSHIT · FEE_CHECK · Memory
 | เรื่อง | ผล |
 |---|---|
 | จำนวนหน้า HTML ในระบบ | 10 (ไม่นับ `index.html` รวมเป็น 11) |
-| หน้าอิสระนอกระบบ (ไม่ลิงก์จาก index) | `Future.html` · `M1M_Saving.html` · `CKD_Lab_Tracker.html` · `9AU_*.html` — **ไม่รวมในแผนผังนี้** ตามที่ตกลง |
+| หน้าอิสระนอกระบบ (ไม่ลิงก์จาก index) | `Future.html` · `M1M_Saving.html` · `9AU_*.html` — **ไม่รวมในแผนผังนี้** ตามที่ตกลง |
 | วิธีตรวจซ้ำ | รัน `python D:\#DEV_BOT\DSH\DSH-Tools\site-scan\scan_site.py` แล้วเทียบกับไฟล์นี้ |
 | วันที่ตรวจ | 2026-12-07 |
+
+อัปเดต 2026-12-30: `CKD_Lab_Tracker.html` ย้ายไป repo [Au1uzv8/CKD_Lab_Tracker](https://github.com/Au1uzv8/CKD_Lab_Tracker) แล้ว หน้า HTML เดิมคงไว้เป็น redirect ไปหน้าใหม่
 
 *จัดทำโดย DSH · 2026-12-06 · ไฟล์คู่เครื่องอ่าน: `SITE_MAP.json`*

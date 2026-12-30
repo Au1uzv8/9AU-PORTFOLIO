@@ -1,161 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Health Tracker</title>
-<link rel="icon" href="app-icon.png">
-<link rel="apple-touch-icon" href="app-icon.png">
-<meta name="theme-color" content="#0B0E14">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/CKD_Lab_Tracker.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="1; url=https://au1uzv8.github.io/CKD_Lab_Tracker/CKD_Lab_Tracker.html">
+<link rel="canonical" href="https://au1uzv8.github.io/CKD_Lab_Tracker/CKD_Lab_Tracker.html">
+<title>ย้ายแล้ว · CKD Lab Tracker</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#0B0E14;color:#D7E0EA;font-family:"Noto Sans Thai",system-ui,sans-serif}
+main{width:min(560px,100%);padding:28px;border:1px solid #232D3C;border-radius:18px;background:linear-gradient(180deg,#141922,#10151e);box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.eyebrow{margin:0 0 10px;color:#4DE8FF;font-size:11px;letter-spacing:.16em;font-weight:700}
+h1{margin:0 0 10px;color:#FFD75E;font-size:25px}
+p{margin:0 0 18px;line-height:1.65;color:#B8C2D0}
+a{display:inline-block;padding:11px 16px;border:1px solid #4DE8FF;border-radius:10px;color:#4DE8FF;text-decoration:none;font-weight:700}
+a:hover{background:#4DE8FF;color:#0B0E14}
+small{display:block;margin-top:16px;color:#7F8EA3;line-height:1.55}
+</style>
 </head>
 <body>
-
-<div id="errbar"></div>
-
-<header>
-  <div class="hrow">
-    <img class="logo" src="app-icon.png" alt="" onerror="this.style.visibility='hidden'">
-    <div><h1 data-i18n="appName">Health Tracker</h1><div class="sub" data-i18n="appSub">ผู้ช่วยติดตามสุขภาพโรคไตเรื้อรังและจักษุ</div></div>
-    <div class="spacer"></div>
-    <button class="btn lm" data-act="user-guide" data-i18n="guideButton">เปิดคู่มือ</button>
-    <button class="btn lm" data-act="print" id="printBtn" data-i18n="printBtn">พิมพ์รายงาน</button>
-    <span class="badge" id="sheetStatus">Sheet: setup required</span>
-    <button class="btn cy" data-act="sheet-sync" id="sheetSyncBtn">ซิงก์ Sheet</button>
-    <button class="btn gold" data-act="lang" id="langBtn">ENGLISH</button>
-  </div>
-  <nav>
-    <button data-act="nav" data-val="dash" class="on" data-i18n="navDash">แดชบอร์ด</button>
-    <button data-act="nav" data-val="hist" data-i18n="navHist">ประวัติย้อนหลัง</button>
-    <button data-act="nav" data-val="events" data-i18n="navEvents">เหตุการณ์ทางการแพทย์</button>
-    <button data-act="nav" data-val="data" data-i18n="navData">ข้อมูล/สำรอง</button>
-  </nav>
-  <div class="depts">
-    <button data-act="dept" data-val="all" class="on" data-i18n="deptAll">ภาพรวมทั้งหมด</button>
-    <button data-act="dept" data-val="med" data-i18n="deptMed">อายุรกรรม (คุ้มเกศ)</button>
-    <button data-act="dept" data-val="eye" data-i18n="deptEye">จักษุกรรม (คุ้มเกล้า)</button>
-  </div>
-</header>
-
 <main>
-
-<section class="view on" id="v-dash">
-  <div class="card" id="cHead">
-    <div class="hrow">
-      <div><div class="sub" id="lastVisitLbl" data-i18n="lastVisit">ผลตรวจล่าสุด</div><div class="num ckd-fs20-gold" id="lastDate"></div></div>
-      <div class="spacer"></div>
-      <div class="ckd-ta-r"><div class="sub" id="headRLbl"></div><div class="num ckd-fs20" id="stageTxt"></div></div>
-    </div>
-  </div>
-  <div class="adv good" id="cOverviewNote" data-i18n="dashboardSummaryNote">ภาพรวมแสดงเฉพาะสถานะและรายการสำคัญ เลือกแผนกเพื่อดูข้อมูลและกราฟโดยละเอียด</div>
-  <div class="card ckd-btn-sm"><span class="dash-risk-red">● <span data-i18n="riskSpecial">เฝ้าระวังพิเศษ</span></span>　<span class="dash-risk-blue">● <span data-i18n="riskWatch">เฝ้าระวัง</span></span>　<span class="dash-risk-normal">● <span data-i18n="riskNormal">ปกติ</span></span></div>
-
-  <div class="card ckd-b-cyan" id="cAppointmentBox">
-    <div class="hrow"><h3 data-i18n="appointmentT" class="ckd-cyan-m0">นัดหมายล่วงหน้า</h3><div class="spacer"></div><span class="badge" id="appointmentSourceBadge"></span></div>
-    <div id="appointmentBody"></div>
-    <small class="note" data-i18n="appointmentHint">ยึดวันพบอายุรกรรมเป็นวันนัดหลัก แยกวันเจาะเลือดออก และให้ Screenshot ล่าสุดที่มีข้อมูลชัดเจนมี priority สูงสุด</small>
-  </div>
-
-  <div class="card ckd-b-gold" id="cScenBox">
-    <h3 data-i18n="scenTitle" class="ckd-gold">บันทึกค่าไตแม่ เปรียบเทียบ 3 Scenario</h3>
-    <div class="chart"><canvas id="cScenario"></canvas></div>
-    <small class="note" data-i18n="scenHint">Actual ต้องเด่นที่สุด · แสดงแนวโน้มที่สังเกตได้และสถานการณ์เพื่อการทำความเข้าใจ ไม่ใช่คำพยากรณ์หรือเกณฑ์ตัดสินการฟอกไต</small>
-  </div>
-
-  <div class="grid g2" id="cRiskRow">
-    <div class="card ckd-b-gold" id="cKidneyRiskBox"><h3 data-i18n="kidneyRiskT" class="ckd-gold">Kidney Risk · KFRE</h3><div id="kidneyRiskBody"></div><small class="note" data-i18n="kidneyRiskHint">เก็บเป็นข้อมูลประกอบแยกจากกราฟ เพื่อไม่ให้กราฟหลักอ่านยาก และจะคำนวณเมื่อข้อมูลที่จำเป็นครบและตรวจสอบได้</small></div>
-    <div class="card ckd-b-mag" id="cEventSummaryBox"><h3 data-i18n="eventT" class="ckd-mag-mb10">การรักษาและเหตุการณ์ล่าสุด</h3><div id="eventSummaryBody"></div><button class="btn" data-act="nav" data-val="events" data-i18n="allEventHistory">ดูประวัติทั้งหมด</button></div>
-  </div>
-  <div class="grid g2" id="cDeptCards"></div>
-  <div class="card" id="cLinkBox"><h3 data-i18n="linkT">จุดเชื่อมโยงระหว่างสองแผนก</h3><div id="linkBody"></div></div>
-  <div class="card" id="cChangeBox"><h3 data-i18n="changeT">สิ่งที่เปลี่ยนจากรอบก่อน</h3><div id="changeBody"></div><small class="note" data-i18n="changeHint">เป็นการตรวจจับความเปลี่ยนแปลงจากข้อมูลที่บันทึกไว้ ไม่ใช่การวินิจฉัย</small></div>
-  <div class="card" id="cAttentionBox"><h3 data-i18n="attentionT">จุดที่ควรตรวจสอบ</h3><div id="attentionBody"></div><small class="note" data-i18n="attentionHint">เป็นการคัดกรองจากข้อมูลที่บันทึกไว้ ไม่ใช่การวินิจฉัย และไม่แทนคำแนะนำจากแพทย์</small></div>
-  <div class="card" id="cTimelineBox"><h3 data-i18n="timelineT">Medical Timeline</h3><div id="timelineBody"></div></div>
-
-  <div class="grid g4 ckd-mb12" id="kpis"></div>
-  <div class="card" id="cVitBox"><h3 data-i18n="vitalsNow">สัญญาณชีพล่าสุด</h3><div class="grid g4" id="vkpis"></div></div>
-
-  <div class="grid g2" id="cMedCharts">
-    <div class="card"><h3 data-i18n="egfrHist">ประวัติ eGFR (EPI)</h3><div class="chart"><canvas id="cEgfr"></canvas></div><small class="note" data-i18n="clickHint">แตะที่กราฟเพื่อดูรายละเอียดย้อนหลัง</small></div>
-    <div class="card"><h3 data-i18n="radarT">ภาพรวมค่าสำคัญ</h3><div class="chart"><canvas id="cRadar"></canvas></div><small class="note" data-i18n="radarHint">วงเขียว คือ ขีดจำกัดบนของค่าปกติ</small></div>
-  </div>
-  <div class="card" id="cComboBox"><h3 data-i18n="comboT">ความสัมพันธ์ A/C ratio กับ ความดันตัวบน</h3><div class="chart"><canvas id="cCombo"></canvas></div></div>
-
-  <div class="grid g2" id="cEyeCharts">
-    <div class="card"><h3 data-i18n="iopT">ความดันลูกตา ตาขวาเทียบตาซ้าย</h3><div class="chart"><canvas id="cIop"></canvas></div><small class="note" data-i18n="iopHint">แถบเขียว คือ ช่วงปกติ 10 ถึง 21 mmHg</small></div>
-    <div class="card"><h3 data-i18n="cdrT">สัดส่วนขั้วประสาทตา (CDR)</h3><div class="chart"><canvas id="cCdr"></canvas></div><small class="note" data-i18n="cdrHint">ค่ายิ่งสูง แปลว่าขั้วประสาทตาถูกทำลายมากขึ้น</small></div>
-  </div>
-  <div class="card" id="cLinkChartBox"><h3 data-i18n="lnkChT">น้ำตาลสะสม HbA1c เทียบ ความดันลูกตาเฉลี่ย</h3><div class="chart"><canvas id="cLinkCh"></canvas></div><small class="note" data-i18n="lnkChHint">เส้นทอง คือ HbA1c และเส้นชมพู คือ IOP เฉลี่ย ใช้ดูแนวโน้มร่วมตามเวลา ไม่ใช่การพิสูจน์เหตุและผล</small></div>
-
-  <div class="card" id="cDropBox"><h3 data-i18n="dropT">ตารางเวลาหยอดตาประจำวัน</h3><div id="dropBody"></div>
-    <small class="note" data-i18n="dropHint">เว้นระยะห่างระหว่างยาหยอดตาแต่ละตัวอย่างน้อย 5 นาที เพื่อไม่ให้ยาตัวหลังชะยาตัวแรกออก</small></div>
-
-  <div class="grid g3" id="groups"></div>
-  <div class="card" id="cAdviceBox"><h3 data-i18n="adviceT">คำแนะนำสำหรับรอบนี้</h3><div id="advice"></div>
-    <small class="note" data-i18n="disclaimer">* เป็นข้อมูลช่วยจำเท่านั้น การปรับยาและอาหารให้ยึดตามคำสั่งแพทย์เสมอ</small></div>
-
-  <div class="card" id="cVisitsBox"><h3 data-i18n="visitT">การมาพบแพทย์</h3><div id="visitList"></div></div>
-  <div class="grid g2">
-    <div class="card" id="cDxBox"><h3 data-i18n="dxT">การวินิจฉัย</h3><div id="dxList"></div></div>
-    <div class="card" id="cMedsBox"><h3 data-i18n="medT">ยาและเวชภัณฑ์</h3><div id="medList"></div></div>
-  </div>
-</section>
-
-<section class="view" id="v-hist">
-  <div class="card">
-    <div class="hrow"><h3 data-i18n="histT" class="ckd-m0">ตารางประวัติผลตรวจทุกรอบ</h3><div class="spacer"></div>
-      <button class="btn cy" id="modeAll" data-act="mode" data-val="all" data-i18n="modeAll">ทุกรอบตรวจ</button>
-      <button class="btn" id="modeQ" data-act="mode" data-val="q" data-i18n="modeQ">เฉลี่ยราย 3 เดือน</button></div>
-    <small class="note" data-i18n="histHint">แตะที่แถวเพื่อดูกราฟและประวัติเฉพาะค่านั้น</small>
-  </div>
-  <div class="scroll"><table id="histTable"></table></div>
-  <div class="card ckd-mt12"><h3 data-i18n="vitQ">สัญญาณชีพ เฉลี่ยราย 3 เดือน</h3><div class="scroll ckd-mh40"><table id="vitTable"></table></div></div>
-</section>
-
-<section class="view" id="v-events">
-  <div class="card">
-    <h3 data-i18n="eventFormT">บันทึกเหตุการณ์ทางการแพทย์</h3>
-    <small class="note" data-i18n="eventFormHint">รองรับเหตุการณ์ที่เกิดเป็นครั้งคราว เช่น หกล้ม ศีรษะกระแทก อุบัติเหตุ ห้องฉุกเฉิน ศัลยกรรม ออร์โธปิดิกส์ หรือระบบประสาท โดยไม่ต้องสร้างโครงสร้างฐานข้อมูลใหม่ทุกครั้ง</small>
-    <div class="grid g3 ckd-mt10">
-      <div class="field"><label data-i18n="fDate">วันที่</label><input type="date" id="evDate"></div>
-      <div class="field"><label data-i18n="eventTypeLbl">ประเภทเหตุการณ์</label><select id="evType" class="ckd-input"><option value="accident">อุบัติเหตุ</option><option value="fall">หกล้ม</option><option value="head_injury">ศีรษะกระแทก</option><option value="emergency">ฉุกเฉิน</option><option value="surgery">ศัลยกรรม</option><option value="orthopedics">ออร์โธปิดิกส์</option><option value="neurology">สมองและระบบประสาท</option><option value="other">อื่น ๆ</option></select></div>
-      <div class="field"><label data-i18n="eventDeptLbl">แผนก</label><input type="text" id="evDept" placeholder="เช่น ER / Orthopedics / Neurology"></div>
-      <div class="field"><label data-i18n="eventTitleLbl">หัวข้อ</label><input type="text" id="evTitle" placeholder="เช่น หกล้มในบ้าน"></div>
-      <div class="field"><label data-i18n="eventPlaceLbl">สถานที่</label><input type="text" id="evPlace" placeholder="เช่น ห้องฉุกเฉิน โรงพยาบาล..."></div>
-      <div class="field"><label data-i18n="eventStatusLbl">สถานะ</label><input type="text" id="evStatus" placeholder="เช่น ตรวจแล้ว / นอนโรงพยาบาล / ติดตามอาการ"></div>
-    </div>
-    <div class="field"><label data-i18n="eventNoteLbl">รายละเอียด / ผลการตรวจ / คำสั่งแพทย์</label><textarea id="evNote" rows="4" class="ckd-input"></textarea></div>
-    <button class="btn lm big" data-act="save-event" data-i18n="saveEvent">บันทึกเหตุการณ์</button>
-  </div>
-  <div class="card ckd-b-cyan"><h3 data-i18n="generalEncounterT" class="ckd-cyan">การเข้ารับการรักษาทั่วไป</h3><p class="sub" data-i18n="generalEncounterHint">ประวัติพบแพทย์ทั่วไป โรคเฉียบพลัน การวินิจฉัย และยาที่ได้รับ แยกจากเหตุการณ์พิเศษ</p><div id="encounterList"></div></div>
-  <div class="card"><h3 data-i18n="eventHistoryT">ประวัติเหตุการณ์พิเศษ</h3><div id="eventList"></div></div>
-</section>
-
-<section class="view" id="v-data">
-  <div class="card"><h3>แหล่งข้อมูล Google Sheet</h3>
-    <p class="sub">อ่านข้อมูลโดยตรงจากชีต <b>LAB</b> และ <b>eGFR_Tracker</b> เท่านั้น การแก้ไขข้อมูลให้ทำใน Google Sheet แล้วกด “ซิงก์ Sheet” เพื่อโหลดใหม่</p>
-    <small class="note">หน้านี้ไม่เขียนทับข้อมูลใน Google Sheet และไม่มีระบบ OCR แล้ว</small>
-  </div>
-  <div class="card"><h3 data-i18n="dataT">สำรองและกู้คืนข้อมูล</h3>
-    <p class="sub" id="dbStat"></p>
-    <div class="hrow">
-      <button class="btn lm" data-act="export" data-i18n="expBtn">ดาวน์โหลดไฟล์ .json</button>
-      <button class="btn cy" data-act="import" data-i18n="impBtn">นำเข้าไฟล์ .json</button>
-      <input type="file" id="impFile" accept=".json,application/json" hidden>
-      <button class="btn gold" data-act="reset" data-i18n="resetBtn">โหลดข้อมูลตัวอย่างใหม่</button>
-      <button class="btn mg" data-act="clear" data-i18n="clrBtn">ล้างข้อมูลทั้งหมด</button>
-    </div>
-    <small class="note" data-i18n="dataNote">ข้อมูลทั้งหมดเก็บอยู่ในเครื่องของคุณเท่านั้น</small>
-  </div>
-</section>
-
+<p class="eyebrow">CKD LAB TRACKER · MOVED</p>
+<h1>CKD Lab Tracker ย้ายไปที่ใหม่แล้ว</h1>
+<p>Health Tracker และระบบ OCR นำร่องแยกออกมาเป็น repo ของตัวเองแล้ว ระบบจะพาไปหน้าใหม่โดยอัตโนมัติ</p>
+<a href="https://au1uzv8.github.io/CKD_Lab_Tracker/CKD_Lab_Tracker.html">เปิด Health Tracker หน้าใหม่</a>
+<small>URL ใหม่: https://au1uzv8.github.io/CKD_Lab_Tracker/CKD_Lab_Tracker.html</small>
 </main>
-
-<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
-<div id="printArea"></div>
-
-<script src="assets/data/ckd-data.js"></script>
-<script src="assets/js/CKD_Lab_Tracker.js"></script>
+<script>
+setTimeout(function(){ window.location.replace('https://au1uzv8.github.io/CKD_Lab_Tracker/CKD_Lab_Tracker.html'); }, 150);
+</script>
 </body>
 </html>
