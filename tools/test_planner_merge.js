@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const codeVer = process.argv[2] || 'V9.8.5';
+const codeVer = process.argv[2] || 'V9.8.6';
 const src = fs.readFileSync(path.join(root, 'CODE-GS', 'PORTFOLIO_DB', 'PORTFOLIO_DB_Code_' + codeVer + '.gs'), 'utf8');
 
 let pass = 0, fail = 0, known = 0;
@@ -438,7 +438,7 @@ check('D25: SUPERSEDED status', src.indexOf("'SUPERSEDED'") > -1);
 check('D25: dayTradeExpireOld route', src.indexOf("case 'dayTradeExpireOld'") > -1);
 check('D25: digest uses แผนวันนี้', src.indexOf('📋 แผนวันนี้ ') > -1 && src.indexOf('ค้างก่อนหน้า ') > -1);
 /* D26 safeguards */
-check('D26: IPO auto buy disabled', src.indexOf('const IPO_AUTO_BUY_ENABLED_ = false;') > -1);
+check('D26: IPO auto buy gated (enabled behind gate)', src.indexOf('const IPO_AUTO_BUY_ENABLED_ = true;') > -1);
 check('D26: gate enforced for IPO', src.indexOf('GATEKEEPER_BLOCK_IPO') > -1);
 check('D26: gate covers today plans', src.indexOf('gateRows') > -1);
 check('D26: R-WEIGHT trend skip', src.indexOf('WEIGHT_TREND_SKIP') > -1 && src.indexOf('R-WEIGHT: ปล่อยตัวที่เทรนด์ยังขึ้น') > -1);
